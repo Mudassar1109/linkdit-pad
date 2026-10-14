@@ -4,6 +4,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { useBookmarksStore } from "@/store/useBookmarksStore";
 import { useI18n } from "@/store/useI18nStore";
 import { registerPlainTarget, updatePlainActive } from "@/lib/bookmarks";
+import { hasArabicScript, isRtlParagraph, URDU_FONT_STACK } from "@/lib/urduFont";
 import type { TextDirection } from "@/types/editor";
 
 interface PlainTextEditorProps {
@@ -44,11 +45,20 @@ export function PlainTextEditor({ content, direction, onChange, fileId, editable
     if (el) updatePlainActive(fileId, el.value, el.selectionStart ?? 0);
   };
 
+  // A textarea has no per-run styling, so the Nastaleeq stack has to be chosen
+  // for the whole value from its content: Urdu text gets real Nastaleeq, and a
+  // value that is only English keeps the user's editor font. Direction is
+  // decided per value by the Unicode first-strong rule, so mixed content still
+  // lines up the way the paragraph actually reads.
+  const usesUrdu = hasArabicScript(content);
+  const resolvedFontFamily = usesUrdu ? URDU_FONT_STACK : fontFamily;
+  const resolvedDirection = usesUrdu ? isRtlParagraph(content) ? "rtl" : "ltr" : direction;
+
   return (
     <textarea
       ref={ref}
       value={content}
-      dir={direction}
+      dir={resolvedDirection}
       readOnly={!editable}
       spellCheck={spellCheck}
       onChange={(e) => {
@@ -67,14 +77,14 @@ export function PlainTextEditor({ content, direction, onChange, fileId, editable
       placeholder={t("editor.placeholders.startWriting")}
       style={{
         fontSize: `${fontSize}px`,
-        fontFamily,
-        lineHeight,
+        fontFamily: resolvedFontFamily,
+        lineHeight: usesUrdu ? 2.4 : lineHeight,
         letterSpacing: `${letterSpacing}px`,
       }}
       className={cn(
         "h-full w-full resize-none bg-transparent px-16 py-10",
         "text-foreground placeholder:text-muted-foreground focus:outline-none",
-        direction === "rtl" && "editor-urdu"
+        resolvedDirection === "rtl" && "editor-urdu"
       )}
     />
   );

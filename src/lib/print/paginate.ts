@@ -23,6 +23,7 @@
  * printed output.
  */
 import { normalizeMargins, resolveMargins, buildContentCss, buildPrintBodyHtml } from "./render";
+import { collectReferencedFamilies, quoteFontFamily } from "./fonts";
 import { parseCustomRange, printableContentPx } from "./papers";
 import type { PrintSource } from "./render";
 import type { PrintSettings } from "./types";
@@ -95,27 +96,85 @@ ${buildContentCss()}
   return root;
 }
 
+/** Awaits web fonts and any images embedded in the document before measuring,
+ * so pagination is computed against final, loaded geometry. */
+async function waitForPrintAssets(source: PrintSource): Promise<void> {
+  try {
+    await document.fonts.ready;
+  } catch {
+    /* ignore */
+  }
+  // `document.fonts.ready` only settles faces already requested; a family the
+  // document names is not requested until something renders it, which happens
+  // after measuring. Force the referenced families to load first so pagination
+  // is computed against the real typeface, not a fallback's metrics.
+  const referenced = collectReferencedFamilies(source.html ?? source.selectionHtml);
+  if (referenced.size > 0) {
+    await Promise.all(
+      [...referenced].map((family) =>
+        document.fonts.load(`16px ${quoteFontFamily(family)}`).catch(() => []),
+      ),
+    );
+    try {
+      await document.fonts.ready;
+    } catch {
+      /* ignore */
+    }
+  }
+  const html = source.html;
+  if (!html) return;
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  const sources = Array.from(tpl.content.querySelectorAll("img"))
+    .map((img) => img.getAttribute("src"))
+    .filter((src): src is string => !!src);
+  await Promise.all(
+    sources.map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const probe = new Image();
+          const finish = () => resolve();
+          probe.onload = finish;
+          probe.onerror = finish;
+          probe.src = src;
+          if (probe.complete) finish();
+        }),
+    ),
+  );
+}
+
+/** Natural single-column height at a given width (px). */
+export function measureNaturalHeight(root: HTMLElement): number {
+  const body = root.querySelector(".lp-print-body") ?? root;
+  return Math.max(0, Math.ceil(body.getBoundingClientRect().height));
+}
+
 /**
- * Renders the document into the fixed-height multi-column BOOK for
- * fragmentation-based page measurement. Returns the root element.
+ * Count the pages the document actually occupies by fragmenting it with real
+ * CSS multi-column layout at a one-page column height. Chromium flows every
+ * fragment into as many columns as the content needs (creating overflow columns
+ * past any stated count when required), so the content's horizontal extent is
+ * the number of pages that contain document content. This is the exact same
+ * fragmentation the preview windows are cut from, so the reported page count
+ * cannot disagree with the pages that are actually rendered.
  */
-function renderMeasureBook(
+function measureContentColumns(
   host: HTMLElement,
   source: PrintSource,
   settings: PrintSettings,
   columnWidthPx: number,
   columnHeightPx: number,
-  columnCount: number,
-): HTMLElement {
+): number {
   const style = document.createElement("style");
   style.dataset.printMeasure = "1";
   style.textContent = `
 .lp-measure-root{position:fixed !important;left:-24000px !important;top:0 !important;visibility:hidden !important;pointer-events:none !important;z-index:-100000 !important;}
 .lp-measure-root.lp-print-book{
-  width:${columnCount * columnWidthPx}px !important;
-  height:${columnCount * columnHeightPx}px !important;
-  column-count:${columnCount} !important;
-  -webkit-column-count:${columnCount} !important;
+  width:${columnWidthPx}px !important;
+  height:${columnHeightPx}px !important;
+  column-width:${columnWidthPx}px !important;
+  -webkit-column-width:${columnWidthPx}px !important;
+  column-count:auto !important;
   column-fill:auto !important;
   -webkit-column-fill:auto !important;
   column-gap:0 !important;
@@ -128,41 +187,24 @@ ${buildContentCss()}
   root.className = "lp-measure-root lp-print-book";
   root.innerHTML = buildPrintBodyHtml(source, settings);
   host.replaceChildren(style, root);
-  return root;
-}
 
-/** Natural single-column height at a given width (px). */
-export function measureNaturalHeight(root: HTMLElement): number {
-  const body = root.querySelector(".lp-print-body") ?? root;
-  return Math.max(0, Math.ceil(body.getBoundingClientRect().height));
-}
-
-/**
- * Page count from the fragmented book: the page of the deepest content
- * fragment. Uses each block's own top AND bottom so content that fragments
- * across columns is always counted.
- */
-function measureBookPageCount(root: HTMLElement, columnHeightPx: number): number {
-  const base = root.getBoundingClientRect().top;
-  const body = root.querySelector(".lp-print-body") ?? root;
-  let maxPage = 1;
-  // Sub-pixel guard: content that lands within ~1px of a column boundary
-  // belongs to that boundary's page, not the one after it.
-  const pageForBottom = (bottom: number) =>
-    Math.max(1, Math.ceil((bottom - 0.5) / columnHeightPx));
-  const walk: (el: Element) => void = (el) => {
+  const baseLeft = root.getBoundingClientRect().left;
+  let maxRight = columnWidthPx;
+  const consider = (el: Element) => {
     const rect = el.getBoundingClientRect();
-    const top = rect.top - base;
-    if (top + rect.height > 0) {
-      maxPage = Math.max(maxPage, pageForBottom(top + rect.height));
+    if (rect.width > 0 || rect.height > 0) {
+      maxRight = Math.max(maxRight, rect.right - baseLeft);
     }
   };
-  Array.from(body.children).forEach(walk);
-  const bodyBottom = body.getBoundingClientRect().bottom - base;
-  if (bodyBottom > 0) {
-    maxPage = Math.max(maxPage, pageForBottom(bodyBottom));
+  const body = root.querySelector(".lp-print-body");
+  if (body) {
+    consider(body);
+    body.querySelectorAll("*").forEach(consider);
   }
-  return Math.max(1, maxPage);
+
+  // Sub-pixel guard: content ending within half a pixel of a column edge belongs
+  // to that column, not a phantom page after it.
+  return Math.max(1, Math.ceil((maxRight - 0.5) / columnWidthPx));
 }
 
 function resolveScalePct(
@@ -189,11 +231,12 @@ function resolveScalePct(
  * ONE copy of the document HTML (`bookHtml`) plus the fixed geometry; every
  * preview page and every printed page is a clipped window into it.
  */
-export function layoutPrintDocument(
+export async function layoutPrintDocument(
   host: HTMLElement,
   source: PrintSource,
   settings: PrintSettings,
-): PrintLayout {
+): Promise<PrintLayout> {
+  await waitForPrintAssets(source);
   const baseSettings: PrintSettings = { ...settings, scaling: "actual", scalePercent: 100 };
   const { pageWidthPx, pageHeightPx, contentWidthPx: baseContent, contentHeightPx: baseHeight } =
     baseGeometry(baseSettings);
@@ -219,22 +262,20 @@ export function layoutPrintDocument(
   }
   const contentWidthPx = Math.max(1, Math.round((baseContentWidthPx * scalePct) / 100));
 
-  // Final measurement at the scaled column width.
+  // Natural single-column height at the scaled width (used for fit scaling and
+  // as a sanity value; the page count comes from real fragmentation below).
   const r2 = renderMeasureFlow(host, source, settings, contentWidthPx);
   const naturalHeightPx = measureNaturalHeight(r2);
-  const estFromNatural = Math.max(1, Math.ceil(naturalHeightPx / contentHeightPx));
 
-  // Fragmentation-aware page count from the real book layout.
-  let pageCount = estFromNatural;
-  let book = renderMeasureBook(host, source, settings, contentWidthPx, contentHeightPx, estFromNatural);
-  let measured = measureBookPageCount(book, contentHeightPx);
-  if (measured !== estFromNatural) {
-    pageCount = measured;
-    // Re-measure with the corrected column count (rare; costs one extra layout).
-    book = renderMeasureBook(host, source, settings, contentWidthPx, contentHeightPx, measured);
-    measured = measureBookPageCount(book, contentHeightPx);
-    pageCount = Math.max(pageCount, measured);
-  }
+  // True page count: fragment the document with the real multi-column layout at
+  // one-page column height and count the columns that end up holding content.
+  const pageCount = measureContentColumns(
+    host,
+    source,
+    settings,
+    contentWidthPx,
+    contentHeightPx,
+  );
   clearHost(host);
 
   return {
@@ -276,7 +317,7 @@ function bookPosStyle(
 ): string {
   return [
     `position:absolute;top:0;left:${-((page - 1) * columnWidthPx)}px`,
-    `width:${columnCount * columnWidthPx}px;height:${columnCount * columnHeightPx}px`,
+    `width:${columnCount * columnWidthPx}px;height:${columnHeightPx}px`,
     `column-count:${columnCount};-webkit-column-count:${columnCount}`,
     `column-fill:auto;-webkit-column-fill:auto`,
     `column-gap:0;-webkit-column-gap:0`,

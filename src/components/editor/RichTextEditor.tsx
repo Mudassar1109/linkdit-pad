@@ -26,6 +26,7 @@ import { useI18nStore } from "@/store/useI18nStore";
 import { FontSize } from "@/extensions/FontSize";
 import { Bookmarks } from "@/extensions/Bookmarks";
 import { ParagraphAfterTable } from "@/extensions/ParagraphAfterTable";
+import { UrduText } from "@/extensions/UrduText";
 import type { TextDirection } from "@/types/editor";
 
 interface RichTextEditorProps {
@@ -58,6 +59,11 @@ export function RichTextEditor({ content, direction, onChange, fileId, editable 
     return html;
   };
 
+  // The inline root font-family outranks the `.editor-urdu` class rule, so an
+  // RTL document has to opt into the Urdu stack here or it renders in the
+  // Latin editor font and the declared Urdu font never takes effect.
+  const rootFontFamily = direction === "rtl" ? "var(--font-urdu)" : fontFamily;
+
   const editor = useEditor({
     content: ensureContent(content),
     editable,
@@ -83,6 +89,7 @@ export function RichTextEditor({ content, direction, onChange, fileId, editable 
       TableCell,
       TableHeader,
       ParagraphAfterTable,
+      UrduText,
       TaskList,
       TaskItem.configure({ nested: true }),
       Subscript,
@@ -103,7 +110,7 @@ export function RichTextEditor({ content, direction, onChange, fileId, editable 
         ),
         dir: direction,
         spellcheck: String(spellCheck),
-        style: `font-size: ${fontSize}px; font-family: ${fontFamily}; line-height: ${lineHeight}; letter-spacing: ${letterSpacing}px;`,
+        style: `font-size: ${fontSize}px; font-family: ${rootFontFamily}; line-height: ${lineHeight}; letter-spacing: ${letterSpacing}px;`,
       },
     },
   });

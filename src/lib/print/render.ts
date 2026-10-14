@@ -16,7 +16,59 @@
  *    the preview AND on paper (text colors, links, borders and images stay).
  */
 import { MARGIN_PRESETS, paperOrientedMm } from "./papers";
+import { URDU_FONT_STACK } from "@/lib/urduFont";
+import { bundledFontFaceCss } from "./fonts";
+import notoNastaliqUrl from "@/assets/fonts/NotoNastaliqUrdu-Regular.ttf?url";
 import type { PrintMargins, PrintOrientation, PrintPaperSize, PrintSettings } from "./types";
+
+/**
+ * Urdu code points, as a `unicode-range` list.
+ *
+ * `U+0600-06FF` is the base Arabic block, `U+0750-077F` the Arabic Supplement
+ * that carries most of Urdu's extra letters, `U+08A0-08FF` Arabic Extended-A,
+ * and `U+FB50-FEFF` the two Arabic Presentation Forms blocks that already-
+ * shaped text arrives in. Gaps inside the blocks are harmless: `unicode-range`
+ * is a filter, not a claim of coverage.
+ */
+const URDU_UNICODE_RANGE =
+  "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF";
+
+/**
+ * The Nastaleeq face registered for PRINTING ONLY, under a private family name
+ * and restricted to Arabic code points.
+ *
+ * Why not just reuse the app's own family? Because that is declared without a
+ * `unicode-range`, so it also claims Latin. That matters here: the printed body
+ * is a single `font-family` list, and font fallback only moves on to the next
+ * family when the current one lacks the glyph. Windows' "Segoe UI" does include
+ * Arabic-script coverage, so a stack that merely *appends* Nastaleeq after the
+ * Latin families resolves Urdu against Segoe UI's Naskh-shaped fallback and the
+ * Nastaleeq face is never reached — that was the actual printed defect.
+ *
+ * Two things fix it together:
+ *  1. this face is Arabic-only by `unicode-range`, so it is skipped for Latin
+ *     instead of swallowing it, and
+ *  2. it is listed BEFORE the Latin families, so the Urdu characters hit
+ *     Nastaleeq first.
+ *
+ * Latin therefore still comes from the document's own UI font. Scoping this to
+ * print also leaves the editor's font picker untouched, where choosing a
+ * Nastaleeq family is a deliberate user action that must apply to the whole run.
+ */
+const PRINT_URDU_FONT_FACES = `
+@font-face {
+  font-family: "LinkDit Nastaliq Print 1";
+  src: url("${notoNastaliqUrl}") format("truetype");
+  font-weight: 400; font-style: normal; font-display: block;
+  unicode-range: ${URDU_UNICODE_RANGE};
+}`;
+
+/**
+ * Printed text family order: the Arabic-only Nastaleeq face first, then the
+ * Latin families. The system Nastaleeq tail is kept last purely as a last resort
+ * on a machine that somehow cannot load the bundled file.
+ */
+const PRINT_FONT_STACK = `"LinkDit Nastaliq Print 1", "Segoe UI", system-ui, -apple-system, sans-serif, ${URDU_FONT_STACK}`;
 
 export interface PrintSource {
   mode: "rich" | "plain" | "code";
@@ -97,7 +149,8 @@ export const BG_OFF_CLASS = "lp-bg-off";
  * overrides so inline document styles always win.
  */
 export function buildContentCss(): string {
-  return `
+  return `${PRINT_URDU_FONT_FACES}
+${bundledFontFaceCss()}
 .lp-print-doc {
   color: #111827;
   -webkit-print-color-adjust: exact;
@@ -119,7 +172,7 @@ export function buildContentCss(): string {
   background: none; border: none; padding: 0; margin: 0; color: #111827;
 }
 
-.lp-print-prose { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+.lp-print-prose { font-family: ${PRINT_FONT_STACK}; }
 .lp-print-prose p { margin: 0.25em 0; min-height: 1.2em; line-height: 1.6; orphans: 3; widows: 3; }
 .lp-print-prose h1, .lp-print-prose h2, .lp-print-prose h3,
 .lp-print-prose h4, .lp-print-prose h5, .lp-print-prose h6 {

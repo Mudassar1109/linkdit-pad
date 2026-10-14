@@ -21,11 +21,12 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { useEditorStore, getFocusedPaneTabId } from "@/store/useEditorStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useSearchStore } from "@/store/useSearchStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
 import { useToastStore } from "@/store/useToastStore";
-import { useFontStore, type FontEntry } from "@/store/useFontStore";
+import { useFontStore, ensureFontAvailable, URDU_FONT_CATALOG, type FontEntry, type FontStatus } from "@/store/useFontStore";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
 import { useVersionHistoryStore } from "@/store/useVersionHistoryStore";
 import { useBackupStore } from "@/store/useBackupStore";
@@ -105,6 +106,9 @@ const GOOGLE_FONTS_LIST = [
   "Cairo", "Readex Pro", "Amiri", "Scheherazade New",
 ];
 
+/** Restores the plain/code editor font when a selection turns out to be bogus. */
+const DEFAULT_PLAIN_FONT = "Segoe UI Variable Text";
+
 function FontSelector() {
   const { t } = useI18n();
   const [search, setSearch] = useState("");
@@ -119,6 +123,7 @@ function FontSelector() {
     }
   }, [systemFonts.length]);
   const googleFonts = useFontStore((s) => s.googleFonts);
+  const bundledFonts = useFontStore((s) => s.bundledFonts);
   const recentFonts = useFontStore((s) => s.recentFonts);
   const favoriteFonts = useFontStore((s) => s.favoriteFonts);
   const isLoading = useFontStore((s) => s.isLoading);
@@ -129,8 +134,33 @@ function FontSelector() {
   const addRecentFont = useFontStore((s) => s.addRecentFont);
   const toggleFavoriteFont = useFontStore((s) => s.toggleFavoriteFont);
   const isFavorite = useFontStore((s) => s.isFavorite);
+  const fontStatus = useFontStore((s) => s.fontStatus);
+  const checkAvailability = useFontStore((s) => s.checkAvailability);
 
-  const allFonts = [...systemFonts, ...googleFonts, ...importedFonts];
+  // No row can be labelled honestly until its family has been measured, so
+  // resolve the whole list — catalog, bundled, system and imported — before
+  // anything claims to be usable.
+  useEffect(() => {
+    void checkAvailability([
+      ...URDU_FONT_CATALOG.map((f) => f.family),
+      ...bundledFonts.map((f) => f.family),
+      ...systemFonts.map((f) => f.family),
+      ...importedFonts.map((f) => f.family),
+    ]);
+  }, [checkAvailability, systemFonts, bundledFonts, importedFonts]);
+
+  // A family can legitimately appear in more than one source (an imported
+  // font that is also installed, or a web font the OS already ships), and the
+  // list is keyed by family, so collapse duplicates. More specific sources win,
+  // so an imported copy of a recommended family replaces the placeholder row.
+  const allFonts = (() => {
+    const byFamily = new Map<string, FontEntry>();
+    for (const font of URDU_FONT_CATALOG) byFamily.set(font.family, font);
+    for (const font of [...bundledFonts, ...systemFonts, ...googleFonts, ...importedFonts]) {
+      byFamily.set(font.family, font);
+    }
+    return [...byFamily.values()];
+  })();
 
   const getDisplayFonts = (): FontEntry[] => {
     if (category === "recent") {
@@ -148,11 +178,15 @@ function FontSelector() {
     if (category === "google") {
       return GOOGLE_FONTS_LIST.filter((f) =>
         !search || f.toLowerCase().includes(search.toLowerCase())
-      ).map((family) => ({
-        family,
-        category: "sans-serif" as FontEntry["category"],
-        source: "google" as FontEntry["source"],
-      }));
+      ).map((family) =>
+        // A family we already ship keeps its bundled badge instead of claiming
+        // it still needs a Google Fonts round trip.
+        allFonts.find((f) => f.family === family) ?? {
+          family,
+          category: "sans-serif" as FontEntry["category"],
+          source: "google" as FontEntry["source"],
+        }
+      );
     }
     return allFonts.filter((f) => {
       if (search && !f.family.toLowerCase().includes(search.toLowerCase())) return false;
@@ -164,11 +198,38 @@ function FontSelector() {
   const displayFonts = getDisplayFonts();
 
   const handleSelectFont = (family: string) => {
+    // Never apply a mark that no font file backs: the editor would store
+    // `font-family: "X"` and the browser would paint a different font, which
+    // reads as "the font button is broken". Say plainly that the file is
+    // missing and point at the import action instead.
+    if (fontStatus[family] === "unavailable") {
+      useToastStore.getState().show("error", t("toast.fontNotAvailable", { family }));
+      return;
+    }
+
     const editor = useEditorBridge.getState().editor;
     if (editor) {
       editor.chain().focus().setFontFamily(family).run();
-      addRecentFont(family);
+    } else {
+      // Plain and code mode render through a bare <textarea> that takes its
+      // family from the editor settings, so the mark command has nothing to act
+      // on. Without this the font button silently does nothing there.
+      useSettingsStore.getState().setEditor({ fontFamily: family });
     }
+    addRecentFont(family);
+
+    // A web-hosted family may not be loaded yet; fetch it, and if that still
+    // fails, undo the mark rather than leaving a phantom font behind.
+    void ensureFontAvailable(family, { webHostedOnly: true }).then((resolved) => {
+      if (resolved) return;
+      useToastStore.getState().show("error", t("toast.fontNotAvailable", { family }));
+      const current = useEditorBridge.getState().editor;
+      if (current) {
+        current.chain().focus().unsetFontFamily().run();
+        return;
+      }
+      useSettingsStore.getState().setEditor({ fontFamily: DEFAULT_PLAIN_FONT });
+    });
   };
 
   const handleLoadGoogle = async () => {
@@ -177,6 +238,25 @@ function FontSelector() {
     await loadGoogleFont(name);
     handleSelectFont(name);
     setGoogleInput("");
+  };
+
+  const handleImportFont = async () => {
+    // `importFont` rejects on every failure path. Left unhandled that becomes a
+    // console error with nothing on screen, which is exactly what made a broken
+    // import look like a broken button.
+    const before = useFontStore.getState().importedFonts.length;
+    try {
+      await importFont();
+      if (useFontStore.getState().importedFonts.length > before) {
+        useToastStore.getState().show("success", t("toast.fontImported"));
+      }
+    } catch {
+      const reason = useFontStore.getState().error;
+      useToastStore.getState().show(
+        "error",
+        reason ? `${t("toast.fontImportFailed")}: ${reason}` : t("toast.fontImportFailed")
+      );
+    }
   };
 
   const categorizedFonts = (() => {
@@ -250,6 +330,8 @@ function FontSelector() {
                         isFav={isFavorite(f.family)}
                         onSelect={() => handleSelectFont(f.family)}
                         onToggleFav={() => toggleFavoriteFont(f.family)}
+                        status={fontStatus[f.family]}
+                        source={f.source}
                       />
                       {f.source === "imported" && (
                         <button
@@ -279,13 +361,15 @@ function FontSelector() {
                   isFav={isFavorite(f.family)}
                   onSelect={() => handleSelectFont(f.family)}
                   onToggleFav={() => toggleFavoriteFont(f.family)}
+                  status={fontStatus[f.family]}
+                  source={f.source}
                 />
               ))}
             </div>
           )}
 
           <button
-            onClick={importFont}
+            onClick={handleImportFont}
             className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
           >
             <FilePlus size={14} />
@@ -297,20 +381,73 @@ function FontSelector() {
   );
 }
 
-function FontItem({ family, isFav, onSelect, onToggleFav }: { family: string; isFav: boolean; onSelect: () => void; onToggleFav: () => void }) {
+function FontItem({
+  family,
+  isFav,
+  onSelect,
+  onToggleFav,
+  status,
+  source,
+}: {
+  family: string;
+  isFav: boolean;
+  onSelect: () => void;
+  onToggleFav: () => void;
+  status?: FontStatus;
+  source: FontEntry["source"];
+}) {
   const { t } = useI18n();
+  // Three states, not two: while the probe is still running we genuinely do not
+  // know, and pretending the font is available would put a `font-family` on the
+  // sample that silently falls back.
+  const checking = status === undefined;
+  const unavailable = status === "unavailable";
+  const usable = !checking && !unavailable;
+
   return (
-    <div className="flex items-center gap-1 group">
+    <div className="flex items-start gap-1 group">
       <button
         onClick={onSelect}
-        className="flex-1 flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted text-left truncate"
-        style={{ fontFamily: family }}
+        disabled={!usable}
+        title={unavailable ? t("toolbar.fontStatusMissing") : checking ? t("toolbar.detectingFonts") : family}
+        className={`flex-1 min-w-0 flex flex-col items-start gap-0.5 rounded px-2 py-1 text-left transition-colors ${
+          usable
+            ? "hover:bg-muted cursor-pointer"
+            : "cursor-not-allowed text-muted-foreground/70"
+        }`}
       >
-        {family}
+        <span className="flex w-full items-center gap-2">
+          <span className="truncate text-sm">{family}</span>
+          {source === "bundled" && (
+            <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary">
+              {t("toolbar.fontStatusBundled")}
+            </span>
+          )}
+          {source === "imported" && (
+            <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary">
+              {t("toolbar.fontStatusImported")}
+            </span>
+          )}
+          {usable && source === "system" && (
+            <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-medium text-muted-foreground">
+              {t("toolbar.fontStatusInstalled")}
+            </span>
+          )}
+          {unavailable && (
+            <span className="shrink-0 rounded bg-destructive/15 px-1 text-[10px] font-medium text-destructive">
+              {t("toolbar.fontStatusMissing")}
+            </span>
+          )}
+        </span>
+        {unavailable && (
+          <span className="block w-full truncate text-xs italic leading-snug text-muted-foreground/70">
+            {t("toolbar.fontStatusImportHint")}
+          </span>
+        )}
       </button>
       <button
         onClick={(e) => { e.stopPropagation(); onToggleFav(); }}
-        className="h-6 w-6 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-muted text-muted-foreground"
+        className="mt-0.5 h-6 w-6 shrink-0 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-muted text-muted-foreground"
         title={isFav ? t("toolbar.removeFromFavorites") : t("toolbar.addToFavorites")}
       >
         {isFav ? "★" : "☆"}

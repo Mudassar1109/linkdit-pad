@@ -8,7 +8,9 @@
   --font-ui: "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui;
   --font-editor: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, monospace;
-  --font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+  /* Only families we actually ship come first; anything the user imports or
+     installs is picked up automatically by the browser. */
+  --font-urdu: "Noto Nastaliq Urdu", serif;
 
   --background: 222 24% 98%;
   --foreground: 225 20% 14%;
@@ -611,6 +613,24 @@ body {
   line-height: 2.1;
   direction: rtl;
 }
+
+/*
+ * Urdu runs inside the editor.
+ *
+ * The Nastaleq stack itself is applied INLINE by the ProseMirror plugin
+ * (`src/extensions/UrduText.ts`) and only on runs that carry no explicit font
+ * choice, so this rule must NOT declare `font-family`: a run the user has
+ * pointed at a specific Nastaleeq family nests this span inside the mark's
+ * span, and a family here would silently repaint their chosen face as the
+ * default stack.
+ * Only the leading is set here, as a floor for any path that adds the class
+ * without the plugin's inline style.
+ */
+.ProseMirror .urdu-run {
+  /* Nastaleq stacks diacritics across several ems; Latin leading clips it. */
+  line-height: 2.4;
+}
+
 
 ::selection {
   background: hsl(var(--selection) / 0.3);

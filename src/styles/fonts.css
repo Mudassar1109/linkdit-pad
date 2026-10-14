@@ -1,0 +1,23 @@
+/*
+ * Bundled Urdu fonts.
+ *
+ * Every family declared here ships as a real .ttf inside `src/assets/fonts/`
+ * under a licence that permits redistribution as part of a larger software
+ * package. Vite rewrites these `url()`s with the correct base path, so the
+ * files resolve in the dev server, in `vite build`, and inside the packaged
+ * Tauri bundle. Nothing here is downloaded at runtime.
+ *
+ * Families whose licence forbids redistribution are deliberately NOT declared
+ * here; they are reachable through the user's own "Import Font (TTF/OTF)"
+ * action instead. See `useFontStore.ts` (`BUNDLED_FONTS` / `URDU_FONT_CATALOG`)
+ * for the licence notes.
+ */
+
+/* SIL Open Font License 1.1 — see NotoNastaliqUrdu-LICENSE.txt */
+@font-face {
+  font-family: "Noto Nastaliq Urdu";
+  src: url("../assets/fonts/NotoNastaliqUrdu-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

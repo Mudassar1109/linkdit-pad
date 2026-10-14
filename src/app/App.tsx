@@ -79,7 +79,13 @@ export default function App() {
   }, [applyResolvedMode]);
 
   useEffect(() => {
-    useFontStore.getState().restoreImportedFonts();
+    const fonts = useFontStore.getState();
+    // The bundled Urdu faces are declared with @font-face, but that only loads
+    // them lazily on first use. Pull them in up front so the picker badges them
+    // correctly, the editor can apply them immediately, and print/screenshot
+    // export never waits on a face it did not know about.
+    void fonts.loadBundledFonts();
+    void fonts.restoreImportedFonts();
   }, []);
 
   useEffect(() => {

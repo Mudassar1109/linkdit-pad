@@ -12,7 +12,9 @@
  * whole document, so preview and paper cannot disagree.
  */
 import { buildContentCss, normalizeMargins, resolveMargins } from "./render";
+import { importedFontFaceCss } from "./fonts";
 import { buildPageFragmentHtml, buildSheetFragmentHtml } from "./paginate";
+import { mmToPx } from "./papers";
 import type { PrintLayout } from "./paginate";
 import type { PrintSettings } from "./types";
 
@@ -36,7 +38,6 @@ function sheetCss(): string {
 }
 .lp-print-sheet:last-child { page-break-after: auto; break-after: auto; }
 .lp-print-page-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-@page { margin: 0; }
 `;
 }
 
@@ -53,19 +54,35 @@ export function buildPrintDocument(
   settings: PrintSettings,
   physicalPages: number[],
 ): string {
-  normalizeMargins(resolveMargins(settings));
+  const margins = normalizeMargins(resolveMargins(settings));
+  // The @page box IS the physical paper: its size is the full oriented page and
+  // its margins are the user's real margins. That leaves a content box exactly
+  // contentWidthPx × contentHeightPx, which each .lp-print-sheet fills — the same
+  // geometry the preview produces with its padding, so preview == PDF == paper.
   const pageSize =
-    `@page { size: ${layout.pageWidthPx}px ${layout.pageHeightPx}px; margin: 0; }`;
+    `@page { size: ${layout.pageWidthPx}px ${layout.pageHeightPx}px;` +
+    ` margin: ${mmToPx(margins.top)}px ${mmToPx(margins.right)}px ` +
+    `${mmToPx(margins.bottom)}px ${mmToPx(margins.left)}px; }`;
 
-  const fragments = physicalPages.map((page, i) => {
-    if (settings.pagesPerSheet > 1) {
-      const sheetIndex = Math.floor(i / settings.pagesPerSheet);
-      const start = sheetIndex * settings.pagesPerSheet;
-      const group = physicalPages.slice(start, start + settings.pagesPerSheet);
-      return buildSheetFragmentHtml(layout, group);
-    }
-    return buildPageFragmentHtml(layout, page, settings);
-  });
+  // N-up: group the physical page list into sheets of `pagesPerSheet` and emit
+  // ONE physical sheet per group (not one per page — that would duplicate the
+  // content of every group). Paged output emits one sheet per physical page.
+  const fragments: string[] =
+    settings.pagesPerSheet > 1
+      ? Array.from(
+          { length: Math.ceil(physicalPages.length / settings.pagesPerSheet) },
+          (_, s) =>
+            buildSheetFragmentHtml(
+              layout,
+              physicalPages.slice(s * settings.pagesPerSheet, (s + 1) * settings.pagesPerSheet),
+            ),
+        )
+      : physicalPages.map((page) => buildPageFragmentHtml(layout, page, settings));
+
+  // Imported families are runtime-registered in the app document, so they are
+  // invisible to this self-contained document. Embed only the ones the document
+  // actually references, from the user's own imported glyph data.
+  const importedFaces = importedFontFaceCss(layout.bookHtml);
 
   const bodyClass = settings.colorMode === "grayscale" ? "lp-print-gray" : "";
 
@@ -79,6 +96,7 @@ html, body { margin: 0; padding: 0; }
 .lp-print-gray { -webkit-filter: grayscale(1); filter: grayscale(1); }
 ${pageSize}
 ${sheetCss()}
+${importedFaces}
 ${buildContentCss()}
 </style>
 </head>

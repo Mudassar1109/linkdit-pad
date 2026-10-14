@@ -12,6 +12,7 @@
 import { DOMSerializer } from "@tiptap/pm/model";
 import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
+import { hasArabicScript, paragraphDirection } from "@/lib/urduFont";
 import type { PrintSource } from "./render";
 
 export interface CollectedPrintSource {
@@ -47,7 +48,16 @@ export function collectPrintSource(): CollectedPrintSource | null {
   const content = mode === "rich" ? (editor?.getHTML() ?? tab.content) : tab.content;
   const isRich = mode === "rich" ? true : /<[a-z][\s\S]*>/i.test(content);
 
-  const direction = tab.meta.direction === "rtl" ? "rtl" : "ltr";
+  // The tab-level direction is only ever "ltr" today, so an Urdu document would
+  // print left-aligned. Start from the tab's own setting and, when the text is
+  // actually Urdu, decide with the same Unicode first-strong rule the editor
+  // uses. An explicit RTL document still wins, because this only overrides when
+  // the content is Arabic script.
+  let direction: "ltr" | "rtl" = tab.meta.direction === "rtl" ? "rtl" : "ltr";
+  const printableText = mode === "rich" && editor ? editor.state.doc.textContent : tab.content;
+  if (hasArabicScript(printableText)) {
+    direction = paragraphDirection(printableText);
+  }
   const title = tab.meta.title?.trim() || "Untitled";
 
   let selectionHtml: string | null = null;

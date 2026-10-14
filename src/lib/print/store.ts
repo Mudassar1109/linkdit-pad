@@ -198,24 +198,29 @@ interface PrintState {
 }
 
 let relayoutTimer: ReturnType<typeof setTimeout> | null = null;
+let relayoutSeq = 0;
 let printInFlight = false;
 
 function relayout(save = true): void {
   if (relayoutTimer) clearTimeout(relayoutTimer);
-  relayoutTimer = setTimeout(() => {
+  relayoutTimer = setTimeout(async () => {
     const s = usePrintStore.getState();
     if (!s.source) return;
+    const seq = ++relayoutSeq;
     const host = getMeasureHost();
     let layout: PrintLayout | null = null;
     let failed = false;
     try {
-      layout = layoutPrintDocument(host, s.source, s.settings);
+      layout = await layoutPrintDocument(host, s.source, s.settings);
     } catch {
       failed = true;
     }
+    // A newer relayout started while assets were loading; drop this result.
+    if (seq !== relayoutSeq) return;
+    const live = usePrintStore.getState();
     const currentPage = Math.min(
       layout?.pageCount ?? 1,
-      Math.max(1, s.currentPage),
+      Math.max(1, live.currentPage),
     );
     usePrintStore.setState({
       layout,
@@ -223,7 +228,7 @@ function relayout(save = true): void {
       currentPage,
       ready: !!layout,
       measureFailed: failed,
-      settings: { ...s.settings, currentPage },
+      settings: { ...live.settings, currentPage },
     });
     if (save) persistLast(usePrintStore.getState().settings);
   }, 60);

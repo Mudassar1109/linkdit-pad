@@ -1,9 +1,23 @@
 import { create } from "zustand";
+import {
+  deleteStoredFont,
+  fontDataUri,
+  getStoredFonts,
+  isQuotaError,
+  MAX_FONT_BYTES,
+  MAX_FONT_SIZE_LABEL,
+  migrateLegacyFonts,
+  putStoredFont,
+} from "../lib/fontStorage";
 
 export interface FontEntry {
   family: string;
   category: "english" | "urdu" | "arabic" | "monospace" | "handwriting" | "serif" | "sans-serif" | "display" | "other";
-  source: "system" | "google" | "imported";
+  /**
+   * `bundled` means a real font file ships inside this application and is
+   * declared in `src/styles/fonts.css`, so the family always renders.
+   */
+  source: "system" | "google" | "imported" | "bundled";
   isVariable?: boolean;
 }
 
@@ -12,20 +26,208 @@ export interface ImportedFontEntry extends FontEntry {
   format: "truetype" | "opentype";
 }
 
-const STORAGE_KEY = "linkdit-pad-imported-fonts";
+const GENERIC_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "ui-rounded",
+  "inherit",
+  "initial",
+]);
 
-function loadStoredFonts(): ImportedFontEntry[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored) as ImportedFontEntry[];
-  } catch {}
-  return [];
+/**
+ * A family name can be listed in the picker while no font file backs it. The
+ * browser then silently falls back to the next family in the stack, so the
+ * markup carries `font-family: "X"` but nothing on screen changes. Measuring
+ * the rendered advance width of a mixed-script string against the generic
+ * fallbacks is the reliable way to tell a real family from a phantom one.
+ *
+ * Nastaliq is not just a different set of outlines: it reorders and stacks
+ * glyphs, so a single Latin-leaning sample can accidentally match a generic
+ * fallback. Probe with several strings, including Urdu phrases with the
+ * obligatory joining behaviour, and treat the family as present as soon as any
+ * one of them disagrees with a generic.
+ */
+const PROBE_TEXTS = [
+  "Aaz 0123ابت",
+  "اُردو زبان",
+  "پاکستان میں",
+  "Aa 24 Zz",
+];
+
+let probeContext: CanvasRenderingContext2D | null | undefined;
+
+function getProbeContext(): CanvasRenderingContext2D | null {
+  if (probeContext === undefined) {
+    probeContext = document.createElement("canvas").getContext("2d");
+  }
+  return probeContext;
 }
 
-function persistFonts(fonts: ImportedFontEntry[]): void {
+const availabilityCache = new Map<string, boolean>();
+const pendingLoads = new Map<string, Promise<boolean>>();
+
+export function isFontAvailable(family: string): boolean {
+  const name = family.trim();
+  if (!name) return true;
+  if (GENERIC_FAMILIES.has(name.toLowerCase())) return true;
+
+  const cached = availabilityCache.get(name);
+  if (cached !== undefined) return cached;
+
+  const ctx = getProbeContext();
+  if (!ctx) return true;
+
+  let available = false;
+  for (const sample of PROBE_TEXTS) {
+    for (const fallback of ["monospace", "serif", "sans-serif"]) {
+      ctx.font = `72px ${fallback}`;
+      const base = ctx.measureText(sample).width;
+      ctx.font = `72px "${name}", ${fallback}`;
+      if (Math.abs(ctx.measureText(sample).width - base) > 0.5) {
+        available = true;
+        break;
+      }
+    }
+    if (available) break;
+  }
+
+  availabilityCache.set(name, available);
+  return available;
+}
+
+export function invalidateFontAvailability(family?: string): void {
+  if (family) availabilityCache.delete(family);
+  else availabilityCache.clear();
+}
+
+function googleFontsHref(family: string): string {
+  return `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}&display=swap`;
+}
+
+function injectGoogleStylesheet(family: string): Promise<void> {
+  const selector = `link[data-lpd-font="${CSS.escape(family)}"]`;
+  const existing = document.head.querySelector(selector) as
+    | HTMLLinkElement
+    | null;
+  if (existing) {
+    // A stylesheet still parsing has no fonts registered yet, so wait for it.
+    if (existing.sheet) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => resolve(), { once: true });
+    });
+  }
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = googleFontsHref(family);
+  link.dataset.lpdFont = family;
+  const loaded = new Promise<void>((resolve) => {
+    link.addEventListener("load", () => resolve(), { once: true });
+    link.addEventListener("error", () => resolve(), { once: true });
+  });
+  document.head.appendChild(link);
+  return loaded;
+}
+
+export interface EnsureFontOptions {
+  /**
+   * Only attempt a Google Fonts fetch for families we know are web-hosted.
+   * The picker uses this so choosing a font that ships no file does not fire a
+   * doomed network request; the explicit "Load Google Font" box leaves it off
+   * because the user asked for that family by name.
+   */
+  webHostedOnly?: boolean;
+}
+
+/**
+ * Force one of our own bundled families to load and report whether it is
+ * really there. A `FontFace` from a matching `@font-face` rule is an
+ * authoritative signal, so this does not depend on the width-delta heuristic
+ * above getting a Nastaliq face right. If no face is returned the file failed
+ * to load (or CSP blocked it), and we fall back to the measurement probe so the
+ * picker still tells the truth instead of claiming a phantom font.
+ */
+export async function loadBundledFont(family: string): Promise<boolean> {
+  const name = family.trim();
+  if (!name) return false;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fonts));
-  } catch {}
+    const faces = await document.fonts.load(`400 72px "${name}"`);
+    if (faces.length > 0) {
+      availabilityCache.set(name, true);
+      return true;
+    }
+  } catch {
+    // Fall through to the probe below.
+  }
+  invalidateFontAvailability(name);
+  return isFontAvailable(name);
+}
+
+/**
+ * Make a family actually renderable, or report honestly that it cannot be.
+ *
+ * Bundled, installed and imported fonts are already available. Anything else
+ * needs a real font file: either one we fetch from Google Fonts, or one the
+ * user imports. The caller decides how to surface "unavailable".
+ */
+export async function ensureFontAvailable(
+  family: string,
+  options: EnsureFontOptions = {}
+): Promise<boolean> {
+  const name = family.trim();
+  if (!name) return false;
+  // A bundled family is already local; never spend a network round trip on it.
+  if (BUNDLED_FAMILY_SET.has(name)) return loadBundledFont(name);
+  if (isFontAvailable(name)) return true;
+  if (options.webHostedOnly && !WEB_HOSTED_FONTS.has(name)) return false;
+
+  const inFlight = pendingLoads.get(name);
+  if (inFlight) return inFlight;
+
+  const attempt = (async () => {
+    try {
+      await injectGoogleStylesheet(name);
+      await document.fonts.load(`72px "${name}"`).catch(() => []);
+
+      // Large web fonts register after the load promise settles, so re-probe
+      // for a short while before declaring the family missing.
+      const deadline = Date.now() + 3000;
+      let available = false;
+      while (Date.now() < deadline) {
+        await document.fonts.ready;
+        // Drop the cached miss first, otherwise the re-probe returns the stale
+        // false and reports failure for a font that has just arrived.
+        invalidateFontAvailability(name);
+        available = isFontAvailable(name);
+        if (available) break;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      if (available) {
+        availabilityCache.set(name, true);
+        useFontStore.setState((s) => ({
+          googleFonts: s.googleFonts.some((f) => f.family === name)
+            ? s.googleFonts
+            : [...s.googleFonts, { family: name, category: categorizeFont(name), source: "google" }],
+          fontStatus: { ...s.fontStatus, [name]: "available" },
+        }));
+      }
+      return available;
+    } catch {
+      return false;
+    } finally {
+      pendingLoads.delete(name);
+    }
+  })();
+
+  pendingLoads.set(name, attempt);
+  return attempt;
 }
 
 const TTF_MAGIC = new Set([
@@ -45,24 +247,122 @@ function validateFontHeader(buffer: ArrayBuffer, ext: string): "truetype" | "ope
   return null;
 }
 
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+/**
+ * Read the real family name out of the font's own `name` table.
+ *
+ * Using the file name would create a second, phantom row instead of satisfying
+ * the row the user was looking at — and, worse, a `font-family` that no document
+ * can match. The name table is the authoritative family identity, so prefer it
+ * and fall back to the file name only when the table is unreadable.
+ */
+function readFontFamilyName(buffer: ArrayBuffer): string | null {
+  try {
+    const view = new DataView(buffer);
+    const numTables = view.getUint16(4, false);
+    let nameOffset = -1;
+    for (let i = 0; i < numTables; i++) {
+      const rec = 12 + i * 16;
+      if (rec + 16 > view.byteLength) return null;
+      const tag =
+        String.fromCharCode(view.getUint8(rec), view.getUint8(rec + 1), view.getUint8(rec + 2), view.getUint8(rec + 3));
+      if (tag === "name") {
+        nameOffset = view.getUint32(rec + 8, false);
+        break;
+      }
+    }
+    if (nameOffset < 0 || nameOffset + 6 > view.byteLength) return null;
+
+    const count = view.getUint16(nameOffset + 2, false);
+    const storageOffset = view.getUint16(nameOffset + 4, false);
+    // Windows/Unicode records, then Macintosh, then the UTF-16 preference.
+    let best: { value: string; rank: number } | null = null;
+
+    for (let i = 0; i < count; i++) {
+      const rec = nameOffset + 6 + i * 12;
+      if (rec + 12 > view.byteLength) break;
+      const platformId = view.getUint16(rec, false);
+      const languageId = view.getUint16(rec + 4, false);
+      const nameId = view.getUint16(rec + 6, false);
+      const length = view.getUint16(rec + 8, false);
+      const offset = view.getUint16(rec + 10, false);
+      if (nameId !== 1 && nameId !== 16) continue;
+
+      const start = nameOffset + storageOffset + offset;
+      if (start + length > view.byteLength) continue;
+
+      const isUtf16 = platformId === 0 || platformId === 3;
+      const isEnglish = languageId === 0x409 || languageId === 0;
+      const rank =
+        (platformId === 3 && isEnglish ? 4 : 0) + (nameId === 16 ? 2 : 0) + (isUtf16 ? 1 : 0);
+      if (best && best.rank >= rank) continue;
+
+      let value = "";
+      for (let k = 0; k < length; k += isUtf16 ? 2 : 1) {
+        const code = isUtf16 ? view.getUint16(start + k, false) : view.getUint8(start + k);
+        if (code === 0) break;
+        value += String.fromCharCode(code);
+      }
+      value = value.trim();
+      if (value) best = { value, rank };
+    }
+
+    return best ? (best as { value: string }).value : null;
+  } catch {
+    return null;
   }
-  return btoa(binary);
 }
+
+export type FontStatus = "available" | "unavailable";
+
+/**
+ * Urdu families offered in the picker, and where the actual font file for each
+ * one comes from.
+ *
+ * `bundled` — a real `.ttf` ships in `src/assets/fonts/` and is declared in
+ * `src/styles/fonts.css`, so the family renders in every install, online or
+ * off, with no user action. `src/assets/fonts/README.md` records the licence,
+ * the designer and where each file was obtained from.
+ *
+ * Families whose licence does not permit redistribution are deliberately absent
+ * from this catalog; the user can still bring one in through the picker's own
+ * "Import Font (TTF/OTF)" action.
+ */
+export const URDU_FONT_CATALOG: FontEntry[] = [
+  { family: "Noto Nastaliq Urdu", category: "urdu", source: "bundled" },
+];
+
+/** The families this application ships a font file for. */
+export const BUNDLED_FONTS: FontEntry[] = URDU_FONT_CATALOG.filter(
+  (f) => f.source === "bundled"
+);
+
+const BUNDLED_FAMILY_SET = new Set(BUNDLED_FONTS.map((f) => f.family));
 
 interface FontState {
   systemFonts: FontEntry[];
   googleFonts: FontEntry[];
   importedFonts: ImportedFontEntry[];
+  /** Families whose .ttf ships inside this app (see `BUNDLED_FONTS`). */
+  bundledFonts: FontEntry[];
   recentFonts: string[];
   favoriteFonts: string[];
   isLoading: boolean;
   error: string | null;
+  /**
+   * Per-family verdict from the runtime probe. A family is absent while it has
+   * not been checked yet, which the picker renders as "unknown" rather than
+   * guessing.
+   */
+  fontStatus: Record<string, FontStatus>;
   detectSystemFonts: () => Promise<void>;
+  /**
+   * Make the fonts we ship actually resident, and record their status. Runs
+   * once at startup because `@font-face` alone loads lazily — nothing would
+   * request a face until the user happened to apply it.
+   */
+  loadBundledFonts: () => Promise<void>;
+  /** Probe a set of families so the picker can badge them. */
+  checkAvailability: (families: string[]) => Promise<void>;
   loadGoogleFont: (family: string) => Promise<void>;
   importFont: () => Promise<void>;
   removeImportedFont: (family: string) => void;
@@ -78,10 +378,54 @@ export const useFontStore = create<FontState>((set, get) => ({
   systemFonts: [],
   googleFonts: [],
   importedFonts: [],
+  bundledFonts: [...BUNDLED_FONTS],
   recentFonts: [],
   favoriteFonts: [],
   isLoading: false,
   error: null,
+  fontStatus: {},
+
+  loadBundledFonts: async () => {
+    await document.fonts.ready.catch(() => {});
+    const verdicts: Record<string, FontStatus> = {};
+    for (const font of BUNDLED_FONTS) {
+      verdicts[font.family] = (await loadBundledFont(font.family)) ? "available" : "unavailable";
+    }
+    set((s) => ({ fontStatus: { ...s.fontStatus, ...verdicts } }));
+  },
+
+  /**
+   * Resolve each family so the picker can badge it honestly. Bundled families
+   * are loaded from the copy in this app; web-hosted ones are fetched, so a
+   * plain probe would otherwise report them missing simply because nobody has
+   * requested them yet. Everything else is measured: available if a file backs
+   * it, unavailable if not — never assumed either way.
+   */
+  checkAvailability: async (families) => {
+    const names = [...new Set(families.map((f) => f.trim()).filter(Boolean))];
+    const recorded = get().fontStatus;
+    // Skip anything we have already measured or already ruled on, otherwise
+    // re-probing 46 system fonts on every popover open is wasted work.
+    const pending = names.filter((n) => availabilityCache.get(n) === undefined && recorded[n] === undefined);
+    if (pending.length === 0) return;
+
+    await document.fonts.ready.catch(() => {});
+    await get().loadBundledFonts();
+
+    const verdicts: Record<string, FontStatus> = {};
+    for (const name of pending) {
+      if (WEB_HOSTED_FONTS.has(name)) {
+        // Registers the family and the "available" status on success.
+        await ensureFontAvailable(name, { webHostedOnly: true });
+        continue;
+      }
+      verdicts[name] = isFontAvailable(name) ? "available" : "unavailable";
+    }
+    if (Object.keys(verdicts).length > 0) {
+      set((s) => ({ fontStatus: { ...s.fontStatus, ...verdicts } }));
+    }
+  },
+
 
   detectSystemFonts: async () => {
     set({ isLoading: true, error: null });
@@ -139,23 +483,9 @@ export const useFontStore = create<FontState>((set, get) => ({
   },
 
   loadGoogleFont: async (family: string) => {
-    const encoded = family.replace(/\s+/g, "+");
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?family=${encoded}:wght@400;700&display=swap`;
-    document.head.appendChild(link);
-    await document.fonts.ready;
-
-    set((s) => {
-      const existing = s.googleFonts.find((f) => f.family === family);
-      if (existing) return s;
-      return {
-        googleFonts: [
-          ...s.googleFonts,
-          { family, category: categorizeFont(family), source: "google" },
-        ],
-      };
-    });
+    const ok = await ensureFontAvailable(family);
+    if (ok) return;
+    set({ error: `"${family}" could not be loaded from Google Fonts.` });
   },
 
   importFont: async () => {
@@ -174,6 +504,16 @@ export const useFontStore = create<FontState>((set, get) => ({
           return;
         }
 
+        // Refuse absurdly large files from their byte count before we read the
+        // whole thing into memory or touch persistent storage.
+        if (file.size > MAX_FONT_BYTES) {
+          set({
+            error: `This font is too large. The maximum supported size is ${MAX_FONT_SIZE_LABEL}.`,
+          });
+          reject(new Error("Font too large"));
+          return;
+        }
+
         const buffer = await file.arrayBuffer();
         const format = validateFontHeader(buffer, ext);
         if (!format) {
@@ -182,7 +522,16 @@ export const useFontStore = create<FontState>((set, get) => ({
           return;
         }
 
-        let family = file.name.replace(/\.\w+$/, "");
+        // Prefer the family the font declares for itself over the file name, so
+        // importing a file whose internal name matches a row already in the
+        // picker updates that row instead of creating a stray duplicate.
+        let family = readFontFamilyName(buffer) ?? file.name.replace(/\.\w+$/, "");
+        if (!family) {
+          set({ error: "Could not read a family name from this font file." });
+          reject(new Error("No family name"));
+          return;
+        }
+
         const existing = get().importedFonts.find((f) => f.family === family);
         if (existing) {
           set({ error: `Font "${family}" is already imported.` });
@@ -190,19 +539,20 @@ export const useFontStore = create<FontState>((set, get) => ({
           return;
         }
 
-        const existingAll = get().getAllFonts();
-        if (existingAll.find((f) => f.family === family)) {
+        // Re-importing a family we already ship would shadow the bundled file
+        // under the same name, so keep both and let the import win.
+        if (get().getAllFonts().some((f) => f.family === family)) {
           family = `${family} (imported)`;
         }
 
-        const mime = format === "truetype" ? "font/ttf" : "font/otf";
-        const b64 = arrayBufferToBase64(buffer);
-        const dataUri = `data:${mime};base64,${b64}`;
+        const dataUri = fontDataUri(buffer, format);
 
+        let fontFace: FontFace;
         try {
-          const fontFace = new FontFace(family, `url(${dataUri})`);
+          fontFace = new FontFace(family, `url(${dataUri})`);
           await fontFace.load();
           document.fonts.add(fontFace);
+          invalidateFontAvailability(family);
         } catch {
           set({ error: "Failed to load font. The file may be corrupted." });
           reject(new Error("Font load failed"));
@@ -217,11 +567,35 @@ export const useFontStore = create<FontState>((set, get) => ({
           format,
         };
 
-        set((s) => {
-          const next = [...s.importedFonts, imported];
-          persistFonts(next);
-          return { importedFonts: next, error: null };
-        });
+        // Persist the glyph data before committing to the store: a font that
+        // silently disappears on the next launch is worse than a clear refusal.
+        // The raw bytes go to IndexedDB, which has room for a multi-megabyte
+        // Nastaliq face that the old base64-in-localStorage scheme could not hold.
+        try {
+          await putStoredFont({
+            family,
+            category: imported.category,
+            format,
+            bytes: buffer,
+            fileName: file.name,
+            importedAt: Date.now(),
+          });
+        } catch (err) {
+          document.fonts.delete(fontFace);
+          set({
+            error: isQuotaError(err)
+              ? "Not enough storage to keep this font. Remove an imported font and try again."
+              : "Could not save this font. Please try again.",
+          });
+          reject(err instanceof Error ? err : new Error("Font persistence failed"));
+          return;
+        }
+
+        set((s) => ({
+          importedFonts: [...s.importedFonts, imported],
+          error: null,
+          fontStatus: { ...s.fontStatus, [family]: "available" },
+        }));
 
         resolve();
       };
@@ -230,34 +604,54 @@ export const useFontStore = create<FontState>((set, get) => ({
   },
 
   removeImportedFont: (family) => {
+    invalidateFontAvailability(family);
     set((s) => {
       const next = s.importedFonts.filter((f) => f.family !== family);
-      persistFonts(next);
       const fontFace = [...document.fonts.values()].find(
         (ff) => ff.family.replace(/["']/g, "") === family
       );
       if (fontFace) document.fonts.delete(fontFace);
-      return { importedFonts: next };
+      const fontStatus = { ...s.fontStatus };
+      delete fontStatus[family];
+      return { importedFonts: next, fontStatus };
     });
+    // Best effort: the font is already gone from the UI. A failed delete only
+    // means it reappears on the next launch rather than vanishing silently.
+    void deleteStoredFont(family).catch(() => {});
   },
 
   restoreImportedFonts: async () => {
-    const stored = loadStoredFonts();
+    // Rescue anything the old base64/localStorage build managed to save, then
+    // read the authoritative copy out of IndexedDB.
+    await migrateLegacyFonts();
+    const stored = await getStoredFonts();
     if (stored.length === 0) return;
 
     const loaded: ImportedFontEntry[] = [];
     for (const entry of stored) {
+      const data = fontDataUri(entry.bytes, entry.format);
       try {
-        const fontFace = new FontFace(entry.family, `url(${entry.data})`);
+        const fontFace = new FontFace(entry.family, `url(${data})`);
         await fontFace.load();
         document.fonts.add(fontFace);
-        loaded.push(entry);
+        invalidateFontAvailability(entry.family);
+        loaded.push({
+          family: entry.family,
+          category: entry.category,
+          source: "imported",
+          data,
+          format: entry.format,
+        });
       } catch {
         console.warn(`[LinkDit Pad] Failed to restore imported font: ${entry.family}`);
       }
     }
     if (loaded.length > 0) {
-      set({ importedFonts: loaded });
+      set((s) => {
+        const fontStatus = { ...s.fontStatus };
+        for (const entry of loaded) fontStatus[entry.family] = "available";
+        return { importedFonts: loaded, fontStatus };
+      });
     }
   },
 
@@ -283,7 +677,7 @@ export const useFontStore = create<FontState>((set, get) => ({
 
   getAllFonts: () => {
     const s = get();
-    return [...s.systemFonts, ...s.googleFonts, ...s.importedFonts];
+    return [...s.bundledFonts, ...s.systemFonts, ...s.googleFonts, ...s.importedFonts];
   },
 
   getFilteredFonts: (category: string, search: string) => {
@@ -350,7 +744,6 @@ function getFallbackFonts(): FontEntry[] {
     { family: "MV Boli", category: "handwriting", source: "system" },
     { family: "Myanmar Text", category: "sans-serif", source: "system" },
     { family: "Nirmala UI", category: "sans-serif", source: "system" },
-    { family: "Noto Nastaliq Urdu", category: "urdu", source: "system" },
     { family: "Palatino Linotype", category: "serif", source: "system" },
     { family: "Segoe UI", category: "sans-serif", source: "system" },
     { family: "Segoe UI Variable", category: "sans-serif", source: "system" },
@@ -363,10 +756,14 @@ function getFallbackFonts(): FontEntry[] {
     { family: "Verdana", category: "sans-serif", source: "system" },
     { family: "Webdings", category: "other", source: "system" },
     { family: "Wingdings", category: "other", source: "system" },
-    { family: "Jameel Noori Nastaleeq", category: "urdu", source: "system" },
-    { family: "Nafees Nastaleeq", category: "urdu", source: "system" },
-    { family: "Pak Nastaleeq", category: "urdu", source: "system" },
-    { family: "Mehr Nastaleeq", category: "urdu", source: "system" },
-    { family: "Alvi Nastaleeq", category: "urdu", source: "system" },
   ];
 }
+
+/**
+ * Families with a legitimate web-hosted file, so a network fetch is worthwhile.
+ * Deliberately empty: every Urdu family we can legally redistribute is already
+ * bundled, and a Google Fonts round trip would only add a failure mode. The
+ * user's explicit "Load Google Font" box still works — it just calls
+ * `ensureFontAvailable` with `webHostedOnly` left off.
+ */
+const WEB_HOSTED_FONTS = new Set<string>();
