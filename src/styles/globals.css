@@ -1461,3 +1461,38 @@ html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[da
 .preview-creative .preview-sidebar { background:rgba(20,12,42,.55); }
 .preview-creative .preview-content { grid-template-columns:1.2fr .8fr; }
 .preview-creative .preview-card { border-radius:12px 4px 12px 4px; }
+
+
+/* ---------- Distinct workspace layout systems ---------- */
+/* Modern Workspace: quiet document-first rail, square active marker and flat canvas. */
+html[data-layout-theme="workspace"] .typodocs-workspace > aside nav:first-child { background: hsl(var(--sidebar)); }
+html[data-layout-theme="workspace"] .typodocs-workspace > aside nav button[data-active="true"] { border-radius: 8px; box-shadow: inset 3px 0 0 hsl(var(--primary)); }
+html[data-layout-theme="workspace"] .typodocs-workspace > aside nav button { border-radius: 8px; }
+
+/* Cloud Workspace: file-library navigation with pill controls and roomy cards. */
+html[data-layout-theme="cloud"] .typodocs-workspace > aside nav button { min-height: 42px; margin: 3px 5px; width: calc(100% - 10px); border-radius: 13px; padding-inline: 12px; }
+html[data-layout-theme="cloud"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(110deg,#dceaff,#edf5ff); color: #1d55a3; box-shadow: 0 3px 12px rgba(37,99,235,.10); }
+html.dark[data-layout-theme="cloud"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(110deg,rgba(49,105,190,.34),rgba(49,105,190,.12)); color: #a9ceff; }
+html[data-layout-theme="cloud"] .typodocs-workspace > aside nav:first-child > div:first-child { min-height: 72px; padding-inline: 18px; }
+
+/* Obsidian Glass: compact floating icon dock and luminous violet selection. */
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button { border-radius: 14px; min-height: 40px; }
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button[data-active="true"] { background: rgba(160,115,245,.18); box-shadow: 0 0 0 1px rgba(183,145,255,.22), 0 0 20px rgba(142,91,235,.15); }
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button svg { filter: drop-shadow(0 0 5px currentColor); }
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav:first-child { border-right-color: rgba(183,145,255,.16); }
+
+/* Studio Dashboard: dense operations rail, squared controls and strong separators. */
+html[data-layout-theme="studio"] .typodocs-workspace > aside nav button { min-height: 34px; border-radius: 5px; padding-inline: 9px; font-size: 12px; }
+html[data-layout-theme="studio"] .typodocs-workspace > aside nav button[data-active="true"] { background: hsl(var(--primary) / .13); box-shadow: inset 3px 0 0 hsl(var(--primary)); }
+html[data-layout-theme="studio"] .typodocs-workspace > aside nav > div:first-child { gap: 2px; }
+html[data-layout-theme="studio"] .typodocs-workspace > aside nav:first-child > div:first-child { min-height: 48px; }
+
+/* Aurora Glass: translucent floating navigation chips with soft color blending. */
+html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav button { min-height: 40px; border-radius: 15px; margin-block: 2px; }
+html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(115deg,rgba(39,190,190,.20),rgba(151,111,230,.18)); box-shadow: 0 6px 18px rgba(87,132,180,.12), inset 0 0 0 1px rgba(255,255,255,.34); }
+html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav:first-child { background: rgba(255,255,255,.12); }
+
+/* Creative Pro: editorial purple rail, bold active marker and asymmetric corners. */
+html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button { min-height: 42px; border-radius: 12px 5px 12px 5px; padding-inline: 12px; }
+html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(105deg,rgba(139,92,246,.24),rgba(196,164,255,.12)); box-shadow: inset 4px 0 0 #a78bfa, 0 7px 18px rgba(76,29,149,.12); }
+html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav:first-child > div:first-child { min-height: 68px; padding-inline: 16px; }
