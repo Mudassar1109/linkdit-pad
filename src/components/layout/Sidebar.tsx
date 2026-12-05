@@ -19,6 +19,8 @@ import { BookmarksPanel } from "@/components/bookmarks/BookmarksPanel";
 import { SearchPanel } from "@/components/search/SearchPanel";
 import { TrashPanel } from "@/components/trash/TrashPanel";
 
+interface SidebarProps { onOpenProfile: () => void; }
+
 interface SidebarNavItem {
   id: string;
   labelKey: string;
@@ -60,7 +62,7 @@ const SYS_NAV: SidebarNavItem[] = [
     id: "profile",
     labelKey: "sidebar.profile",
     icon: UserRound,
-    action: () => useAuthStore.getState().openAccount(),
+
   },
 ];
 
@@ -143,7 +145,7 @@ function NavItemButton({
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ onOpenProfile }: SidebarProps) {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState("recent");
   const [leftCollapsed, setLeftCollapsed] = useState(true);
@@ -178,6 +180,7 @@ export function Sidebar() {
 
   const handleSelect = useCallback(
     (item: SidebarNavItem) => {
+      if (item.id === "profile") { onOpenProfile(); return; }
       if (item.action) {
         item.action();
         return;
