@@ -2,7 +2,7 @@
   "name": "linkdit-pad",
   "private": true,
   "version": "0.1.2",
-  "description": "LinkDit Pad — the next generation Windows writing application.",
+  "description": "TypoDocs — professional writing and document workspace.",
   "type": "module",
   "scripts": {
     "dev": "vite",

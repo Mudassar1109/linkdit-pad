@@ -1,7 +1,7 @@
 import tauriConf from "../../src-tauri/tauri.conf.json";
 import { invoke } from "@tauri-apps/api/core";
 
-export const APP_NAME = "LinkDit Pad";
+export const APP_NAME = "TypoDocs";
 
 export const APP_VERSION = `v${tauriConf.version}`;
 

@@ -1,4 +1,4 @@
-# LinkDit Pad
+# TypoDocs
 
 The next generation Windows writing application — Tauri + React + TypeScript + Rust.
 

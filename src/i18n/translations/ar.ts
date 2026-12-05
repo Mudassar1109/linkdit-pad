@@ -263,7 +263,7 @@ const ar: TranslationDict = {
   },
 
   titlebar: {
-    appName: "LinkDit Pad",
+    appName: "TypoDocs",
     tagline: "اكتب • نظّم • أنشئ بشكل أفضل",
     newDocument: "مستند جديد",
     openDocument: "فتح مستند",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "LinkDit Pad",
+  "productName": "TypoDocs",
   "version": "0.1.2",
   "identifier": "com.linkdit.pad",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "LinkDit Pad",
+        "title": "TypoDocs",
         "width": 1280,
         "height": 800,
         "minWidth": 720,
@@ -33,8 +33,8 @@
     "fileAssociations": [
       {
         "ext": ["ldp"],
-        "name": "LinkDit Pad Document",
-        "description": "LinkDit Pad Document",
+        "name": "TypoDocs Document",
+        "description": "TypoDocs Document",
         "mimeType": "application/json",
         "role": "Editor",
         "rank": "Owner"
