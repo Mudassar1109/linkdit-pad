@@ -90,9 +90,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
 
   applyResolvedMode: () => {
-    const { themeMode, themeId, accentId } = get();
+    const { themeMode, themeId, accentId, layoutThemeId } = get();
     const resolved = themeMode === "system" ? resolveSystemPreference() : themeMode;
     set({ resolvedMode: resolved });
-    applyThemeToDom(themeId, accentId, resolved);\n    document.documentElement.setAttribute("data-layout-theme", layoutThemeId);
+    applyThemeToDom(themeId, accentId, resolved);
+    document.documentElement.setAttribute("data-layout-theme", layoutThemeId);
   },
 }));
