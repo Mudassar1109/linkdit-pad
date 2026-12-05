@@ -1157,3 +1157,68 @@ input[type="range"] {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- TypoDocs complete workspace design themes ---------- */
+.layout-theme-preview { background: #eef2f8; }
+.layout-theme-preview .preview-topbar { position:absolute; inset:0 0 auto; height:14px; background:rgba(255,255,255,.86); border-bottom:1px solid rgba(20,30,50,.08); }
+.layout-theme-preview .preview-sidebar { position:absolute; top:14px; bottom:0; left:0; width:22px; display:flex; flex-direction:column; gap:7px; padding:9px 6px; background:#e1e7f0; }
+.layout-theme-preview .preview-sidebar i { height:5px; border-radius:5px; background:#8b9ab0; }
+.layout-theme-preview .preview-content { position:absolute; top:22px; left:29px; right:6px; bottom:6px; display:grid; grid-template-columns:1.5fr 1fr; grid-template-rows:1fr 1fr; gap:5px; }
+.layout-theme-preview .preview-card { border-radius:5px; padding:7px; background:rgba(255,255,255,.92); box-shadow:0 2px 5px rgba(20,30,50,.08); }
+.layout-theme-preview .preview-card b,.layout-theme-preview .preview-card i { display:block; height:4px; border-radius:5px; margin-bottom:5px; background:#a8b3c3; }
+.layout-theme-preview .preview-card b { width:42%; background:#3478ed; }
+.layout-theme-preview .preview-card i:nth-child(3) { width:68%; }
+.layout-theme-preview .preview-card-main { grid-row:span 2; }
+.preview-cloud { background:#e7effc; border-radius:14px; }
+.preview-cloud .preview-sidebar { background:#2864bd; }
+.preview-cloud .preview-sidebar i { background:#dceaff; }
+.preview-cloud .preview-card { border-radius:9px; }
+.preview-obsidian { background:#080812; }
+.preview-obsidian .preview-topbar,.preview-obsidian .preview-card { background:rgba(31,28,48,.9); border-color:rgba(190,150,255,.16); }
+.preview-obsidian .preview-sidebar { background:#100e1c; }
+.preview-obsidian .preview-card b { background:#a855f7; }
+.preview-obsidian .preview-card i,.preview-obsidian .preview-sidebar i { background:#625879; }
+.preview-studio { background:#252431; }
+.preview-studio .preview-topbar { background:#171620; }
+.preview-studio .preview-sidebar { background:#171620; }
+.preview-studio .preview-card { background:#383644; border-radius:8px; }
+.preview-studio .preview-card b { background:#23b99b; }
+.preview-studio .preview-card i,.preview-studio .preview-sidebar i { background:#777382; }
+.preview-aurora { background:linear-gradient(125deg,#d9f3f4,#e6e2ff 55%,#f6e5f4); }
+.preview-aurora .preview-topbar,.preview-aurora .preview-card { background:rgba(255,255,255,.52); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.7); }
+.preview-aurora .preview-sidebar { background:rgba(52,145,160,.22); }
+.preview-aurora .preview-card b { background:#16a6b8; }
+.preview-creative { background:#f1eaff; }
+.preview-creative .preview-topbar { background:#fff; }
+.preview-creative .preview-sidebar { background:#5632a5; }
+.preview-creative .preview-sidebar i { background:#d8c8ff; }
+.preview-creative .preview-card { border-radius:10px; }
+.preview-creative .preview-card b { background:#8055df; }
+
+/* Distinct shell treatments: keep editor content and document data untouched. */
+html[data-layout-theme="cloud"] #root > div { background:linear-gradient(145deg,#edf4ff,#f8fbff 55%,#eaf1fb); }
+html[data-layout-theme="cloud"] #root > div > aside { margin:8px 0 8px 8px; border-radius:16px; overflow:hidden; box-shadow:0 8px 28px rgba(38,83,145,.08); }
+html[data-layout-theme="cloud"] #root > div > main { margin:8px; border:1px solid hsl(var(--border)); border-radius:16px; overflow:hidden; background:hsl(var(--card)); }
+html[data-layout-theme="obsidian-glass"] #root > div { background:radial-gradient(ellipse at 15% 0%,rgba(112,55,190,.20),transparent 42%),linear-gradient(145deg,#090812,#11101d 70%,#090812); }
+html[data-layout-theme="obsidian-glass"] #root > div > aside { margin:8px 0 8px 8px; border-radius:18px; border:1px solid rgba(190,150,255,.14); background:rgba(23,19,37,.78); backdrop-filter:blur(18px); overflow:hidden; }
+html[data-layout-theme="obsidian-glass"] #root > div > main { margin:8px; border:1px solid rgba(190,150,255,.14); border-radius:18px; overflow:hidden; background:rgba(22,19,34,.78); backdrop-filter:blur(18px); }
+html[data-layout-theme="studio"] #root > div { background:#252431; }
+html[data-layout-theme="studio"] #root > div > aside { margin:8px 0 8px 8px; border-radius:14px; overflow:hidden; background:#191822; border:1px solid rgba(255,255,255,.07); }
+html[data-layout-theme="studio"] #root > div > main { margin:8px; border-radius:14px; overflow:hidden; background:#302e3a; border:1px solid rgba(255,255,255,.08); }
+html[data-layout-theme="aurora-glass"] #root > div { background:radial-gradient(ellipse at 10% 0%,rgba(45,190,196,.18),transparent 38%),radial-gradient(ellipse at 90% 100%,rgba(154,104,225,.17),transparent 42%),linear-gradient(135deg,#e8f7f8,#f1efff 58%,#f9edf7); }
+html[data-layout-theme="aurora-glass"] #root > div > aside { margin:9px 0 9px 9px; border-radius:20px; border:1px solid rgba(255,255,255,.7); background:rgba(255,255,255,.48); backdrop-filter:blur(20px); overflow:hidden; box-shadow:0 12px 35px rgba(82,118,160,.10); }
+html[data-layout-theme="aurora-glass"] #root > div > main { margin:9px; border-radius:20px; border:1px solid rgba(255,255,255,.75); background:rgba(255,255,255,.55); backdrop-filter:blur(18px); overflow:hidden; }
+html[data-layout-theme="creative-pro"] #root > div { background:linear-gradient(140deg,#eee8ff,#f8f5ff 48%,#e8e4fb); }
+html[data-layout-theme="creative-pro"] #root > div > aside { margin:8px 0 8px 8px; border-radius:18px; overflow:hidden; background:linear-gradient(180deg,#38236f,#211744); box-shadow:0 10px 28px rgba(65,39,120,.2); }
+html[data-layout-theme="creative-pro"] #root > div > main { margin:8px; border-radius:18px; overflow:hidden; border:1px solid #ddd2fa; background:rgba(255,255,255,.82); }
+html[data-layout-theme="cloud"] #root > div > main,
+html[data-layout-theme="obsidian-glass"] #root > div > main,
+html[data-layout-theme="studio"] #root > div > main,
+html[data-layout-theme="aurora-glass"] #root > div > main,
+html[data-layout-theme="creative-pro"] #root > div > main { box-shadow:0 10px 30px rgba(15,23,42,.08); }
+html[data-layout-theme="obsidian-glass"] #root > div > aside *,
+html[data-layout-theme="studio"] #root > div > aside *,
+html[data-layout-theme="creative-pro"] #root > div > aside { color:rgba(255,255,255,.88); }
+html[data-layout-theme="obsidian-glass"] #root > div > aside button:hover,
+html[data-layout-theme="studio"] #root > div > aside button:hover,
+html[data-layout-theme="creative-pro"] #root > div > aside button:hover { background:rgba(255,255,255,.10); }
