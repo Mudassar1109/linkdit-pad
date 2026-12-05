@@ -79,7 +79,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     const eligibleSubscriptions = ((subscriptionResult.data ?? []) as AccountSubscription[])
       .filter((item) => isSubscriptionEntitled(item));
-    const subscription = eligibleSubscriptions[0] ?? (subscriptionResult.data?.[0] as AccountSubscription | undefined) ?? null;
+    const subscription = eligibleSubscriptions[0] ?? null;
     const grants = (grantResult.data ?? [])
       .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > Date.now())
       .map((grant) => grant.entitlement_key);
