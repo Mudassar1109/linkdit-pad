@@ -110,10 +110,17 @@ export default function App() {
     clearCleanExit();
 
     const session = loadSession();
-    if (session && Object.keys(session.tabs).length > 0) {
+    const startupBehavior = useSettingsStore.getState().general.startupBehavior;
+
+    if (startupBehavior === "restore" && session && Object.keys(session.tabs).length > 0) {
       restoreSession(session);
       clearSession();
+    } else if (startupBehavior === "blank") {
+      // Start with an empty workspace and leave the previous session untouched
+      // so the user can switch back to Restore Last Session later.
     } else {
+      // "New Document" starts a fresh document instead of silently restoring
+      // an old session, matching the selected setting.
       openTab({ content: "" });
     }
   }, [restoreSession, openTab]);

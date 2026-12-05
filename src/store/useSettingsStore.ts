@@ -72,7 +72,15 @@ const DEFAULT_GENERAL: GeneralSettings = {
 function loadPersisted<T>(key: string, fallback: T): T {
   try {
     const stored = localStorage.getItem(key);
-    if (stored) return JSON.parse(stored) as T;
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return { ...fallback, ...parsed };
+      }
+      if (Array.isArray(parsed) && Array.isArray(fallback)) {
+        return parsed as T;
+      }
+    }
   } catch {}
   return fallback;
 }
@@ -100,7 +108,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   general: loadPersisted(`${STORAGE_KEY}.general`, DEFAULT_GENERAL),
   appearance: loadPersisted(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE),
   editor: loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR),
-  shortcuts: DEFAULT_SHORTCUTS,
+  shortcuts: loadPersisted(`${STORAGE_KEY}.shortcuts`, DEFAULT_SHORTCUTS),
 
   setGeneral: (general) =>
     set((s) => {
@@ -123,14 +131,22 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       return { editor: next };
     }),
 
-  setShortcuts: (shortcuts) => set({ shortcuts }),
-  resetSettings: () =>
+  setShortcuts: (shortcuts) => {
+    persist(`${STORAGE_KEY}.shortcuts`, shortcuts);
+    set({ shortcuts });
+  },
+  resetSettings: () => {
+    persist(`${STORAGE_KEY}.general`, DEFAULT_GENERAL);
+    persist(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE);
+    persist(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR);
+    persist(`${STORAGE_KEY}.shortcuts`, DEFAULT_SHORTCUTS);
     set({
       general: DEFAULT_GENERAL,
       appearance: DEFAULT_APPEARANCE,
       editor: DEFAULT_EDITOR,
       shortcuts: DEFAULT_SHORTCUTS,
-    }),
+    });
+  },
   open: () => set({ isOpen: true }),
   close: () => set({ isOpen: false }),
   toggle: () => set((s) => ({ isOpen: !s.isOpen })),

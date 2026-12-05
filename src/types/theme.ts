@@ -1,6 +1,6 @@
 export type ThemeMode = "light" | "dark" | "system";
 
-export type ThemeId = "midnight" | "obsidian" | "slate" | "arctic" | "paper" | "forest";
+export type ThemeId = "midnight" | "obsidian" | "slate" | "arctic" | "paper" | "forest" | "aurora" | "rosewood" | "graphite" | "ocean";
 
 export type AccentId = "blue" | "purple" | "cyan" | "green" | "orange" | "pink";
 

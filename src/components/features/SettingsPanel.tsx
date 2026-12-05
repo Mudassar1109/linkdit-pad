@@ -35,7 +35,7 @@ const THEME_MODES = [
 export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
   const { t } = useI18n();
   const [activeSection, setActiveSection] = useState("general");
-  const { general, appearance, editor, setGeneral, setAppearance, setEditor } = useSettingsStore();
+  const { general, appearance, editor, shortcuts, setGeneral, setAppearance, setEditor } = useSettingsStore();
   const themeMode = useThemeStore((s) => s.themeMode);
   const themeId = useThemeStore((s) => s.themeId);
   const accentId = useThemeStore((s) => s.accentId);
@@ -74,14 +74,14 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
               role="dialog"
               aria-modal="true"
               aria-label={t("settings.ariaLabel")}
-              className="pointer-events-auto flex rounded-xl border border-border bg-card shadow-panel overflow-hidden"
+              className="pointer-events-auto flex min-w-0 rounded-xl border border-border bg-card shadow-panel overflow-hidden"
               style={{
-                width: 700,
-                height: "min(80vh, calc(100vh - 48px))",
-                maxWidth: "calc(100vw - 48px)",
+                width: "min(760px, calc(100vw - 32px))",
+                height: "min(86vh, calc(100vh - 32px))",
+                maxWidth: "calc(100vw - 32px)",
               }}
             >
-            <div className="flex w-48 shrink-0 flex-col border-r border-border bg-muted/20 p-2">
+            <div className="flex w-40 shrink-0 flex-col overflow-y-auto border-r border-border bg-muted/20 p-2 sm:w-48">
               {SECTIONS.map((section) => (
                 <button
                   key={section.id}
@@ -99,7 +99,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
               ))}
             </div>
 
-            <div className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <h2 className="text-sm font-semibold text-foreground">
                   {t(SECTIONS.find((s) => s.id === activeSection)?.labelKey ?? "settings.ariaLabel")}
@@ -205,7 +205,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                 {activeSection === "shortcuts" && (
                   <div className="space-y-4">
                     <SettingsSection title={t("settings.shortcuts.title")}>
-                      {useSettingsStore.getState().shortcuts.map((sc, idx) => (
+                      {shortcuts.map((sc, idx) => (
                         <div key={idx} className="flex items-center justify-between py-1">
                           <span className="text-sm text-foreground">{sc.labelKey ? t(sc.labelKey) : sc.label}</span>
                           <kbd className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-mono text-muted-foreground">
@@ -237,7 +237,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                       </div>
                     </SettingsSection>
                     <SettingsSection title={t("settings.themes.palette")} description={t("settings.themes.paletteDesc")}>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {THEMES.map((theme) => {
                           const isDark = theme.previewMode === "dark";
                           const p = theme.palette[theme.previewMode];
@@ -248,12 +248,13 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                               key={theme.id}
                               onClick={() => setTheme(theme.id)}
                               className={cn(
-                                "flex flex-col gap-1.5 rounded-lg border-2 p-2 transition-all",
+                                "group flex flex-col gap-2 rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+                                selected ? "border-primary bg-primary/5 shadow-md shadow-primary/10" : "border-border bg-background/40 hover:border-primary/50",
                                 selected ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/40"
                               )}
                             >
                               <div
-                                className="pointer-events-none relative h-16 overflow-hidden rounded-md border border-border/70"
+                                className="pointer-events-none relative h-20 overflow-hidden rounded-lg border border-border/70 shadow-inner"
                                 style={{ background: `hsl(${p.background})` }}
                               >
                                 <div className="absolute inset-y-0 left-0 w-6" style={{ background: `hsl(${p.sidebar})` }} />

@@ -55,7 +55,7 @@ export interface AccentDefinition {
 }
 
 /** All values are HSL triplets (h s% l%), matching the CSS custom properties. */
-export const THEMES: ThemeDefinition[] = [
+const BASE_THEMES: ThemeDefinition[] = [
   {
     id: "midnight",
     previewMode: "dark",
@@ -545,6 +545,45 @@ export const ACCENTS: AccentDefinition[] = [
       accent2: "280 88% 72%",
     },
   },
+];
+
+function shiftHsl(value: string, hueShift: number, saturationScale: number): string {
+  const match = value.match(/^(-?\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)%\\s+(\\d+(?:\\.\\d+)?)%$/);
+  if (!match) return value;
+  const hue = ((Number(match[1]) + hueShift) % 360 + 360) % 360;
+  const saturation = Math.max(0, Math.min(100, Number(match[2]) * saturationScale));
+  return `${Math.round(hue)} ${Math.round(saturation)}% ${match[3]}%`;
+}
+
+function derivePalette(palette: ThemePalette, hueShift: number, saturationScale: number): ThemePalette {
+  return Object.fromEntries(
+    Object.entries(palette).map(([key, value]) => [key, shiftHsl(value, hueShift, saturationScale)])
+  ) as ThemePalette;
+}
+
+function createDerivedTheme(
+  id: ThemeId,
+  baseId: ThemeId,
+  hueShift: number,
+  saturationScale: number
+): ThemeDefinition {
+  const base = BASE_THEMES.find((theme) => theme.id === baseId)!;
+  return {
+    id,
+    previewMode: "dark",
+    palette: {
+      light: derivePalette(base.palette.light, hueShift, saturationScale),
+      dark: derivePalette(base.palette.dark, hueShift, saturationScale),
+    },
+  };
+}
+
+export const THEMES: ThemeDefinition[] = [
+  ...BASE_THEMES,
+  createDerivedTheme("aurora", "forest", 24, 1.12),
+  createDerivedTheme("rosewood", "obsidian", 76, 1.08),
+  createDerivedTheme("graphite", "slate", 0, 0.24),
+  createDerivedTheme("ocean", "midnight", -28, 1.15),
 ];
 
 function find<T extends { id: string }>(list: T[], id: string, fallback: T): T {

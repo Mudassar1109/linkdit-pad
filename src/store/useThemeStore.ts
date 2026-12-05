@@ -1,12 +1,13 @@
 import { create } from "zustand";
 import type { AccentId, ThemeId, ThemeMode } from "@/types/theme";
+import { getThemeById } from "@/features/theme/themes";
 
 const MODE_KEY = "linkdit-pad-theme-mode";
 const THEME_KEY = "linkdit-pad-theme";
 const ACCENT_KEY = "linkdit-pad-accent";
 
 const MODES: readonly ThemeMode[] = ["light", "dark", "system"];
-const THEMES: readonly ThemeId[] = ["midnight", "obsidian", "slate", "arctic", "paper", "forest"];
+const THEMES: readonly ThemeId[] = ["midnight", "obsidian", "slate", "arctic", "paper", "forest", "aurora", "rosewood", "graphite", "ocean"];
 const ACCENTS: readonly AccentId[] = ["blue", "purple", "cyan", "green", "orange", "pink"];
 
 interface ThemeState {
@@ -39,6 +40,12 @@ function applyThemeToDom(themeId: ThemeId, accentId: AccentId, resolved: "light"
   root.setAttribute("data-theme", themeId);
   root.setAttribute("data-accent", accentId);
   root.classList.toggle("dark", resolved === "dark");
+  // Apply the selected palette directly so built-in and derived premium themes
+  // use the same complete set of design tokens in both light and dark modes.
+  const palette = getThemeById(themeId).palette[resolved];
+  for (const [token, value] of Object.entries(palette)) {
+    root.style.setProperty(`--${token}`, value);
+  }
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       root.classList.remove("theme-transition");
