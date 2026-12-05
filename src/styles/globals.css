@@ -775,7 +775,8 @@ input[type="range"] {
 .ProseMirror th,
 .ProseMirror td {
   border: 1px solid hsl(var(--border));
-  padding: 0.55rem 0.8rem;
+  /* Give cell content a little more breathing room from the grid lines. */
+  padding: 0.75rem 1rem;
   vertical-align: top;
 }
 
