@@ -757,7 +757,38 @@ function downloadFile(content: string, title: string, format: import("@/lib/file
   URL.revokeObjectURL(url);
 }
 
-function MenuBar() {
+
+async function exportDocument(format: import("@/lib/fileFormats").DocumentFormat) {
+  useEditorStore.getState().commitFocusedPaneToTab();
+  const state = useEditorStore.getState();
+  const tabId = getFocusedPaneTabId(state);
+  const tab = tabId ? state.tabs[tabId] : null;
+  if (!tab) {
+    useToastStore.getState().show("warning", "Open a document before exporting.");
+    return;
+  }
+  const editor = useEditorBridge.getState().editor;
+  const content = tab.mode === "rich" && editor ? editor.getHTML() : tab.content;
+  const output = prepareContentForSave(content, tab.mode, tab.meta.title, format);
+  const extension = getFormatExtension(format);
+  try {
+    const { save: showSave } = await import("@tauri-apps/plugin-dialog");
+    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+    const filePath = await showSave({
+      filters: [{ name: format.toUpperCase(), extensions: [extension] }],
+      defaultPath: tab.meta.title + "." + extension,
+    });
+    if (!filePath) return;
+    await writeTextFile(filePath as string, output);
+    const fileName = (filePath as string).split("\\").pop()?.split("/").pop() ?? tab.meta.title;
+    useToastStore.getState().show("success", "Exported " + fileName);
+  } catch {
+    downloadFile(output, tab.meta.title, format);
+    useToastStore.getState().show("info", "Downloaded " + tab.meta.title + "." + extension);
+  }
+}
+
+function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
   const { t } = useI18n();
   const openTab = useEditorStore((s) => s.openTab);
   const closeTab = useEditorStore((s) => s.closeTab);
@@ -872,9 +903,7 @@ function MenuBar() {
     }
   }, [activeGroupId, openTab]);
 
-  const handleProperties = useCallback(() => {
-    // DocumentPropertiesDialog manages its own state
-  }, []);
+  const handleProperties = useCallback(() => onOpenProperties(), [onOpenProperties]);
 
   const handleImport = useCallback(async (format: "md" | "txt") => {
     try {
@@ -951,6 +980,11 @@ function MenuBar() {
           label: t("menu.export"),
           children: [
             { label: t("menu.exportPdf"), action: handleExportPdf },
+            { separator: true },
+            { label: t("menu.saveHtml"), action: () => exportDocument("html") },
+            { label: t("menu.importMarkdown"), action: () => exportDocument("md") },
+            { label: t("menu.importPlainText"), action: () => exportDocument("txt") },
+            { label: t("menu.saveRtf"), action: () => exportDocument("rtf") },
           ],
         },
         { separator: true },
@@ -1076,8 +1110,14 @@ function MenuBar() {
     {
       label: t("menu.tools"),
       items: [
-        { label: t("menu.search"), shortcut: "Ctrl+F", icon: Search, action: () => toggleSearch(true) },
-        { label: t("menu.replace"), shortcut: "Ctrl+H", icon: Replace, action: () => toggleSearch(true) },
+        { label: t("menu.search"), shortcut: "Ctrl+F", icon: Search, action: () => {
+          useSearchStore.getState().setShowReplace(false);
+          toggleSearch(true);
+        } },
+        { label: t("menu.replace"), shortcut: "Ctrl+H", icon: Replace, action: () => {
+          useSearchStore.getState().setShowReplace(true);
+          toggleSearch(true);
+        } },
         { separator: true },
         { label: t("menu.versionHistory"), icon: History, action: () => openVersionHistory() },
         { label: t("menu.backupRecovery"), icon: DatabaseBackup, action: () => openBackup() },
@@ -1165,14 +1205,13 @@ function MenuBar() {
   );
 }
 
-function DocumentPropertiesDialog() {
+function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t, language } = useI18n();
   const { tabs, groups, activeGroupId } = useEditorStore();
   const group = groups[activeGroupId];
   const activeTabId = group?.activeTabId;
   const tab = activeTabId ? tabs[activeTabId] : null;
   const editor = useEditorBridge.getState().editor;
-  const [showProperties, setShowProperties] = useState(false);
   const [fileSize, setFileSize] = useState(t("properties.loading"));
 
   const getContentStats = () => {
@@ -1217,7 +1256,7 @@ function DocumentPropertiesDialog() {
   const format = tab.meta.filePath ? tab.meta.filePath.split(".").pop()?.toUpperCase() : t("properties.unsaved");
 
   return (
-    <Dialog open={showProperties} onOpenChange={(open) => !open && setShowProperties(false)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{t("properties.title")}</DialogTitle>
@@ -1248,7 +1287,7 @@ function DocumentPropertiesDialog() {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={() => setShowProperties(false)}>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             {t("common.close")}
           </Button>
         </DialogFooter>
@@ -1331,6 +1370,7 @@ function ToolbarActions() {
 }
 
 export function Toolbar() {
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
@@ -1338,11 +1378,11 @@ export function Toolbar() {
       transition={{ duration: 0.15 }}
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
-      <MenuBar />
+      <MenuBar onOpenProperties={() => setPropertiesOpen(true)} />
       <div className="border-t border-border/40">
         <ToolbarActions />
       </div>
-      <DocumentPropertiesDialog />
+      <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
     </motion.div>
   );
 }
