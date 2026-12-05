@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AccentId, LayoutThemeId, ThemeId, ThemeMode } from "@/types/theme";
+import { useAuthStore } from "@/store/useAuthStore";
 
 const MODE_KEY = "linkdit-pad-theme-mode";
 const THEME_KEY = "linkdit-pad-theme";
@@ -75,6 +76,8 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
 
   setLayoutTheme: (id) => {
+    const isVipTheme = ["obsidian-glass", "studio", "aurora-glass", "creative-pro"].includes(id);
+    if (isVipTheme && !useAuthStore.getState().entitlements.includes("themes.vip")) return;
     set({ layoutThemeId: id });
     try { localStorage.setItem(LAYOUT_THEME_KEY, id); } catch {}
     document.documentElement.setAttribute("data-layout-theme", id);
@@ -90,7 +93,16 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
 
   applyResolvedMode: () => {
-    const { themeMode, themeId, accentId, layoutThemeId } = get();
+    const { themeMode, themeId, accentId } = get();
+    const storedLayoutTheme = get().layoutThemeId;
+    const hasVipThemes = useAuthStore.getState().entitlements.includes("themes.vip");
+    const layoutThemeId = !hasVipThemes && ["obsidian-glass", "studio", "aurora-glass", "creative-pro"].includes(storedLayoutTheme)
+      ? "workspace"
+      : storedLayoutTheme;
+    if (layoutThemeId !== storedLayoutTheme) {
+      set({ layoutThemeId });
+      try { localStorage.setItem(LAYOUT_THEME_KEY, layoutThemeId); } catch {}
+    }
     const resolved = themeMode === "system" ? resolveSystemPreference() : themeMode;
     set({ resolvedMode: resolved });
     applyThemeToDom(themeId, accentId, resolved);
