@@ -905,13 +905,13 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
 
   const handleProperties = useCallback(() => onOpenProperties(), [onOpenProperties]);
 
-  const handleImport = useCallback(async (format: "md" | "txt") => {
+  const handleImport = useCallback(async (format: "md" | "txt" | "html" | "rtf") => {
     try {
       const { open: showOpen } = await import("@tauri-apps/plugin-dialog");
       const { readTextFile } = await import("@tauri-apps/plugin-fs");
       const file = await showOpen({
         multiple: false,
-        filters: [{ name: format === "md" ? "Markdown (*.md)" : "Plain Text (*.txt)", extensions: [format] }]
+        filters: [{ name: format === "md" ? "Markdown (*.md)" : format === "txt" ? "Plain Text (*.txt)" : format.toUpperCase() + " (*." + format + ")", extensions: [format] }]
       });
       if (file) {
         const raw = await readTextFile(file as string);
@@ -934,7 +934,7 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
     } catch {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = format === "md" ? ".md" : ".txt";
+      input.accept = "." + format;
       input.onchange = async (e) => {
         const file2 = (e.target as HTMLInputElement).files?.[0];
         if (file2) {
@@ -973,6 +973,8 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
           children: [
             { label: t("menu.importMarkdown"), icon: FileText, action: () => handleImport("md") },
             { label: t("menu.importPlainText"), icon: FileText, action: () => handleImport("txt") },
+            { label: t("menu.saveHtml"), icon: FileText, action: () => handleImport("html") },
+            { label: t("menu.saveRtf"), icon: FileText, action: () => handleImport("rtf") },
           ],
         },
         { separator: true },
