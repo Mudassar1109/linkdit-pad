@@ -139,7 +139,8 @@ export function VersionHistoryDialog() {
                       onClick={() => handleDelete(v)}
                       title={t("common.delete")}
                       aria-label={t("common.delete")}
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-danger"
+                      disabled={locked}
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-danger disabled:opacity-40"
                     >
                       <Trash2 size={14} />
                     </button>
