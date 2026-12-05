@@ -1,6 +1,8 @@
 import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { getFormatFromPath, prepareContentForSave, type DocumentFormat } from "@/lib/fileFormats";
+import { useToastStore } from "@/store/useToastStore";
+import { useI18nStore } from "@/store/useI18nStore";
 
 /**
  * Shared document-save pipeline used by BOTH the manual Save flow (File > Save,
@@ -56,6 +58,11 @@ export async function saveFocusedDocument(options: SaveFocusedOptions = {}): Pro
   if (!tab) return { status: "no-tab" };
 
   if (options.requireDirty && !tab.meta.isDirty) return { status: "not-dirty", tabId };
+
+  if (tab.meta.isProtected) {
+    useToastStore.getState().show("error", useI18nStore.getState().t("menu.lockedReadOnly"));
+    return { status: "error", tabId, title: tab.meta.title, path: tab.meta.filePath ?? "", output: "", format: tab.meta.filePath ? getFormatFromPath(tab.meta.filePath) : "ldp", message: "This document is locked. Unlock it before saving changes.", error: new Error("Document is locked.") };
+  }
 
   // Rich content lives inside the focused pane's Tiptap editor, so read from the
   // live editor exactly like normal Save. Plain/code/markdown content lives on the
