@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Download, FileDiff, FileText, Lock, Search, BarChart3, Layers, X } from "lucide-react";
+import { Download, FileDiff, FileText, Lock, BarChart3, Layers } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -36,7 +36,7 @@ function downloadJson(filename: string, data: unknown) {
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
