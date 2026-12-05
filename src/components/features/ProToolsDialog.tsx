@@ -6,6 +6,8 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useLockStore } from "@/store/useLockStore";
 import { useToastStore } from "@/store/useToastStore";
+import { htmlToMarkdown } from "@/lib/htmlToMd";
+import { htmlToPlainText } from "@/lib/htmlToText";
 
 type ToolKey = "documents.compare" | "templates.premium" | "batch.enabled" | "analytics.advanced" | "export.advanced";
 type ToolTab = "compare" | "templates" | "batch" | "analytics" | "export";
@@ -111,7 +113,7 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
     } else {
       const separator = exportFormat === "markdown" ? "\\n\\n---\\n\\n" : "\\n\\n------------------------------\\n\\n";
       const output = payload.map((doc) => exportFormat === "markdown"
-        ? `# ${doc.title}\\n\\n${doc.content}`
+        ? `# ${doc.title}\\n\\n${doc.mode === "rich" ? htmlToMarkdown(doc.content) : doc.content}`
         : `${doc.title}\\n\\n${textOf(doc.content)}`).join(separator);
       const extension = exportFormat === "markdown" ? "md" : "txt";
       const mime = exportFormat === "markdown" ? "text/markdown" : "text/plain";
