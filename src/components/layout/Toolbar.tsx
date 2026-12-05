@@ -821,6 +821,15 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
 
   const focusedTabId =
     splitMode !== "none" && activePane === "secondary" ? secondaryTabId : groupActiveTabId;
+  const focusedIsDocumentLocked = focusedTabId ? useLockStore.getState().isLocked(focusedTabId) : false;
+  const runEditorAction = (action: () => void) => () => {
+    const id = getFocusedPaneTabId(useEditorStore.getState());
+    if (id && useLockStore.getState().isLocked(id)) {
+      useToastStore.getState().show("error", t("menu.lockedReadOnly"));
+      return;
+    }
+    action();
+  };
   const focusedProtected = focusedTabId ? !!lockLocks[focusedTabId] : false;
   const focusedIsLocked = focusedTabId
     ? lockLocks[focusedTabId]
@@ -990,12 +999,12 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
         {
           label: t("menu.export"),
           children: [
-            { label: t("menu.exportPdf"), action: handleExportPdf },
+            { label: t("menu.exportPdf"), disabled: focusedIsDocumentLocked, action: runEditorAction(handleExportPdf) },
             { separator: true },
-            { label: t("menu.saveHtml"), action: () => exportDocument("html") },
-            { label: t("menu.importMarkdown"), action: () => exportDocument("md") },
-            { label: t("menu.importPlainText"), action: () => exportDocument("txt") },
-            { label: t("menu.saveRtf"), action: () => exportDocument("rtf") },
+            { label: t("menu.saveHtml"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("html"); }) },
+            { label: t("menu.importMarkdown"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("md"); }) },
+            { label: t("menu.importPlainText"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("txt"); }) },
+            { label: t("menu.saveRtf"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("rtf"); }) },
           ],
         },
         { separator: true },
@@ -1021,8 +1030,8 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
     {
       label: t("menu.edit"),
       items: [
-        { label: t("menu.undo"), shortcut: "Ctrl+Z", icon: Undo2, action: withEditor((e) => e.chain().focus().undo().run()) },
-        { label: t("menu.redo"), shortcut: "Ctrl+Y", icon: Redo2, action: withEditor((e) => e.chain().focus().redo().run()) },
+        { label: t("menu.undo"), shortcut: "Ctrl+Z", icon: Undo2, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().undo().run())) },
+        { label: t("menu.redo"), shortcut: "Ctrl+Y", icon: Redo2, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().redo().run())) },
         { separator: true },
         { label: t("menu.cut"), shortcut: "Ctrl+X", icon: Scissors, action: () => {
           const ed = useEditorBridge.getState().editor;
@@ -1039,7 +1048,7 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
             navigator.clipboard.writeText(ed.state.doc.textBetween(from, to));
           }
         } },
-        { label: t("menu.paste"), shortcut: "Ctrl+V", icon: Clipboard, action: () => navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); }) },
+        { label: t("menu.paste"), shortcut: "Ctrl+V", icon: Clipboard, action: runEditorAction(() => { void navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); }); }) },
         { separator: true },
         { label: t("menu.selectAll"), shortcut: "Ctrl+A", action: () => document.execCommand("selectAll") },
       ],
@@ -1099,9 +1108,9 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
     {
       label: t("menu.format"),
       items: [
-        { label: t("menu.bold"), shortcut: "Ctrl+B", icon: Bold, action: withEditor((e) => e.chain().focus().toggleBold().run()) },
-        { label: t("menu.italic"), shortcut: "Ctrl+I", icon: Italic, action: withEditor((e) => e.chain().focus().toggleItalic().run()) },
-        { label: t("menu.underline"), shortcut: "Ctrl+U", icon: Underline, action: withEditor((e) => e.chain().focus().toggleUnderline().run()) },
+        { label: t("menu.bold"), shortcut: "Ctrl+B", icon: Bold, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().toggleBold().run())) },
+        { label: t("menu.italic"), shortcut: "Ctrl+I", icon: Italic, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().toggleItalic().run())) },
+        { label: t("menu.underline"), shortcut: "Ctrl+U", icon: Underline, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().toggleUnderline().run())) },
         { label: t("menu.strikethrough"), icon: Strikethrough, action: withEditor((e) => e.chain().focus().toggleStrike().run()) },
         { label: t("menu.code"), icon: Code, action: withEditor((e) => e.chain().focus().toggleCode().run()) },
         { separator: true },
