@@ -141,6 +141,7 @@ export const useBackupStore = create<BackupState>((set, get) => ({
   runBackup: () => {
     const auth = useAuthStore.getState();
     if (auth.status === "loading" || auth.status === "unconfigured" || auth.status === "signed-out") return;
+    if (!get().settings.enabled) return;
     useEditorStore.getState().commitFocusedPaneToTab();
     const { tabs } = useEditorStore.getState();
     const now = new Date().toISOString();
