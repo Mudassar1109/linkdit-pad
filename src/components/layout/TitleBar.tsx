@@ -7,7 +7,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { useThemeStore } from "@/store/useThemeStore";
 import { saveFile } from "./Toolbar";
 import { markCleanExit } from "@/lib/sessionStore";
-import appLogo from "../../../src-tauri/icons/32 × 32 px.png";
+import appLogo from "../../../src-tauri/icons/icon-32.png";
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
 import { useI18n } from "@/store/useI18nStore";
 
