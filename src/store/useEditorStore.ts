@@ -82,7 +82,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     },
   },
   activeGroupId: DEFAULT_GROUP_ID,
-  sidebarVisible: true,
+  // Keep the workspace focused on the document; users can reveal navigation with Ctrl+B.
+  sidebarVisible: false,
   splitMode: "none",
   secondaryTabId: null,
   activePane: "primary",
@@ -330,7 +331,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tabs: clean.tabs,
       groups: clean.groups,
       activeGroupId: clean.activeGroupId,
-      sidebarVisible: clean.sidebarVisible,
+      // Always start with the navigation panel hidden, even when restoring an older session.
+      sidebarVisible: false,
       splitMode: clean.splitMode ?? "none",
       secondaryTabId: clean.secondaryTabId ?? null,
       activePane: clean.activePane ?? "primary",

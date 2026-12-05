@@ -227,9 +227,10 @@ export function Sidebar() {
 
   return (
     <motion.aside
-      initial={{ width: asideWidth, opacity: 1 }}
-      animate={{ width: asideWidth }}
-      transition={{ duration: 0.2, ease: "easeInOut" }}
+      initial={{ width: 0, opacity: 0 }}
+      animate={{ width: asideWidth, opacity: 1 }}
+      exit={{ width: 0, opacity: 0 }}
+      transition={{ duration: 0.22, ease: "easeInOut" }}
       className="flex h-full min-h-0 shrink-0 overflow-hidden border-r border-border bg-sidebar"
     >
       {!leftCollapsed ? (
