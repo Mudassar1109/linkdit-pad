@@ -247,9 +247,8 @@ export function Sidebar() {
       {!leftCollapsed ? (
         <nav className="flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
           <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-border px-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-xs font-black tracking-tight text-primary-foreground shadow-sm">T</div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-bold tracking-tight text-foreground">TypoDocs</p>
+              <p className="truncate text-[14px] font-bold tracking-tight text-foreground">TypoDocs</p>
               <p className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Writing workspace</p>
             </div>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,.12)]" title="Workspace ready" />
@@ -277,7 +276,6 @@ export function Sidebar() {
         </nav>
       ) : (
         <nav className="flex w-12 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
-          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-xs font-black text-primary-foreground shadow-sm" title="TypoDocs">T</div>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
