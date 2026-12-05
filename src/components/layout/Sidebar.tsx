@@ -135,8 +135,8 @@ function NavItemButton({
 export function Sidebar() {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState("recent");
-  const [leftCollapsed, setLeftCollapsed] = useState(false);
-  const [rightCollapsed, setRightCollapsed] = useState(false);
+  const [leftCollapsed, setLeftCollapsed] = useState(true);
+  const [rightCollapsed, setRightCollapsed] = useState(true);
   const [width, setWidth] = useState(
     Math.max(MIN_WIDTH, useSettingsStore.getState().appearance.sidebarWidth)
   );
