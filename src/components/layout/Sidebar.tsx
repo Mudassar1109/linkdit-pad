@@ -12,6 +12,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useAboutStore } from "@/store/useAboutStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { getAvatarUrl, getDisplayName } from "@/lib/auth/client";
 import { useI18n } from "@/store/useI18nStore";
 import { RecentDocuments } from "@/components/documents/RecentDocuments";
 import { BookmarksPanel } from "@/components/bookmarks/BookmarksPanel";
@@ -81,7 +82,10 @@ function NavItemButton({
 }) {
   const Icon = item.icon;
   const { t } = useI18n();
-  const label = t(item.labelKey);
+  const authUser = useAuthStore((state) => state.user);
+  const profileAvatar = item.id === "profile" && authUser ? getAvatarUrl(authUser) : null;
+  const profileInitial = authUser ? getDisplayName(authUser).slice(0, 1).toUpperCase() : "";
+  const label = item.id === "profile" && authUser ? getDisplayName(authUser) : t(item.labelKey);
   const tooltip = item.tooltipKey ? t(item.tooltipKey) : label;
   if (collapsed) {
     return (
@@ -98,7 +102,7 @@ function NavItemButton({
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
           >
-            <Icon size={16} />
+            {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <Icon size={16} />}
           </button>
         </TooltipTrigger>
         <TooltipContent side="right">{tooltip}</TooltipContent>
@@ -121,14 +125,14 @@ function NavItemButton({
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
-          <Icon
+          {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <Icon
             size={16}
             className={cn(
               "shrink-0 transition-colors duration-150",
               isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground"
             )}
-          />
-          <span className="truncate">{label}</span>
+          />}
+          <span className="truncate">{item.id === "profile" && authUser ? "Profile" : label}</span>
           {isActive && (
             <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-glow-sm" aria-hidden />
           )}
