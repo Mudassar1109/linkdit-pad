@@ -55,7 +55,12 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
   const openTab = useEditorStore((s) => s.openTab);
   const updateContent = useEditorStore((s) => s.updateContent);
   const documents = useMemo(() => Object.values(tabs), [tabs]);
-  const unlockedDocuments = useMemo(() => documents.filter((tab) => !useLockStore.getState().isLocked(tab.meta.id)), [documents]);
+  const lockRecords = useLockStore((s) => s.locks);
+  const unlockedIds = useLockStore((s) => s.unlockedIds);
+  const unlockedDocuments = useMemo(
+    () => documents.filter((tab) => !lockRecords[tab.meta.id] || unlockedIds.includes(tab.meta.id)),
+    [documents, lockRecords, unlockedIds],
+  );
   const left = tabs[leftId];
   const right = tabs[rightId];
   const leftText = left ? textOf(left.content) : "";
@@ -75,7 +80,9 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
       useToastStore.getState().show("warning", "Enter text to find first.");
       return;
     }
-    const targets = scope === "all" ? documents : unlockedDocuments;
+    useEditorStore.getState().commitFocusedPaneToTab();
+    const currentDocuments = Object.values(useEditorStore.getState().tabs);
+    const targets = scope === "all" ? currentDocuments : currentDocuments.filter((tab) => !useLockStore.getState().isLocked(tab.meta.id));
     let changed = 0;
     for (const tab of targets) {
       if (useLockStore.getState().isLocked(tab.meta.id)) continue;
@@ -97,7 +104,9 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
   const exportWorkspace = () => {
     if (!requireTool("export.advanced")) return;
     const stamp = new Date().toISOString().slice(0, 10);
-    const payload = documents.map((tab) => ({
+    useEditorStore.getState().commitFocusedPaneToTab();
+    const currentDocuments = Object.values(useEditorStore.getState().tabs);
+    const payload = currentDocuments.map((tab) => ({
       title: tab.meta.title,
       mode: tab.mode,
       filePath: tab.meta.filePath,
