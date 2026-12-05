@@ -51,6 +51,7 @@ import {
   clearCrashRecovery,
   clearAllRecoveryData,
   hasRecoveryData,
+  markCleanExit,
   isCleanExit,
   clearCleanExit,
 } from "@/lib/sessionStore";
@@ -381,6 +382,7 @@ export default function App() {
       saveSession(tabs, groups, activeGroupId, sidebarVisible, { splitMode, secondaryTabId, activePane });
       saveCrashRecovery(tabs);
       const hasDirty = Object.values(tabs).some((t) => t.meta.isDirty);
+      if (!hasDirty) markCleanExit();
       if (hasDirty) {
         e.preventDefault();
         e.returnValue = "";
