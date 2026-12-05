@@ -25,7 +25,7 @@ const SECTIONS: { id: ProfileSection; label: string; icon: typeof UserRound }[] 
 ];
 
 export function ProfilePage({ onClose, onSignIn }: ProfilePageProps) {
-  const { user, status, subscription, entitlements, signOut, refreshEntitlements } = useAuthStore();
+  const { user, status, subscription, entitlements, signOut, updatePassword } = useAuthStore();
   const themeMode = useThemeStore((s) => s.themeMode);
   const setThemeMode = useThemeStore((s) => s.setThemeMode);
   const general = useSettingsStore((s) => s.general);
@@ -50,15 +50,13 @@ export function ProfilePage({ onClose, onSignIn }: ProfilePageProps) {
       data: { full_name: name.trim(), avatar_url: avatarUrl.trim() || null },
     });
     if (updateError) throw updateError;
-    await refreshEntitlements();
     setNotice("Profile information saved.");
   });
 
   const changePassword = () => run(async () => {
-    if (!supabase || !user) throw new Error("Sign in to change your password.");
+    if (!user) throw new Error("Sign in to change your password.");
     if (newPassword.length < 8) throw new Error("Use at least 8 characters for your new password.");
-    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
-    if (updateError) throw updateError;
+    await updatePassword(newPassword);
     setNewPassword("");
     setNotice("Password updated successfully.");
   });
