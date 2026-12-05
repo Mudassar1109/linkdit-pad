@@ -55,8 +55,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
   const setAccent = useThemeStore((s) => s.setAccent);
   const layoutThemeId = useThemeStore((s) => s.layoutThemeId);
   const setLayoutTheme = useThemeStore((s) => s.setLayoutTheme);
-  const subscription = useAuthStore((s) => s.subscription);
-  const isPro = Boolean(subscription && ["active", "trialing"].includes(subscription.status) && (!subscription.current_period_end || new Date(subscription.current_period_end).getTime() > Date.now()));
+  const hasVipThemes = useAuthStore((s) => s.entitlements.includes("themes.vip"));
 
   useEffect(() => {
     if (!isOpen) return;
