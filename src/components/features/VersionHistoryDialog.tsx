@@ -6,6 +6,7 @@ import { useLockStore } from "@/store/useLockStore";
 import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useI18n } from "@/store/useI18nStore";
+import { useAuthStore } from "@/store/useAuthStore";
 
 function formatTime(iso: string): string {
   try {
@@ -25,6 +26,7 @@ export function VersionHistoryDialog() {
   const { t } = useI18n();
   const isOpen = useVersionHistoryStore((s) => s.isOpen);
   const close = useVersionHistoryStore((s) => s.close);
+  const hasHistoryAccess = useAuthStore((s) => s.entitlements.includes("history.enabled"));
   const versions = useVersionHistoryStore((s) => s.versions);
   const restoreVersion = useVersionHistoryStore((s) => s.restoreVersion);
   const deleteVersion = useVersionHistoryStore((s) => s.deleteVersion);
@@ -79,7 +81,14 @@ export function VersionHistoryDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          {!targetId ? (
+          {!hasHistoryAccess ? (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-6 py-8 text-center">
+              <History size={30} className="text-primary" />
+              <h3 className="font-semibold text-foreground">Version History is a Pro feature</h3>
+              <p className="max-w-sm text-sm text-muted-foreground">Upgrade your TypoDocs plan to view, compare and restore previous document versions.</p>
+              <button onClick={() => useAuthStore.getState().openAccount()} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">View account & plan</button>
+            </div>
+          ) : !targetId ? (
             <p className="py-6 text-center text-sm text-muted-foreground">{t("editor.empty.noDocumentOpen")}</p>
           ) : sorted.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center text-muted-foreground">
