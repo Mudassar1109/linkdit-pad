@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/typodocs-pro-entitlements
+      - feature/typodocs-full-audit-profile
   pull_request:
     branches:
       - master
