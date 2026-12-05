@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { hashPassword, verifyPassword } from "@/lib/passwordHash";
+import { useEditorStore } from "@/store/useEditorStore";
 
 export interface LockRecord {
   salt: string;
@@ -56,6 +57,7 @@ export const useLockStore = create<LockState>((set, get) => ({
     const existing = get().locks[tabId];
     if (existing) {
       set((s) => ({ unlockedIds: s.unlockedIds.filter((id) => id !== tabId) }));
+      useEditorStore.getState().setProtected(tabId, true);
       persist(get().locks);
       return true;
     }
@@ -70,6 +72,7 @@ export const useLockStore = create<LockState>((set, get) => ({
       persist(next);
       return { locks: next };
     });
+    useEditorStore.getState().setProtected(tabId, true);
     return true;
   },
 
@@ -81,6 +84,7 @@ export const useLockStore = create<LockState>((set, get) => ({
     set((s) => ({
       unlockedIds: s.unlockedIds.includes(tabId) ? s.unlockedIds : [...s.unlockedIds, tabId],
     }));
+    useEditorStore.getState().setProtected(tabId, false);
     return "ok";
   },
 
@@ -88,6 +92,7 @@ export const useLockStore = create<LockState>((set, get) => ({
     set((s) => ({
       unlockedIds: s.unlockedIds.filter((id) => id !== tabId),
     }));
+    useEditorStore.getState().setProtected(tabId, true);
   },
 
   isProtected: (tabId) => !!get().locks[tabId],
