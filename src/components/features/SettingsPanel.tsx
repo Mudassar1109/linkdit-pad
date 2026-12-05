@@ -29,12 +29,12 @@ const SECTIONS = [
 ];
 
 const LAYOUT_THEMES: { id: LayoutThemeId; name: string; description: string; pro: boolean; variant: string }[] = [
-  { id: "workspace", name: "Modern Workspace", description: "Clean editor workspace with compact navigation and balanced panels.", pro: false, variant: "workspace" },
-  { id: "cloud", name: "Cloud Workspace", description: "File-library inspired layout with spacious document surfaces.", pro: false, variant: "cloud" },
-  { id: "obsidian-glass", name: "Obsidian Glass", description: "Near-black glass surfaces, floating panels and subtle glow.", pro: true, variant: "obsidian" },
-  { id: "studio", name: "Studio Dashboard", description: "A modular studio with distinct panels and project-like surfaces.", pro: true, variant: "studio" },
-  { id: "aurora-glass", name: "Aurora Glass", description: "Frosted translucent layers with soft atmospheric lighting.", pro: true, variant: "aurora" },
-  { id: "creative-pro", name: "Creative Pro", description: "Bold creative workspace with expressive modular surfaces.", pro: true, variant: "creative" },
+  { id: "workspace", name: "Modern Workspace", description: "A focused, minimal writing desk with a quiet neutral canvas and crisp document hierarchy.", pro: false, variant: "workspace" },
+  { id: "cloud", name: "Cloud Workspace", description: "A spacious library-inspired workspace with a distinctive blue navigation rail and floating file panels.", pro: false, variant: "cloud" },
+  { id: "obsidian-glass", name: "Obsidian Glass", description: "A dark luxury interface with layered glass, violet edge lighting and floating surfaces.", pro: true, variant: "obsidian" },
+  { id: "studio", name: "Studio Dashboard", description: "A structured production studio with compact geometry, strong panel separation and teal accents.", pro: true, variant: "studio" },
+  { id: "aurora-glass", name: "Aurora Glass", description: "An atmospheric glass workspace with soft cyan-violet gradients and translucent layers.", pro: true, variant: "aurora" },
+  { id: "creative-pro", name: "Creative Pro", description: "An expressive editorial workspace with rich violet surfaces and asymmetric creative details.", pro: true, variant: "creative" },
 ];
 
 const THEME_MODES = [
@@ -234,7 +234,18 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
 
                 {activeSection === "themes" && (
                   <div className="space-y-5">
-                    <SettingsSection title="Workspace design" description="Choose a complete application layout. These themes change surfaces, navigation styling and panel presentation—not just colors.">
+                    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-accent/10 p-4">
+                      <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl" />
+                      <div className="relative flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">TypoDocs Workspace Collection</p>
+                          <h3 className="mt-1 text-base font-semibold text-foreground">Make your workspace feel like yours</h3>
+                          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">Free designs offer two distinct everyday workflows. VIP designs add more expressive surfaces, depth and premium visual details—with light and dark mode support.</p>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-primary/25 bg-background/70 px-2.5 py-1 text-[10px] font-bold tracking-wider text-primary">VIP COLLECTION</span>
+                      </div>
+                    </div>
+                    <SettingsSection title="Workspace design" description="Each design changes the workspace shell, navigation treatment, spacing, surfaces and visual hierarchy—not only the accent color.">
                       <div className="grid grid-cols-2 gap-3">
                         {LAYOUT_THEMES.map((layout) => {
                           const selected = layoutThemeId === layout.id;
@@ -260,8 +271,8 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                                 {locked ? <Lock size={14} className="text-muted-foreground" /> : selected ? <Check size={15} className="text-primary" /> : null}
                               </div>
                               <p className="mt-1 min-h-9 text-xs leading-relaxed text-muted-foreground">{layout.description}</p>
-                              <span className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold", layout.pro ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>{layout.pro ? "PRO DESIGN" : "FREE"}</span>
-                              {locked && <span className="absolute right-3 top-3 rounded-full bg-background/90 px-2 py-1 text-[10px] font-semibold shadow">Unlock with Pro</span>}
+                              <span className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold", layout.pro ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>{layout.pro ? "VIP DESIGN" : "FREE DESIGN"}</span>
+                              {locked && <span className="absolute right-3 top-3 rounded-full bg-background/90 px-2 py-1 text-[10px] font-semibold shadow">Unlock VIP</span>}
                             </button>
                           );
                         })}
