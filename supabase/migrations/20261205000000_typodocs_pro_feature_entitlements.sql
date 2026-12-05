@@ -24,6 +24,7 @@ where e.key in (
   'analytics.advanced',
   'knowledge_graph.enabled',
   'export.advanced',
-  'editor.advanced_search'
+  'editor.advanced_search',
+  'themes.vip'
 )
 on conflict (plan_key, entitlement_key) do nothing;
