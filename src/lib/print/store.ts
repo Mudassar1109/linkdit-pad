@@ -264,7 +264,7 @@ export const usePrintStore = create<PrintState>((set, get) => {
     currentPage: 1,
     pageCount: 1,
     zoom: 1,
-    fitMode: "width" as const,
+    fitMode: "page" as const,
     presets: loadPresets(),
     printers: [],
     capabilities: null,
@@ -302,7 +302,7 @@ export const usePrintStore = create<PrintState>((set, get) => {
           pageCount: 1,
           job: { status: "idle", messageKey: null, errorKey: null, startedAt: null, finishedAt: null },
           zoom: 1,
-          fitMode: "width",
+          fitMode: "page",
         });
         persistLast(settings);
         relayout(false);
