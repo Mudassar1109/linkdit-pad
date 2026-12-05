@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft, Check, CircleUserRound, CreditCard,
   KeyRound, LogOut, Mail, Monitor, ShieldCheck, UserRound, X,
@@ -37,6 +37,11 @@ export function ProfilePage({ onClose, onSignIn }: ProfilePageProps) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setName(user ? getDisplayName(user) : "");
+    setAvatarUrl(user ? getAvatarUrl(user) ?? "" : "");
+  }, [user?.id, user?.user_metadata?.full_name, user?.user_metadata?.name, user?.user_metadata?.avatar_url]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true); setError(""); setNotice("");
