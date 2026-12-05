@@ -84,12 +84,16 @@ async function writeDiskBackup(
     const { appDataDir } = await import("@tauri-apps/api/path");
     const { mkdir, writeTextFile } = await import("@tauri-apps/plugin-fs");
     const dir = await appDataDir();
-    const backupsDir = `${dir}backups`;
+    const separator = dir.endsWith("/") || dir.endsWith("\\") ? "" : "/";
+    const backupsDir = `${dir}${separator}backups`;
     try {
       await mkdir(backupsDir, { recursive: true });
-    } catch {}
+    } catch (error) {
+      // Continue to the write attempt; an existing directory is expected.
+      if (!(error instanceof Error) || !/exist|already/i.test(error.message)) throw error;
+    }
     await writeTextFile(
-      `${backupsDir}/linkdit-backups.json`,
+      `${backupsDir}/typodocs-backups.json`,
       JSON.stringify({
         createdAt: new Date().toISOString(),
         settings,
