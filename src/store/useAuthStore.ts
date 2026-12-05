@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AuthSession, AuthUser } from "@/lib/auth/client";
+import { isTauri } from "@tauri-apps/api/core";
 import { supabase } from "@/lib/auth/client";
 
 type AuthStatus = "loading" | "signed-out" | "signed-in" | "unconfigured";
@@ -146,14 +147,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signInWithGoogle: async () => {
     if (!supabase) throw new Error("Authentication is not configured. Add the Supabase environment variables.");
     set({ error: null });
-    const isTauri = Boolean((window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
-    const redirectTo = isTauri ? "typodocs://auth-callback" : "https://www.typodocs.online/account";
+    const runningInDesktop = isTauri();
+    const redirectTo = runningInDesktop ? "typodocs://auth-callback" : "https://www.typodocs.online/account";
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo, skipBrowserRedirect: isTauri },
+      options: { redirectTo, skipBrowserRedirect: runningInDesktop },
     });
     if (error) throw error;
-    if (isTauri && data.url) {
+    if (runningInDesktop && data.url) {
       const { openUrl } = await import("@tauri-apps/plugin-opener");
       await openUrl(data.url);
     }
