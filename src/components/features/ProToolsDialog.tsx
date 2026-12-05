@@ -58,9 +58,16 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
   const leftText = left ? textOf(left.content) : "";
   const rightText = right ? textOf(right.content) : "";
   const leftWords = leftText ? leftText.split(/\s+/).length : 0;
+
+  const requireTool = (key: ToolKey) => {
+    if (useAuthStore.getState().entitlements.includes(key)) return true;
+    useAuthStore.getState().openAccount();
+    return false;
+  };
   const rightWords = rightText ? rightText.split(/\s+/).length : 0;
 
   const runBatchReplace = () => {
+    if (!requireTool("batch.enabled")) return;
     if (!find) {
       useToastStore.getState().show("warning", "Enter text to find first.");
       return;
@@ -77,6 +84,7 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
   };
 
   const createTemplate = (name: string, body: string) => {
+    if (!requireTool("templates.premium")) return;
     const id = openTab({ content: body, mode: "markdown" });
     useEditorStore.getState().renameTab(id, name);
     onClose();
@@ -84,6 +92,7 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
   };
 
   const exportWorkspace = () => {
+    if (!requireTool("export.advanced")) return;
     const payload = documents.map((tab) => ({
       title: tab.meta.title,
       mode: tab.mode,
