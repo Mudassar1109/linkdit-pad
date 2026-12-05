@@ -352,6 +352,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       activePane: clean.activePane ?? "primary",
       splitPaneContent: { primary: {}, secondary: {} },
     });
+    useLockStore.getState().syncEditorProtection();
   },
 }));
 
