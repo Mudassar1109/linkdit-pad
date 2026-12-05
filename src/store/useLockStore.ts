@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { hashPassword, verifyPassword } from "@/lib/passwordHash";
 import { useEditorStore } from "@/store/useEditorStore";
+import type { PersistedState } from "@/store/useEditorStore";
 
 export interface LockRecord {
   salt: string;
@@ -42,6 +43,7 @@ interface LockState {
   unlock: (tabId: string, password: string) => Promise<"ok" | "incorrect" | "not-protected">;
   rejectLock: (tabId: string) => void;
   syncEditorProtection: () => void;
+  syncTabProtection: (state: PersistedState) => void;
   isProtected: (tabId: string) => boolean;
   isLocked: (tabId: string) => boolean;
 }
@@ -57,6 +59,12 @@ export const useLockStore = create<LockState>((set, get) => ({
     const editor = useEditorStore.getState();
     for (const tabId of Object.keys(editor.tabs)) {
       editor.setProtected(tabId, !!locks[tabId] && !unlockedIds.includes(tabId));
+    }
+  },
+  syncTabProtection: (state) => {
+    const { locks, unlockedIds } = get();
+    for (const tabId of Object.keys(state.tabs)) {
+      useEditorStore.getState().setProtected(tabId, !!locks[tabId] && !unlockedIds.includes(tabId));
     }
   },
 
