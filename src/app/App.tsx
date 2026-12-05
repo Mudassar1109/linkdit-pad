@@ -18,6 +18,7 @@ import { SearchReplace } from "@/components/features/SearchReplace";
 import { SettingsPanel } from "@/components/features/SettingsPanel";
 import { AboutDialog } from "@/components/features/AboutDialog";
 import { AccountDialog } from "@/components/features/AccountDialog";
+import { ProfilePage } from "@/components/features/ProfilePage";
 import { supabase, getOAuthCallbackUrl } from "@/lib/auth/client";
 import { useAuthStore } from "@/store/useAuthStore";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -66,6 +67,7 @@ export default function App() {
   const toggleSidebar = useEditorStore((s) => s.toggleSidebar);
   const outlineOpen = useOutlineStore((s) => s.isOpen);
 
+  const [profilePageOpen, setProfilePageOpen] = useState(false);
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
   const [recoveryDocumentCount, setRecoveryDocumentCount] = useState(0);
   const initRef = useRef(false);
@@ -390,7 +392,7 @@ export default function App() {
         <Toolbar />
         <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
-            {sidebarVisible && <Sidebar />}
+            {sidebarVisible && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
           </AnimatePresence>
           <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
             <EditorTabs />
@@ -410,6 +412,7 @@ export default function App() {
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />
         <AccountDialog />
+        {profilePageOpen && <ProfilePage onClose={() => setProfilePageOpen(false)} onSignIn={() => useAuthStore.getState().openAccount()} />}
         <AboutDialog />
         <ConfirmDialog />
         <VersionHistoryDialog />
