@@ -56,9 +56,9 @@ export default {
         "accent-active": "hsl(var(--accent-active))",
       },
       borderRadius: {
-        lg: "14px", // LinkDit Pad standard radius
-        md: "10px",
-        sm: "6px",
+        lg: "var(--radius-lg, 14px)",
+        md: "var(--radius-md, 10px)",
+        sm: "var(--radius-sm, 6px)",
       },
       fontFamily: {
         sans: ["var(--font-ui)", "sans-serif"],

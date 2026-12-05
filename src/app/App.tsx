@@ -56,6 +56,8 @@ export default function App() {
   const toggleCommandPalette = useCommandPaletteStore((s) => s.toggle);
   const toggleSearch = useSearchStore((s) => s.setIsVisible);
   const settingsOpen = useSettingsStore((s) => s.isOpen);
+  const appearanceSettings = useSettingsStore((s) => s.appearance);
+  const showStatusBar = appearanceSettings.showStatusBar;
   const closeSettings = useSettingsStore((s) => s.close);
   const sidebarVisible = useEditorStore((s) => s.sidebarVisible);
   const toggleSidebar = useEditorStore((s) => s.toggleSidebar);
@@ -72,11 +74,18 @@ export default function App() {
 
   useEffect(() => {
     applyResolvedMode();
+    const root = document.documentElement;
+    root.style.setProperty("--font-ui", `"${appearanceSettings.uiFont}", sans-serif`);
+    root.style.setProperty("--font-mono", `"${appearanceSettings.monoFont}", monospace`);
+    root.style.setProperty("--radius-lg", `${appearanceSettings.cornerRadius}px`);
+    root.style.setProperty("--radius-md", `${Math.max(4, Math.round(appearanceSettings.cornerRadius * 0.72))}px`);
+    root.style.setProperty("--radius-sm", `${Math.max(3, Math.round(appearanceSettings.cornerRadius * 0.45))}px`);
+    root.dataset.animationSpeed = appearanceSettings.animationSpeed;
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => applyResolvedMode();
     mql.addEventListener("change", handler);
     return () => mql.removeEventListener("change", handler);
-  }, [applyResolvedMode]);
+  }, [applyResolvedMode, appearanceSettings]);
 
   useEffect(() => {
     const fonts = useFontStore.getState();
@@ -115,6 +124,8 @@ export default function App() {
     if (startupBehavior === "restore" && session && Object.keys(session.tabs).length > 0) {
       restoreSession(session);
       clearSession();
+    } else if (startupBehavior === "restore") {
+      openTab({ content: "" });
     } else if (startupBehavior === "blank") {
       // Start with an empty workspace and leave the previous session untouched
       // so the user can switch back to Restore Last Session later.
@@ -334,7 +345,7 @@ export default function App() {
             </div>
           </main>
         </div>
-        <StatusBar />
+        {showStatusBar && <StatusBar />}
         <CommandPalette />
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />

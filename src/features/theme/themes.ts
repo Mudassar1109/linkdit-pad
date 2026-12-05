@@ -548,7 +548,7 @@ export const ACCENTS: AccentDefinition[] = [
 ];
 
 function shiftHsl(value: string, hueShift: number, saturationScale: number): string {
-  const match = value.match(/^(-?\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)%\\s+(\\d+(?:\\.\\d+)?)%$/);
+  const match = value.match(/^(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%$/);
   if (!match) return value;
   const hue = ((Number(match[1]) + hueShift) % 360 + 360) % 360;
   const saturation = Math.max(0, Math.min(100, Number(match[2]) * saturationScale));

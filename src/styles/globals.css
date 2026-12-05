@@ -8,6 +8,9 @@
   --font-ui: "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui;
   --font-editor: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, monospace;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
   /* Only families we actually ship come first; anything the user imports or
      installs is picked up automatically by the browser. */
   --font-urdu: "Noto Nastaliq Urdu", serif;
@@ -534,6 +537,28 @@
   --accent2: 280 88% 72%;
 }
 
+
+/* Respect the user's animation preference across CSS transitions and keyframes. */
+:root[data-animation-speed="off"] *,
+:root[data-animation-speed="off"] *::before,
+:root[data-animation-speed="off"] *::after {
+  animation-duration: 0ms !important;
+  transition-duration: 0ms !important;
+}
+
+:root[data-animation-speed="reduced"] *,
+:root[data-animation-speed="reduced"] *::before,
+:root[data-animation-speed="reduced"] *::after {
+  animation-duration: 80ms !important;
+  transition-duration: 80ms !important;
+}
+
+:root[data-animation-speed="fast"] *,
+:root[data-animation-speed="fast"] *::before,
+:root[data-animation-speed="fast"] *::after {
+  animation-duration: 100ms !important;
+  transition-duration: 100ms !important;
+}
 
 /* ---------- End theme section ---------- */
 

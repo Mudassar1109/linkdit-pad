@@ -52,8 +52,6 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -124,10 +122,10 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                         </select>
                       </SettingsRow>
                       <SettingsRow label={t("settings.general.autoUpdate")} description={t("settings.general.autoUpdateDesc")}>
-                        <Switch checked={general.autoUpdate} onCheckedChange={(c) => setGeneral({ autoUpdate: c })} />
+                        <Switch checked={false} disabled aria-label={t("settings.general.autoUpdate")} />
                       </SettingsRow>
                       <SettingsRow label={t("settings.general.telemetry")} description={t("settings.general.telemetryDesc")}>
-                        <Switch checked={general.telemetry} onCheckedChange={(c) => setGeneral({ telemetry: c })} />
+                        <Switch checked={false} disabled aria-label={t("settings.general.telemetry")} />
                       </SettingsRow>
                       <SettingsRow label={t("settings.general.startup")} description={t("settings.general.startupDesc")}>
                         <select className="rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground" value={general.startupBehavior} onChange={(e) => setGeneral({ startupBehavior: e.target.value as "new-document" | "restore" | "blank" })}>
@@ -249,8 +247,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                               onClick={() => setTheme(theme.id)}
                               className={cn(
                                 "group flex flex-col gap-2 rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
-                                selected ? "border-primary bg-primary/5 shadow-md shadow-primary/10" : "border-border bg-background/40 hover:border-primary/50",
-                                selected ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/40"
+                                selected ? "border-primary bg-primary/5 shadow-md shadow-primary/10" : "border-border bg-background/40 hover:border-primary/50"
                               )}
                             >
                               <div
@@ -319,7 +316,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                       </SettingsSection>
                     <SettingsSection title={t("settings.fonts.editorFont")}>
                       <SettingsRow label={t("settings.fonts.editorFont")} description={t("settings.fonts.editorFontDesc")}>
-                        <select className="rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground max-w-[200px]" value={appearance.editorFont} onChange={(e) => setAppearance({ editorFont: e.target.value })}>
+                        <select className="rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground max-w-[200px]" value={appearance.editorFont} onChange={(e) => { setAppearance({ editorFont: e.target.value }); setEditor({ fontFamily: e.target.value }); }}>
                           <option value="Segoe UI Variable Text">Segoe UI Variable Text</option>
                           <option value="Segoe UI">Segoe UI</option>
                           <option value="Inter">Inter</option>
