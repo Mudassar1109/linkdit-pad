@@ -249,7 +249,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                       <div className="grid grid-cols-2 gap-3">
                         {LAYOUT_THEMES.map((layout) => {
                           const selected = layoutThemeId === layout.id;
-                          const locked = layout.pro && !isPro;
+                          const locked = layout.pro && !hasVipThemes;
                           return (
                             <button
                               key={layout.id}
