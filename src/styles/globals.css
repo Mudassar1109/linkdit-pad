@@ -1222,3 +1222,242 @@ html[data-layout-theme="creative-pro"] .typodocs-workspace > aside { color:rgba(
 html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside button:hover,
 html[data-layout-theme="studio"] .typodocs-workspace > aside button:hover,
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside button:hover { background:rgba(255,255,255,.10); }
+
+
+/* ---------- TypoDocs workspace themes: refined light + dark treatments ---------- */
+html[data-layout-theme="workspace"] #root > div {
+  background: hsl(var(--background));
+}
+html[data-layout-theme="workspace"] .typodocs-workspace > aside {
+  background: hsl(var(--sidebar));
+  border-color: hsl(var(--border));
+}
+html[data-layout-theme="workspace"] .typodocs-workspace > main {
+  background: hsl(var(--background));
+}
+
+/* Cloud Workspace — bright, spacious, file-library inspired. */
+html[data-layout-theme="cloud"]:not(.dark) #root > div {
+  background: linear-gradient(145deg, #eaf2ff 0%, #f7faff 52%, #e7effb 100%);
+}
+html[data-layout-theme="cloud"].dark #root > div {
+  background: radial-gradient(ellipse at 8% 0%, rgba(59,130,246,.15), transparent 42%), #0b1424;
+}
+html[data-layout-theme="cloud"] .typodocs-workspace > aside {
+  margin: 9px 0 9px 9px;
+  border: 1px solid hsl(var(--border) / .8);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(38,83,145,.09);
+}
+html[data-layout-theme="cloud"] .typodocs-workspace > main {
+  margin: 9px;
+  border: 1px solid hsl(var(--border) / .8);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(38,83,145,.08);
+}
+html[data-layout-theme="cloud"].dark .typodocs-workspace > aside,
+html[data-layout-theme="cloud"].dark .typodocs-workspace > main {
+  border-color: rgba(148,174,215,.15);
+  box-shadow: 0 14px 40px rgba(0,0,0,.24);
+}
+
+/* Obsidian Glass — premium dark-first surfaces; light mode remains readable. */
+html[data-layout-theme="obsidian-glass"]:not(.dark) #root > div {
+  background: radial-gradient(ellipse at 12% 0%, rgba(124,58,237,.12), transparent 40%), #f4f1fa;
+}
+html[data-layout-theme="obsidian-glass"].dark #root > div {
+  background: radial-gradient(ellipse at 12% 0%, rgba(124,58,237,.22), transparent 42%), linear-gradient(145deg,#090812,#151122 68%,#0a0911);
+}
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside {
+  margin: 8px 0 8px 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border) / .75);
+  box-shadow: 0 14px 38px rgba(44,25,76,.10);
+}
+html[data-layout-theme="obsidian-glass"].dark .typodocs-workspace > aside {
+  background: rgba(23,19,37,.84);
+  border-color: rgba(190,150,255,.19);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 16px 44px rgba(0,0,0,.32);
+}
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > main {
+  margin: 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border) / .75);
+  box-shadow: 0 14px 38px rgba(44,25,76,.08);
+}
+html[data-layout-theme="obsidian-glass"].dark .typodocs-workspace > main {
+  background: rgba(22,19,34,.86);
+  border-color: rgba(190,150,255,.19);
+  backdrop-filter: blur(22px);
+}
+
+/* Studio Dashboard — structured, high-contrast professional panels. */
+html[data-layout-theme="studio"]:not(.dark) #root > div {
+  background: #edf0f5;
+}
+html[data-layout-theme="studio"].dark #root > div {
+  background: #171923;
+}
+html[data-layout-theme="studio"] .typodocs-workspace > aside {
+  margin: 8px 0 8px 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+}
+html[data-layout-theme="studio"]:not(.dark) .typodocs-workspace > aside {
+  background: #e4e8f0;
+}
+html[data-layout-theme="studio"].dark .typodocs-workspace > aside {
+  background: #1d202c;
+  border-color: rgba(255,255,255,.08);
+}
+html[data-layout-theme="studio"] .typodocs-workspace > main {
+  margin: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 8px 26px rgba(15,23,42,.08);
+}
+html[data-layout-theme="studio"].dark .typodocs-workspace > main {
+  background: #242735;
+  border-color: rgba(255,255,255,.09);
+  box-shadow: 0 12px 32px rgba(0,0,0,.25);
+}
+
+/* Aurora Glass — soft color atmosphere with layered translucent chrome. */
+html[data-layout-theme="aurora-glass"]:not(.dark) #root > div {
+  background: radial-gradient(ellipse at 8% 0%,rgba(45,190,196,.18),transparent 38%), radial-gradient(ellipse at 92% 100%,rgba(154,104,225,.16),transparent 42%), #f1f5fb;
+}
+html[data-layout-theme="aurora-glass"].dark #root > div {
+  background: radial-gradient(ellipse at 8% 0%,rgba(45,190,196,.16),transparent 38%), radial-gradient(ellipse at 92% 100%,rgba(154,104,225,.18),transparent 42%), #101321;
+}
+html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside {
+  margin: 9px 0 9px 9px;
+  border-radius: 22px;
+  border: 1px solid hsl(var(--border) / .72);
+  backdrop-filter: blur(22px);
+  overflow: hidden;
+  box-shadow: 0 14px 38px rgba(82,118,160,.10);
+}
+html[data-layout-theme="aurora-glass"]:not(.dark) .typodocs-workspace > aside {
+  background: rgba(255,255,255,.68);
+}
+html[data-layout-theme="aurora-glass"].dark .typodocs-workspace > aside {
+  background: rgba(24,29,48,.72);
+  border-color: rgba(185,198,255,.14);
+}
+html[data-layout-theme="aurora-glass"] .typodocs-workspace > main {
+  margin: 9px;
+  border-radius: 22px;
+  border: 1px solid hsl(var(--border) / .72);
+  backdrop-filter: blur(22px);
+  overflow: hidden;
+  box-shadow: 0 14px 38px rgba(82,118,160,.08);
+}
+html[data-layout-theme="aurora-glass"]:not(.dark) .typodocs-workspace > main {
+  background: rgba(255,255,255,.78);
+}
+html[data-layout-theme="aurora-glass"].dark .typodocs-workspace > main {
+  background: rgba(20,24,41,.82);
+  border-color: rgba(185,198,255,.14);
+}
+
+/* Creative Pro — editorial violet identity and expressive rounded geometry. */
+html[data-layout-theme="creative-pro"]:not(.dark) #root > div {
+  background: linear-gradient(140deg,#eee9fb,#faf8ff 48%,#e8e5f8);
+}
+html[data-layout-theme="creative-pro"].dark #root > div {
+  background: radial-gradient(ellipse at 0% 0%,rgba(124,77,210,.22),transparent 40%), #15111f;
+}
+html[data-layout-theme="creative-pro"] .typodocs-workspace > aside {
+  margin: 8px 0 8px 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(65,39,120,.15);
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-workspace > aside {
+  background: linear-gradient(180deg,#f1ecff,#e6defb);
+  border: 1px solid #d9cef3;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-workspace > aside {
+  background: linear-gradient(180deg,#2a2042,#1c172d);
+  border: 1px solid rgba(188,160,255,.16);
+}
+html[data-layout-theme="creative-pro"] .typodocs-workspace > main {
+  margin: 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 34px rgba(65,39,120,.09);
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-workspace > main {
+  background: rgba(31,26,45,.94);
+  border-color: rgba(188,160,255,.16);
+}
+
+/* Navigation hierarchy, icon rhythm and hover feedback across every design. */
+.typodocs-workspace > aside nav {
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.typodocs-workspace > aside nav button {
+  min-height: 36px;
+  letter-spacing: -.01em;
+}
+.typodocs-workspace > aside nav button svg {
+  flex: 0 0 auto;
+  stroke-width: 1.8;
+}
+.typodocs-workspace > aside nav button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+html[data-layout-theme="cloud"] .typodocs-workspace > aside nav button[data-active="true"] {
+  border-radius: 11px;
+  box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 4px 12px rgba(37,99,235,.08);
+}
+html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button[data-active="true"] {
+  background: linear-gradient(100deg,hsl(var(--primary) / .24),hsl(var(--primary) / .07));
+  box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 0 22px hsl(var(--primary) / .10);
+}
+html[data-layout-theme="studio"] .typodocs-workspace > aside nav button[data-active="true"] {
+  border-radius: 7px;
+  box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav button[data-active="true"] {
+  border-radius: 12px;
+  background: linear-gradient(110deg,hsl(var(--primary) / .18),hsl(var(--accent) / .09));
+  box-shadow: 0 5px 18px hsl(var(--primary) / .10);
+}
+html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[data-active="true"] {
+  border-radius: 12px;
+  background: linear-gradient(110deg,hsl(var(--primary) / .20),hsl(var(--accent2) / .12));
+  box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 7px 18px rgba(87,57,150,.12);
+}
+
+/* Compact preview cards now communicate genuinely different visual systems. */
+.preview-workspace { background: linear-gradient(135deg,#f5f7fb,#e7edf7); }
+.preview-workspace .preview-sidebar { background:#dfe6f1; }
+.preview-workspace .preview-card { border:1px solid #e3e8f0; box-shadow:0 3px 8px rgba(26,43,72,.07); }
+.preview-cloud { background:linear-gradient(135deg,#dceaff,#f4f8ff); }
+.preview-cloud .preview-sidebar { width:28px; background:linear-gradient(180deg,#245bb1,#3479d8); border-radius:0 9px 9px 0; }
+.preview-cloud .preview-content { left:34px; grid-template-columns:1fr 1fr; }
+.preview-cloud .preview-card-main { grid-row:auto; }
+.preview-cloud .preview-card { border-radius:11px; box-shadow:0 6px 14px rgba(37,99,235,.10); }
+.preview-obsidian { background:radial-gradient(circle at 80% 0%,#3b2860,#0b0a14 68%); }
+.preview-obsidian .preview-card { border:1px solid rgba(190,150,255,.18); box-shadow:0 5px 15px rgba(0,0,0,.25); }
+.preview-studio { background:linear-gradient(135deg,#252735,#41475a); }
+.preview-studio .preview-content { grid-template-columns:1fr 1fr 1fr; grid-template-rows:1fr; }
+.preview-studio .preview-card-main { grid-row:auto; }
+.preview-studio .preview-card { border-radius:4px; border-top:3px solid #24b99b; }
+.preview-aurora { background:linear-gradient(120deg,#bceef0,#d8d0ff 52%,#f7d9ef); }
+.preview-aurora .preview-content { inset:19px 7px 7px 27px; }
+.preview-aurora .preview-card { border-radius:12px; background:rgba(255,255,255,.58); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.8); }
+.preview-creative { background:linear-gradient(140deg,#34215f,#7853b8 60%,#c5a9f4); }
+.preview-creative .preview-sidebar { background:rgba(20,12,42,.55); }
+.preview-creative .preview-content { grid-template-columns:1.2fr .8fr; }
+.preview-creative .preview-card { border-radius:12px 4px 12px 4px; }
