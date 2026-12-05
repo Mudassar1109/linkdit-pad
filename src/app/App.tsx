@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { AnimatePresence } from "framer-motion";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { Toolbar, openFile, saveFile, saveFileAs } from "@/components/layout/Toolbar";
@@ -76,7 +78,9 @@ export default function App() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    let unlisten: (() => void) | undefined;
+    let unlistenDeepLink: (() => void) | undefined;
+    let unlistenOAuthEvent: (() => void) | undefined;
+    const processedCodes = new Set<string>();
 
     void supabase.auth.getSession().then(({ data }) => {
       if (active) useAuthStore.getState().setSession(data.session);
@@ -87,16 +91,31 @@ export default function App() {
 
     const handleDeepLink = async (rawUrl: string) => {
       const code = getOAuthCallbackUrl(rawUrl);
-      if (!code || !supabase) return;
+      if (!code || !supabase || processedCodes.has(code)) return;
+      processedCodes.add(code);
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (error) useAuthStore.getState().setError(error.message);
-      else useAuthStore.getState().closeAccount();
+      if (error) {
+        useAuthStore.getState().setError(error.message);
+        processedCodes.delete(code);
+      } else {
+        useAuthStore.getState().closeAccount();
+      }
     };
 
-    void import("@tauri-apps/plugin-deep-link").then(async ({ getCurrent, onOpenUrl }) => {
-      // Subscribe before reading the launch URL so a callback arriving during
-      // startup cannot be missed (notably on Windows custom-protocol launches).
-      unlisten = await onOpenUrl((urls) => {
+    const initializeDeepLinks = async () => {
+      // Listen to the explicit single-instance handoff first. On Windows the
+      // OS starts a second process for custom schemes; Rust forwards its URL
+      // to this running process using this event and a pending-value command.
+      unlistenOAuthEvent = await listen<string>("typodocs://oauth-callback", (event) => {
+        void handleDeepLink(event.payload).catch((error: unknown) => {
+          useAuthStore.getState().setError(
+            error instanceof Error ? error.message : "Google sign-in callback failed."
+          );
+        });
+      });
+
+      const deepLinkPlugin = await import("@tauri-apps/plugin-deep-link");
+      unlistenDeepLink = await deepLinkPlugin.onOpenUrl((urls) => {
         for (const url of urls) {
           void handleDeepLink(url).catch((error: unknown) => {
             useAuthStore.getState().setError(
@@ -106,13 +125,16 @@ export default function App() {
         }
       });
 
-      const initialUrls = await getCurrent();
+      const pendingUrl = await invoke<string | null>("take_pending_auth_callback");
+      if (pendingUrl) await handleDeepLink(pendingUrl);
+
+      const initialUrls = await deepLinkPlugin.getCurrent();
       if (initialUrls) {
-        for (const url of initialUrls) {
-          await handleDeepLink(url);
-        }
+        for (const url of initialUrls) await handleDeepLink(url);
       }
-    }).catch((error: unknown) => {
+    };
+
+    void initializeDeepLinks().catch((error: unknown) => {
       useAuthStore.getState().setError(
         error instanceof Error ? error.message : "Could not initialize the desktop sign-in callback."
       );
@@ -121,7 +143,8 @@ export default function App() {
     return () => {
       active = false;
       authListener.subscription.unsubscribe();
-      unlisten?.();
+      unlistenDeepLink?.();
+      unlistenOAuthEvent?.();
     };
   }, []);
 
