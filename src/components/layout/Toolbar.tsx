@@ -904,12 +904,22 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
   }, [activeGroupId, closeTab]);
 
   const handleExportPdf = useCallback(() => {
+    const id = getFocusedPaneTabId(useEditorStore.getState());
+    if (id && useLockStore.getState().isLocked(id)) {
+      useToastStore.getState().show("error", t("menu.lockedReadOnly"));
+      return;
+    }
     openPrintDialog();
-  }, []);
+  }, [t]);
 
   const handlePrint = useCallback(() => {
+    const id = getFocusedPaneTabId(useEditorStore.getState());
+    if (id && useLockStore.getState().isLocked(id)) {
+      useToastStore.getState().show("error", t("menu.lockedReadOnly"));
+      return;
+    }
     openPrintDialog();
-  }, []);
+  }, [t]);
 
   const handleOpenRecent = useCallback((entry: { id: string; path: string | null; title: string }) => {
     if (entry.path) {
@@ -1012,7 +1022,7 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
           ],
         },
         { separator: true },
-        { label: t("menu.print"), shortcut: "Ctrl+P", icon: Printer, action: handlePrint },
+        { label: t("menu.print"), shortcut: "Ctrl+P", icon: Printer, disabled: focusedIsDocumentLocked, action: runEditorAction(handlePrint) },
         { separator: true },
         {
           label: t("menu.recentFiles"),
