@@ -388,7 +388,7 @@ export default function App() {
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
         <TitleBar />
         <Toolbar />
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
             {sidebarVisible && <Sidebar />}
           </AnimatePresence>
