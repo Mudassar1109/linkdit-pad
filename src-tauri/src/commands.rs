@@ -14,6 +14,23 @@ use crate::AppResult;
 /// registering its event listener yet.
 pub(crate) static PENDING_OPEN_PATH: Mutex<Option<String>> = Mutex::new(None);
 
+/** OAuth callback captured from the Windows custom-protocol launch. */
+pub(crate) static PENDING_AUTH_CALLBACK: Mutex<Option<String>> = Mutex::new(None);
+
+pub(crate) fn extract_auth_callback(args: &[String]) -> Option<String> {
+    args.iter()
+        .map(|arg| arg.trim_matches('"').to_string())
+        .find(|arg| arg.starts_with("typodocs://auth-callback"))
+}
+
+#[tauri::command]
+pub fn take_pending_auth_callback() -> Option<String> {
+    PENDING_AUTH_CALLBACK
+        .lock()
+        .ok()
+        .and_then(|mut guard| guard.take())
+}
+
 /// Extracts the first `.ldp` file path from a command-line argument list.
 /// The leading executable argument (argv[0]) and any stray quotes are ignored.
 pub(crate) fn extract_open_path(args: &[String]) -> Option<String> {
