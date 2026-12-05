@@ -64,7 +64,14 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
         <Button
           variant="ghost"
           size="icon"
-          onClick={onClick}
+          onClick={() => {
+            const tabId = getFocusedPaneTabId(useEditorStore.getState());
+            if (tabId && useLockStore.getState().isLocked(tabId)) {
+              useToastStore.getState().show("error", useI18nStore.getState().t("menu.lockedReadOnly"));
+              return;
+            }
+            onClick();
+          }}
           data-state={isActive ? "on" : "off"}
           className="h-[30px] w-[30px] rounded-lg transition-all duration-150 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
         >
@@ -1230,8 +1237,13 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
                 );
               }
               const i = item as { label: string; shortcut?: string; icon?: React.ElementType; action: () => void; disabled?: boolean };
+              const needsUnlockedDocument = menu.label === t("menu.edit") || menu.label === t("menu.insert");
               return (
-                <DropdownMenuItem key={i.label} onClick={i.action} disabled={i.disabled}>
+                <DropdownMenuItem
+                  key={i.label}
+                  onClick={needsUnlockedDocument ? runEditorAction(i.action) : i.action}
+                  disabled={i.disabled || (needsUnlockedDocument && focusedIsDocumentLocked)}
+                >
                   {i.icon ? <i.icon size={14} className="mr-1" /> : null}
                   {i.label}
                   {i.shortcut ? <DropdownMenuShortcut>{i.shortcut}</DropdownMenuShortcut> : null}
