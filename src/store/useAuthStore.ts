@@ -21,6 +21,7 @@ interface AuthState {
   isAccountOpen: boolean;
   error: string | null;
   setSession: (session: AuthSession | null) => void;
+  refreshEntitlements: () => Promise<void>;
   setError: (error: string | null) => void;
   openAccount: () => void;
   closeAccount: () => void;
@@ -31,7 +32,16 @@ interface AuthState {
   signOut: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+const isSubscriptionEntitled = (subscription: AccountSubscription | null): boolean => {
+  if (!subscription) return false;
+  if (!["active", "trialing"].includes(subscription.status)) return false;
+  const end = subscription.status === "trialing"
+    ? subscription.trial_end ?? subscription.current_period_end
+    : subscription.current_period_end;
+  return !end || new Date(end).getTime() > Date.now();
+};
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   status: supabase ? "loading" : "unconfigured",
   session: null,
   user: null,
@@ -39,6 +49,53 @@ export const useAuthStore = create<AuthState>((set) => ({
   entitlements: [],
   isAccountOpen: false,
   error: null,
+
+  refreshEntitlements: async () => {
+    const current = get();
+    const userId = current.user?.id;
+    if (!supabase || !userId) {
+      set({ subscription: null, entitlements: [] });
+      return;
+    }
+
+    const [subscriptionResult, grantResult] = await Promise.all([
+      supabase.from("subscriptions")
+        .select("plan_key,status,current_period_end,trial_end,cancel_at_period_end")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase.from("entitlement_grants")
+        .select("entitlement_key,expires_at,revoked_at")
+        .eq("user_id", userId)
+        .is("revoked_at", null),
+    ]);
+
+    if (get().user?.id !== userId) return;
+    if (subscriptionResult.error) throw subscriptionResult.error;
+    if (grantResult.error) throw grantResult.error;
+
+    const subscription = subscriptionResult.data as AccountSubscription | null;
+    const grants = (grantResult.data ?? [])
+      .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > Date.now())
+      .map((grant) => grant.entitlement_key);
+
+    let planEntitlements: string[] = [];
+    if (isSubscriptionEntitled(subscription) && subscription?.plan_key) {
+      const { data, error } = await supabase.from("plan_entitlements")
+        .select("entitlement_key")
+        .eq("plan_key", subscription.plan_key);
+      if (error) throw error;
+      planEntitlements = (data ?? []).map((item) => item.entitlement_key);
+    }
+
+    if (get().user?.id !== userId) return;
+    set({
+      subscription,
+      entitlements: [...new Set([...grants, ...planEntitlements])],
+      error: null,
+    });
+  },
 
   setSession: (session) => {
     const user = session?.user ?? null;
@@ -50,39 +107,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       status: session ? "signed-in" : "signed-out",
       error: null,
     });
-    if (!session || !supabase) return;
-    const userId = session.user.id;
-    void Promise.all([
-      supabase
-        .from("subscriptions")
-        .select("plan_key,status,current_period_end,trial_end,cancel_at_period_end")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("entitlement_grants")
-        .select("entitlement_key,expires_at,revoked_at")
-        .eq("user_id", userId)
-        .is("revoked_at", null),
-    ]).then(([subscriptionResult, grantsResult]) => {
-      if (useAuthStore.getState().user?.id !== userId) return;
-      if (subscriptionResult.error) {
-        set({ error: subscriptionResult.error.message });
-      } else {
-        set({ subscription: subscriptionResult.data as AccountSubscription | null });
-      }
-      if (!grantsResult.error) {
-        const now = Date.now();
-        set({
-          entitlements: (grantsResult.data ?? [])
-            .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > now)
-            .map((grant) => grant.entitlement_key),
-        });
-      }
-    }).catch(() => {
-      // Account sign-in remains available if optional plan metadata is unavailable.
-    });
+    if (session) {
+      void get().refreshEntitlements().catch((error: unknown) => {
+        set({ error: error instanceof Error ? error.message : "Could not refresh subscription access." });
+      });
+    }
   },
   setError: (error) => set({ error }),
   openAccount: () => set({ isAccountOpen: true, error: null }),
@@ -93,7 +122,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ error: null });
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
-    set({ session: data.session, user: data.user, status: "signed-in", isAccountOpen: false });
+    get().setSession(data.session);
+    set({ isAccountOpen: false });
   },
 
   signUp: async (email, password, fullName) => {
@@ -106,7 +136,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     });
     if (error) throw error;
     if (data.session) {
-      set({ session: data.session, user: data.user, status: "signed-in", isAccountOpen: false });
+      get().setSession(data.session);
+      set({ isAccountOpen: false });
     } else {
       set({ error: "Check your email to confirm your account, then sign in here." });
     }
@@ -116,9 +147,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (!supabase) throw new Error("Authentication is not configured. Add the Supabase environment variables.");
     set({ error: null });
     const isTauri = Boolean((window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
-    const redirectTo = isTauri
-      ? "typodocs://auth-callback"
-      : "https://www.typodocs.online/account";
+    const redirectTo = isTauri ? "typodocs://auth-callback" : "https://www.typodocs.online/account";
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo, skipBrowserRedirect: isTauri },
