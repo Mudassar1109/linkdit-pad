@@ -28,6 +28,7 @@ export interface DocumentMeta {
   isPinned: boolean;
   isBookmarked: boolean;
   isDirty: boolean;
+  isProtected?: boolean;
 }
 
 export interface EditorTab {
