@@ -36,6 +36,16 @@ pub fn run() {
         .setup(|app| {
             db::init(app.handle()).map_err(|e| e.to_string())?;
 
+            // In Windows development builds, the OS does not automatically
+            // associate custom URL schemes with the unpackaged dev executable.
+            // Register the configured typodocs:// scheme so OAuth can return
+            // from the system browser to this running desktop app.
+            #[cfg(all(debug_assertions, windows))]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                app.deep_link().register_all().map_err(|e| e.to_string())?;
+            }
+
             let args = std::env::args().collect::<Vec<_>>();
             if let Some(path) = commands::extract_open_path(&args) {
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
