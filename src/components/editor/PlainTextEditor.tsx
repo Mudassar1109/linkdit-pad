@@ -21,7 +21,7 @@ export function PlainTextEditor({ content, direction, onChange, fileId, editable
   const { t } = useI18n();
   const ref = useRef<HTMLTextAreaElement>(null);
   const lastContentRef = useRef(content);
-  const { fontSize, fontFamily, lineHeight, letterSpacing, spellCheck } = useSettingsStore((s) => s.editor);
+  const { fontSize, fontFamily, lineHeight, letterSpacing, spellCheck, tabSize, wordWrap } = useSettingsStore((s) => s.editor);
 
   useEffect(() => {
     lastContentRef.current = content;
@@ -70,6 +70,18 @@ export function PlainTextEditor({ content, direction, onChange, fileId, editable
         }
         onChange(next);
       }}
+      onKeyDown={(e) => {
+        if (e.key !== "Tab" || e.shiftKey || !editable) return;
+        e.preventDefault();
+        const target = e.currentTarget;
+        const start = target.selectionStart;
+        const end = target.selectionEnd;
+        const insertion = " ".repeat(tabSize);
+        onChange(content.slice(0, start) + insertion + content.slice(end));
+        requestAnimationFrame(() => {
+          target.selectionStart = target.selectionEnd = start + insertion.length;
+        });
+      }}
       onSelect={updateActive}
       onClick={updateActive}
       onKeyUp={updateActive}
@@ -80,6 +92,10 @@ export function PlainTextEditor({ content, direction, onChange, fileId, editable
         fontFamily: resolvedFontFamily,
         lineHeight: usesUrdu ? 2.4 : lineHeight,
         letterSpacing: `${letterSpacing}px`,
+        tabSize,
+        whiteSpace: wordWrap ? "pre-wrap" : "pre",
+        overflowX: wordWrap ? "hidden" : "auto",
+        overflowWrap: wordWrap ? "anywhere" : "normal",
       }}
       className={cn(
         "h-full w-full resize-none bg-transparent px-16 py-10",

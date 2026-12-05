@@ -88,6 +88,13 @@ export default function App() {
   }, [applyResolvedMode, appearanceSettings]);
 
   useEffect(() => {
+    const selectedEditorFont = useSettingsStore.getState().editor.fontFamily;
+    if (selectedEditorFont !== appearanceSettings.editorFont) {
+      useSettingsStore.getState().setEditor({ fontFamily: appearanceSettings.editorFont });
+    }
+  }, [appearanceSettings.editorFont]);
+
+  useEffect(() => {
     const fonts = useFontStore.getState();
     // The bundled Urdu faces are declared with @font-face, but that only loads
     // them lazily on first use. Pull them in up front so the picker badges them

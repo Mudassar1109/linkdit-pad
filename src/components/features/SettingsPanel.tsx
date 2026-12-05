@@ -171,10 +171,10 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                         <Switch checked={editor.wordWrap} onCheckedChange={(c) => setEditor({ wordWrap: c })} />
                       </SettingsRow>
                       <SettingsRow label={t("settings.editor.lineNumbers")} description={t("settings.editor.lineNumbersDesc")}>
-                        <Switch checked={editor.lineNumbers} onCheckedChange={(c) => setEditor({ lineNumbers: c })} />
+                        <Switch checked={false} disabled aria-label={t("settings.editor.lineNumbers")} />
                       </SettingsRow>
                       <SettingsRow label={t("settings.editor.minimap")} description={t("settings.editor.minimapDesc")}>
-                        <Switch checked={editor.minimap} onCheckedChange={(c) => setEditor({ minimap: c })} />
+                        <Switch checked={false} disabled aria-label={t("settings.editor.minimap")} />
                       </SettingsRow>
                       <SettingsRow label={t("settings.editor.spellCheck")} description={t("settings.editor.spellCheckDesc")}>
                         <Switch checked={editor.spellCheck} onCheckedChange={(c) => setEditor({ spellCheck: c })} />
@@ -203,6 +203,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                 {activeSection === "shortcuts" && (
                   <div className="space-y-4">
                     <SettingsSection title={t("settings.shortcuts.title")}>
+                      <p className="mb-2 text-xs text-muted-foreground">{t("settings.shortcuts.readOnlyNote")}</p>
                       {shortcuts.map((sc, idx) => (
                         <div key={idx} className="flex items-center justify-between py-1">
                           <span className="text-sm text-foreground">{sc.labelKey ? t(sc.labelKey) : sc.label}</span>
@@ -376,7 +377,7 @@ function SettingsSection({ title, description, children }: { title: string; desc
 
 function SettingsRow({ label, description, children }: { label: string; description: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-background/50 px-3 py-2">
+    <div className="flex flex-col items-start gap-2 rounded-lg border border-border bg-background/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex-1">
         <p className="text-sm text-foreground">{label}</p>
         <p className="text-xs text-muted-foreground">{description}</p>

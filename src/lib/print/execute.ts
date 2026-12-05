@@ -79,6 +79,5 @@ export function printDocumentHtml(docHtml: string, title: string): Promise<void>
       // means print() threw or the window became unresponsive.
       if (!settled && frame.contentWindow === null) fail(new Error("print window closed"));
     }, 120000);
-    guard.unref?.();
   });
 }
