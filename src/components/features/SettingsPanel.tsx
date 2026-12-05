@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup, Sun, Moon, Check } from "lucide-react";
+import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup, Sun, Moon, Check, Lock, LayoutDashboard, PanelsTopLeft, Layers, Grid2X2, Sparkles, Briefcase } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useBackupStore } from "@/store/useBackupStore";
 import { useThemeStore } from "@/store/useThemeStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { LANGUAGES } from "@/i18n/languages";
 import { THEMES, ACCENTS, getAccentById } from "@/features/theme/themes";
+import type { LayoutThemeId } from "@/types/theme";
 import { cn } from "@/lib/utils";
 
 interface SettingsDialogProps {
@@ -24,6 +26,15 @@ const SECTIONS = [
   { id: "editor", labelKey: "settings.nav.editor", icon: Edit3 },
   { id: "backup", labelKey: "settings.nav.backup", icon: DatabaseBackup },
   { id: "shortcuts", labelKey: "settings.nav.shortcuts", icon: Keyboard },
+];
+
+const LAYOUT_THEMES: { id: LayoutThemeId; name: string; description: string; pro: boolean; variant: string }[] = [
+  { id: "workspace", name: "Modern Workspace", description: "Clean editor workspace with compact navigation and balanced panels.", pro: false, variant: "workspace" },
+  { id: "cloud", name: "Cloud Workspace", description: "File-library inspired layout with spacious document surfaces.", pro: false, variant: "cloud" },
+  { id: "obsidian-glass", name: "Obsidian Glass", description: "Near-black glass surfaces, floating panels and subtle glow.", pro: true, variant: "obsidian" },
+  { id: "studio", name: "Studio Dashboard", description: "A modular studio with distinct panels and project-like surfaces.", pro: true, variant: "studio" },
+  { id: "aurora-glass", name: "Aurora Glass", description: "Frosted translucent layers with soft atmospheric lighting.", pro: true, variant: "aurora" },
+  { id: "creative-pro", name: "Creative Pro", description: "Bold creative workspace with expressive modular surfaces.", pro: true, variant: "creative" },
 ];
 
 const THEME_MODES = [
@@ -42,6 +53,10 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
   const setThemeMode = useThemeStore((s) => s.setThemeMode);
   const setTheme = useThemeStore((s) => s.setTheme);
   const setAccent = useThemeStore((s) => s.setAccent);
+  const layoutThemeId = useThemeStore((s) => s.layoutThemeId);
+  const setLayoutTheme = useThemeStore((s) => s.setLayoutTheme);
+  const subscription = useAuthStore((s) => s.subscription);
+  const isPro = Boolean(subscription && ["active", "trialing"].includes(subscription.status) && (!subscription.current_period_end || new Date(subscription.current_period_end).getTime() > Date.now()));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -219,6 +234,39 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
 
                 {activeSection === "themes" && (
                   <div className="space-y-5">
+                    <SettingsSection title="Workspace design" description="Choose a complete application layout. These themes change surfaces, navigation styling and panel presentation—not just colors.">
+                      <div className="grid grid-cols-2 gap-3">
+                        {LAYOUT_THEMES.map((layout) => {
+                          const selected = layoutThemeId === layout.id;
+                          const locked = layout.pro && !isPro;
+                          return (
+                            <button
+                              key={layout.id}
+                              onClick={() => locked ? useAuthStore.getState().openAccount() : setLayoutTheme(layout.id)}
+                              aria-pressed={selected}
+                              className={cn("group relative overflow-hidden rounded-xl border-2 p-2 text-left transition-all", selected ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/50")}
+                            >
+                              <div className={cn("layout-theme-preview relative h-[104px] overflow-hidden rounded-lg border border-border/70", "preview-" + layout.variant)}>
+                                <div className="preview-topbar" />
+                                <div className="preview-sidebar"><i /><i /><i /></div>
+                                <div className="preview-content">
+                                  <div className="preview-card preview-card-main"><b /><i /><i /><i /></div>
+                                  <div className="preview-card preview-card-small"><b /><i /><i /></div>
+                                  <div className="preview-card preview-card-small"><b /><i /><i /></div>
+                                </div>
+                              </div>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold">{layout.name}</span>
+                                {locked ? <Lock size={14} className="text-muted-foreground" /> : selected ? <Check size={15} className="text-primary" /> : null}
+                              </div>
+                              <p className="mt-1 min-h-9 text-xs leading-relaxed text-muted-foreground">{layout.description}</p>
+                              <span className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold", layout.pro ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>{layout.pro ? "PRO DESIGN" : "FREE"}</span>
+                              {locked && <span className="absolute right-3 top-3 rounded-full bg-background/90 px-2 py-1 text-[10px] font-semibold shadow">Unlock with Pro</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </SettingsSection>
                     <SettingsSection title={t("settings.themes.mode")} description={t("settings.themes.modeDesc")}>
                       <div className="grid grid-cols-3 gap-2">
                         {THEME_MODES.map((mode) => (
@@ -236,7 +284,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                         ))}
                       </div>
                     </SettingsSection>
-                    <SettingsSection title={t("settings.themes.palette")} description={t("settings.themes.paletteDesc")}>
+                    <SettingsSection title="Color palette" description="Fine-tune colors independently from your workspace design.">
                       <div className="grid grid-cols-2 gap-2">
                         {THEMES.map((theme) => {
                           const isDark = theme.previewMode === "dark";
