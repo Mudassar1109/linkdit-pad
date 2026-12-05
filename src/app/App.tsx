@@ -21,6 +21,7 @@ import { AccountDialog } from "@/components/features/AccountDialog";
 import { ProfilePage } from "@/components/features/ProfilePage";
 import { supabase, getOAuthCallbackUrl } from "@/lib/auth/client";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useLockStore } from "@/store/useLockStore";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
