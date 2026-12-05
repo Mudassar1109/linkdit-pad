@@ -1216,12 +1216,12 @@ html[data-layout-theme="obsidian-glass"] .typodocs-workspace > main,
 html[data-layout-theme="studio"] .typodocs-workspace > main,
 html[data-layout-theme="aurora-glass"] .typodocs-workspace > main,
 html[data-layout-theme="creative-pro"] .typodocs-workspace > main { box-shadow:0 10px 30px rgba(15,23,42,.08); }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside *,
-html[data-layout-theme="studio"] .typodocs-workspace > aside *,
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside { color:rgba(255,255,255,.88); }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside button:hover,
-html[data-layout-theme="studio"] .typodocs-workspace > aside button:hover,
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside button:hover { background:rgba(255,255,255,.10); }
+html.dark[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside *,
+html.dark[data-layout-theme="studio"] .typodocs-workspace > aside *,
+html.dark[data-layout-theme="creative-pro"] .typodocs-workspace > aside * { color:rgba(255,255,255,.88); }
+html.dark[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside button:hover,
+html.dark[data-layout-theme="studio"] .typodocs-workspace > aside button:hover,
+html.dark[data-layout-theme="creative-pro"] .typodocs-workspace > aside button:hover { background:rgba(255,255,255,.10); }
 
 
 /* ---------- TypoDocs workspace themes: refined light + dark treatments ---------- */
