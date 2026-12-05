@@ -15,6 +15,9 @@ import { CommandPalette } from "@/components/features/CommandPalette";
 import { SearchReplace } from "@/components/features/SearchReplace";
 import { SettingsPanel } from "@/components/features/SettingsPanel";
 import { AboutDialog } from "@/components/features/AboutDialog";
+import { AccountDialog } from "@/components/features/AccountDialog";
+import { supabase, getOAuthCallbackUrl } from "@/lib/auth/client";
+import { useAuthStore } from "@/store/useAuthStore";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -69,6 +72,43 @@ export default function App() {
   useSyncRecentFiles();
   useVersionCapture();
   useAutoBackup();
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    let unlisten: (() => void) | undefined;
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) useAuthStore.getState().setSession(data.session);
+    });
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      useAuthStore.getState().setSession(session);
+    });
+
+    const handleDeepLink = async (rawUrl: string) => {
+      const code = getOAuthCallbackUrl(rawUrl);
+      if (!code || !supabase) return;
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) useAuthStore.getState().setError(error.message);
+      else useAuthStore.getState().closeAccount();
+    };
+
+    void import("@tauri-apps/plugin-deep-link").then(async ({ getCurrent, onOpenUrl }) => {
+      const initialUrls = await getCurrent();
+      if (initialUrls) for (const url of initialUrls) await handleDeepLink(url);
+      unlisten = await onOpenUrl((urls) => {
+        for (const url of urls) void handleDeepLink(url);
+      });
+    }).catch(() => {
+      // The app can also run in a browser preview where Tauri plugins are unavailable.
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+      unlisten?.();
+    };
+  }, []);
 
   useEffect(() => {
     applyResolvedMode();
@@ -331,7 +371,7 @@ export default function App() {
         <CommandPalette />
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />
-        <AboutDialog />
+        <AccountDialog />\n      <AboutDialog />
         <ConfirmDialog />
         <VersionHistoryDialog />
         <BackupRecoveryDialog />
