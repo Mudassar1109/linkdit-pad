@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { generateId } from "@/lib/utils";
 import type { EditorTab, TabGroup, EditorMode, SplitState, EditorPane } from "@/types/editor";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
+import { useLockStore } from "@/store/useLockStore";
 
 export interface PersistedState extends Partial<SplitState> {
   tabs: Record<string, EditorTab>;
@@ -35,6 +36,7 @@ interface EditorState extends PersistedState {
   togglePin: (tabId: string) => void;
   toggleBookmark: (tabId: string) => void;
   markSaved: (tabId: string, filePath: string | null) => void;
+  setProtected: (tabId: string, isProtected: boolean) => void;
   toggleSidebar: () => void;
   restoreSession: (state: PersistedState) => void;
   splitEditor: (direction: "right" | "down") => void;
@@ -136,6 +138,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   updateContent: (tabId, content) => {
+    if (useLockStore.getState().isLocked(tabId)) return;
     set((state) => {
       const tab = state.tabs[tabId];
       if (!tab) return state;
@@ -170,6 +173,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   // While split mode is active, pane edits go ONLY into that pane's private
   // buffer so the other pane (which shares the same document) never sees them.
   updatePaneContent: (pane, tabId, content) => {
+    if (useLockStore.getState().isLocked(tabId)) return;
     const s = get();
     if (s.splitMode === "none") {
       s.updateContent(tabId, content);
@@ -202,6 +206,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   // Write a pane's buffer back into the shared tab document (authoritative).
   promotePaneContent: (pane, tabId) => {
+    if (useLockStore.getState().isLocked(tabId)) return;
     const s = get();
     const html = s.splitPaneContent[pane]?.[tabId];
     if (html == null) return;
@@ -265,6 +270,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       };
     });
     useRecentFilesStore.getState().toggleBookmark(tabId);
+  },
+
+  setProtected: (tabId, isProtected) => {
+    set((state) => {
+      const tab = state.tabs[tabId];
+      if (!tab || tab.meta.isProtected === isProtected) return state;
+      return { tabs: { ...state.tabs, [tabId]: { ...tab, meta: { ...tab.meta, isProtected } } } };
+    });
   },
 
   markSaved: (tabId, filePath) => {
