@@ -61,11 +61,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     const [subscriptionResult, grantResult] = await Promise.all([
       supabase.from("subscriptions")
-        .select("plan_key,status,current_period_end,trial_end,cancel_at_period_end")
+        .select("plan_key,status,current_period_end,trial_end,cancel_at_period_end,created_at")
         .eq("user_id", userId)
+        .in("status", ["active", "trialing"])
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
+        .limit(20),
       supabase.from("entitlement_grants")
         .select("entitlement_key,expires_at,revoked_at")
         .eq("user_id", userId)
@@ -76,16 +76,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (subscriptionResult.error) throw subscriptionResult.error;
     if (grantResult.error) throw grantResult.error;
 
-    const subscription = subscriptionResult.data as AccountSubscription | null;
+    const eligibleSubscriptions = ((subscriptionResult.data ?? []) as AccountSubscription[])
+      .filter((item) => isSubscriptionEntitled(item));
+    const subscription = eligibleSubscriptions[0] ?? (subscriptionResult.data?.[0] as AccountSubscription | undefined) ?? null;
     const grants = (grantResult.data ?? [])
       .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > Date.now())
       .map((grant) => grant.entitlement_key);
 
+    const eligiblePlanKeys = [...new Set(eligibleSubscriptions.map((item) => item.plan_key).filter(Boolean))];
     let planEntitlements: string[] = [];
-    if (isSubscriptionEntitled(subscription) && subscription?.plan_key) {
+    if (eligiblePlanKeys.length > 0) {
       const { data, error } = await supabase.from("plan_entitlements")
         .select("entitlement_key")
-        .eq("plan_key", subscription.plan_key);
+        .in("plan_key", eligiblePlanKeys);
       if (error) throw error;
       planEntitlements = (data ?? []).map((item) => item.entitlement_key);
     }
