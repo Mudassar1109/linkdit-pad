@@ -4,10 +4,20 @@ import { supabase } from "@/lib/auth/client";
 
 type AuthStatus = "loading" | "signed-out" | "signed-in" | "unconfigured";
 
+export interface AccountSubscription {
+  plan_key: string;
+  status: string;
+  current_period_end: string | null;
+  trial_end: string | null;
+  cancel_at_period_end: boolean;
+}
+
 interface AuthState {
   status: AuthStatus;
   session: AuthSession | null;
   user: AuthUser | null;
+  subscription: AccountSubscription | null;
+  entitlements: string[];
   isAccountOpen: boolean;
   error: string | null;
   setSession: (session: AuthSession | null) => void;
@@ -25,16 +35,55 @@ export const useAuthStore = create<AuthState>((set) => ({
   status: supabase ? "loading" : "unconfigured",
   session: null,
   user: null,
+  subscription: null,
+  entitlements: [],
   isAccountOpen: false,
   error: null,
 
-  setSession: (session) =>
+  setSession: (session) => {
+    const user = session?.user ?? null;
     set({
       session,
-      user: session?.user ?? null,
+      user,
+      subscription: null,
+      entitlements: [],
       status: session ? "signed-in" : "signed-out",
       error: null,
-    }),
+    });
+    if (!session || !supabase) return;
+    const userId = session.user.id;
+    void Promise.all([
+      supabase
+        .from("subscriptions")
+        .select("plan_key,status,current_period_end,trial_end,cancel_at_period_end")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("entitlement_grants")
+        .select("entitlement_key,expires_at,revoked_at")
+        .eq("user_id", userId)
+        .is("revoked_at", null),
+    ]).then(([subscriptionResult, grantsResult]) => {
+      if (useAuthStore.getState().user?.id !== userId) return;
+      if (subscriptionResult.error) {
+        set({ error: subscriptionResult.error.message });
+      } else {
+        set({ subscription: subscriptionResult.data as AccountSubscription | null });
+      }
+      if (!grantsResult.error) {
+        const now = Date.now();
+        set({
+          entitlements: (grantsResult.data ?? [])
+            .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > now)
+            .map((grant) => grant.entitlement_key),
+        });
+      }
+    }).catch(() => {
+      // Account sign-in remains available if optional plan metadata is unavailable.
+    });
+  },
   setError: (error) => set({ error }),
   openAccount: () => set({ isAccountOpen: true, error: null }),
   closeAccount: () => set({ isAccountOpen: false, error: null }),
@@ -95,6 +144,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
-    set({ session: null, user: null, status: "signed-out", isAccountOpen: false, error: null });
+    set({ session: null, user: null, subscription: null, entitlements: [], status: "signed-out", isAccountOpen: false, error: null });
   },
 }));
