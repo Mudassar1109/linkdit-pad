@@ -3,6 +3,7 @@ import { generateId } from "@/lib/utils";
 import type { EditorTab } from "@/types/editor";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useLockStore } from "@/store/useLockStore";
 
 const hasHistoryEntitlement = (): boolean =>
   useAuthStore.getState().entitlements.includes("history.enabled");
@@ -97,7 +98,7 @@ export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => 
   },
 
   forceCapture: (tabId, tab) => {
-    if (!hasHistoryEntitlement()) return;
+    if (!hasHistoryEntitlement() || useLockStore.getState().isLocked(tabId)) return;
     const content = tab.content ?? "";
     const charCount = content.length;
     const entry: VersionEntry = {
@@ -120,7 +121,7 @@ export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => 
   },
 
   restoreVersion: (tabId, versionId) => {
-    if (!hasHistoryEntitlement()) return false;
+    if (!hasHistoryEntitlement() || useLockStore.getState().isLocked(tabId)) return false;
     const list = get().versions[tabId] ?? [];
     const v = list.find((e) => e.id === versionId);
     const tab = useEditorStore.getState().tabs[tabId];
@@ -149,6 +150,7 @@ export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => 
   },
 
   deleteVersion: (tabId, versionId) => {
+    if (!hasHistoryEntitlement() || useLockStore.getState().isLocked(tabId)) return;
     set((s) => {
       const list = s.versions[tabId] ?? [];
       const nextList = list.filter((e) => e.id !== versionId);
@@ -159,6 +161,7 @@ export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => 
   },
 
   clearTabVersions: (tabId) => {
+    if (!hasHistoryEntitlement() || useLockStore.getState().isLocked(tabId)) return;
     set((s) => {
       const next = { ...s.versions };
       delete next[tabId];
