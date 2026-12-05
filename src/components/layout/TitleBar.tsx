@@ -68,19 +68,19 @@ export function TitleBar() {
   return (
     <header
       data-tauri-drag-region
-      className="flex h-10 select-none items-center justify-between glass-surface border-b border-border/80"
+      className="typodocs-titlebar flex h-11 select-none items-center justify-between glass-surface border-b border-border/80"
     >
-      <div data-tauri-drag-region className="flex items-center gap-2.5 px-3">
+      <div data-tauri-drag-region className="flex items-center gap-3 px-3.5">
         <img
           src={appLogo}
           alt=""
           aria-hidden
           draggable={false}
-          className="h-[18px] w-[18px] rounded-[5px] object-contain shadow-glow-sm"
+          className="h-[21px] w-[21px] rounded-md object-contain shadow-sm ring-1 ring-border/50"
         />
-        <span className="text-sm font-semibold tracking-tight">{t("titlebar.appName")}</span>
+        <span className="text-[13px] font-bold tracking-[-0.02em] text-foreground">{t("titlebar.appName")}</span>
         <span className="hidden h-3 w-px bg-border/80 md:block" aria-hidden />
-        <span className="hidden text-[11px] font-medium text-muted-foreground md:block">
+        <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground md:block">
           {t("titlebar.tagline")}
         </span>
       </div>
@@ -126,7 +126,7 @@ function TitleBarButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "flex h-full w-11 items-center justify-center text-foreground/70 transition-colors",
+        "flex h-full w-11 items-center justify-center text-muted-foreground transition-all duration-200 hover:text-foreground",
         danger ? "hover:bg-danger hover:text-white" : "hover:bg-muted"
       )}
     >
