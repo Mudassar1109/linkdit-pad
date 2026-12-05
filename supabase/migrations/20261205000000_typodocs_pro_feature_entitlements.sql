@@ -8,7 +8,8 @@ insert into public.entitlements (key, description) values
   ('analytics.advanced', 'Advanced writing and document analytics'),
   ('knowledge_graph.enabled', 'Visual document relationships and backlinks'),
   ('export.advanced', 'Advanced document export and layout controls'),
-  ('editor.advanced_search', 'Advanced search and replace controls')
+  ('editor.advanced_search', 'Advanced search and replace controls'),
+  ('themes.vip', 'Access to premium TypoDocs workspace themes')
 on conflict (key) do update set description = excluded.description;
 
 insert into public.plan_entitlements (plan_key, entitlement_key)
