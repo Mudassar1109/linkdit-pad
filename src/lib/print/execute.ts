@@ -73,7 +73,7 @@ export function printDocumentHtml(docHtml: string, title: string): Promise<void>
     document.body.appendChild(frame);
 
     // Safety net in case the print dialog is dismissed without firing events.
-    const guard = setTimeout(() => {
+    setTimeout(() => {
       if (settled) return;
       // print() returning normally resolves via finish(); reaching this guard
       // means print() threw or the window became unresponsive.
