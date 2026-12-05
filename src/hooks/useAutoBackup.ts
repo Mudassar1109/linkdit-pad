@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useBackupStore } from "@/store/useBackupStore";
 import { useEditorStore } from "@/store/useEditorStore";
-import { useAuthStore } from "@/store/useAuthStore";
 
 export function useAutoBackup() {
   useEffect(() => {
@@ -9,12 +8,11 @@ export function useAutoBackup() {
 
     const apply = () => {
       const { settings } = useBackupStore.getState();
-      const authStatus = useAuthStore.getState().status;
       if (timer) {
         clearInterval(timer);
         timer = null;
       }
-      if (!settings.enabled || authStatus !== "signed-in") return;
+      if (!settings.enabled) return;
       const minute = 60 * 1000;
       const intervalMs = (settings.intervalMinutes || 15) * minute;
       timer = setInterval(() => {
@@ -27,7 +25,7 @@ export function useAutoBackup() {
 
     const startupTimer = setTimeout(() => {
       const { settings, lastBackupAt } = useBackupStore.getState();
-      if (settings.enabled && useAuthStore.getState().status === "signed-in") {
+      if (settings.enabled) {
         if (!lastBackupAt || Date.now() - lastBackupAt > (settings.intervalMinutes || 15) * 60 * 1000) {
           const tabCount = Object.keys(useEditorStore.getState().tabs).length;
           if (tabCount > 0) useBackupStore.getState().runBackup();
@@ -46,7 +44,7 @@ export function useAutoBackup() {
 
     const flush = () => {
       const { settings } = useBackupStore.getState();
-      if (settings.enabled && useAuthStore.getState().status === "signed-in") useBackupStore.getState().runBackup();
+      if (settings.enabled) useBackupStore.getState().runBackup();
     };
     window.addEventListener("beforeunload", flush);
 
