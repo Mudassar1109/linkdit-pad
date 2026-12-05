@@ -57,6 +57,8 @@ import {
 
 export default function App() {
   const applyResolvedMode = useThemeStore((s) => s.applyResolvedMode);
+  const authStatus = useAuthStore((s) => s.status);
+  const authEntitlements = useAuthStore((s) => s.entitlements);
   const openTab = useEditorStore((s) => s.openTab);
   const restoreSession = useEditorStore((s) => s.restoreSession);
   const toggleCommandPalette = useCommandPaletteStore((s) => s.toggle);
@@ -151,7 +153,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    applyResolvedMode();
+    if (authStatus !== "loading") applyResolvedMode();
+  }, [authStatus, authEntitlements, applyResolvedMode]);
+
+  useEffect(() => {
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => applyResolvedMode();
     mql.addEventListener("change", handler);
