@@ -31,6 +31,7 @@ interface AuthState {
   signInWithGoogle: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
 }
 
 const isSubscriptionEntitled = (subscription: AccountSubscription | null): boolean => {
@@ -178,5 +179,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     set({ session: null, user: null, subscription: null, entitlements: [], status: "signed-out", isAccountOpen: false, error: null });
+  },
+
+  updatePassword: async (password) => {
+    if (!supabase) throw new Error("Authentication is not configured.");
+    if (!get().session) throw new Error("Sign in again before changing your password.");
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
   },
 }));
