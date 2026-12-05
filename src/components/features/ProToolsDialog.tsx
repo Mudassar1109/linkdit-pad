@@ -113,10 +113,10 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
         documents: payload,
       });
     } else {
-      const separator = exportFormat === "markdown" ? "\\n\\n---\\n\\n" : "\\n\\n------------------------------\\n\\n";
+      const separator = exportFormat === "markdown" ? "\n\n---\n\n" : "\n\n------------------------------\n\n";
       const output = payload.map((doc) => exportFormat === "markdown"
-        ? `# ${doc.title}\\n\\n${doc.mode === "rich" ? htmlToMarkdown(doc.content) : doc.content}`
-        : `${doc.title}\\n\\n${textOf(doc.content)}`).join(separator);
+        ? `# ${doc.title}\n\n${doc.mode === "rich" ? htmlToMarkdown(doc.content) : doc.content}`
+        : `${doc.title}\n\n${textOf(doc.content)}`).join(separator);
       const extension = exportFormat === "markdown" ? "md" : "txt";
       const mime = exportFormat === "markdown" ? "text/markdown" : "text/plain";
       const blob = new Blob([output], { type: `${mime};charset=utf-8` });
