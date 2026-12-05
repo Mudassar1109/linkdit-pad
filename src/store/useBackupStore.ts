@@ -3,6 +3,7 @@ import { generateId } from "@/lib/utils";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useI18nStore } from "@/store/useI18nStore";
+import { useLockStore } from "@/store/useLockStore";
 import type { EditorTab } from "@/types/editor";
 
 export interface BackupSettings {
@@ -189,6 +190,10 @@ export const useBackupStore = create<BackupState>((set, get) => ({
     if (!entry) return;
     const { tabs, openTab, renameTab, updateContent } = useEditorStore.getState();
     if (tabs[entry.tabId]) {
+      if (useLockStore.getState().isLocked(entry.tabId)) {
+        useToastStore.getState().show("error", useI18nStore.getState().t("menu.lockedReadOnly"));
+        return;
+      }
       updateContent(entry.tabId, entry.content);
       useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.restored"));
     } else {
