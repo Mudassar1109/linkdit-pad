@@ -371,7 +371,8 @@ export default function App() {
         <CommandPalette />
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />
-        <AccountDialog />\n      <AboutDialog />
+        <AccountDialog />
+        <AboutDialog />
         <ConfirmDialog />
         <VersionHistoryDialog />
         <BackupRecoveryDialog />
