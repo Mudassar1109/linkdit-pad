@@ -8,8 +8,6 @@ import { useLockStore } from "@/store/useLockStore";
 import { useToastStore } from "@/store/useToastStore";
 import { htmlToMarkdown } from "@/lib/htmlToMd";
 import { htmlToPlainText } from "@/lib/htmlToText";
-import { htmlToMarkdown } from "@/lib/htmlToMd";
-import { htmlToPlainText } from "@/lib/htmlToText";
 
 type ToolKey = "documents.compare" | "templates.premium" | "batch.enabled" | "analytics.advanced" | "export.advanced";
 type ToolTab = "compare" | "templates" | "batch" | "analytics" | "export";
