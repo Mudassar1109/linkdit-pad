@@ -44,6 +44,7 @@ import { saveFocusedDocument } from "@/lib/saveDocument";
 import { openPrintDialog } from "@/lib/print";
 import { ScreenshotDialog } from "@/components/features/ScreenshotDialog";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatDate } from "@/i18n";
 
 const i18n = () => useI18nStore.getState().t;
@@ -709,6 +710,10 @@ export async function saveFileAs() {
   const focusedTabId = getFocusedPaneTabId(state);
   const activeTab = state.tabs[focusedTabId ?? ""];
   if (!editor || !activeTab) return;
+  if (useLockStore.getState().isLocked(activeTab.meta.id)) {
+    useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
+    return;
+  }
   const content = activeTab.mode === "rich" ? editor.getHTML() : activeTab.content;
 
   try {
@@ -765,6 +770,10 @@ async function exportDocument(format: import("@/lib/fileFormats").DocumentFormat
   const tab = tabId ? state.tabs[tabId] : null;
   if (!tab) {
     useToastStore.getState().show("warning", "Open a document before exporting.");
+    return;
+  }
+  if (useLockStore.getState().isLocked(tab.meta.id)) {
+    useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
     return;
   }
   const editor = useEditorBridge.getState().editor;
@@ -1121,7 +1130,13 @@ function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
           toggleSearch(true);
         } },
         { separator: true },
-        { label: t("menu.versionHistory"), icon: History, action: () => openVersionHistory() },
+        { label: t("menu.versionHistory"), icon: History, action: () => {
+          if (!useAuthStore.getState().entitlements.includes("history.enabled")) {
+            useAuthStore.getState().openAccount();
+            return;
+          }
+          openVersionHistory();
+        } },
         { label: t("menu.backupRecovery"), icon: DatabaseBackup, action: () => openBackup() },
         { separator: true },
         { label: t("menu.wordCount"), action: () => {
