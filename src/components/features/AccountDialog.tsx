@@ -8,7 +8,7 @@ import { getAvatarUrl, getDisplayName } from "@/lib/auth/client";
 type Mode = "signin" | "signup" | "reset";
 
 export function AccountDialog() {
-  const { isAccountOpen, closeAccount, user, status, error, setError, signIn, signUp, signInWithGoogle, resetPassword, signOut } = useAuthStore();
+  const { isAccountOpen, closeAccount, user, status, error, subscription, entitlements, setError, signIn, signUp, signInWithGoogle, resetPassword, signOut } = useAuthStore();
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,9 +49,16 @@ export function AccountDialog() {
               <div className="flex items-center gap-2 text-sm text-muted-foreground"><Mail size={15} />{user.email}</div>
               <div className="flex items-center gap-2 text-xs text-emerald-500"><CheckCircle2 size={14} /> Account connected</div>
             </div>
-            <div className="rounded-lg border border-border p-3 text-xs text-muted-foreground">
-              <div className="mb-1 flex items-center gap-2 font-medium text-foreground"><ShieldCheck size={14} /> Subscription status</div>
-              Your website account is connected. Plan entitlement sync will display here once the website's existing subscription source is wired in; no plan is assumed or granted by this screen.
+            <div className="rounded-lg border border-border p-3 text-sm">
+              <div className="mb-2 flex items-center gap-2 font-medium text-foreground"><ShieldCheck size={14} /> Website subscription</div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-semibold capitalize">{subscription?.plan_key ?? "Free"} plan</span>
+                <span className="rounded-full bg-muted px-2 py-1 text-xs capitalize text-muted-foreground">{subscription?.status ?? "No paid subscription"}</span>
+              </div>
+              {subscription?.current_period_end && <p className="mt-2 text-xs text-muted-foreground">Current period ends {new Date(subscription.current_period_end).toLocaleDateString()}</p>}
+              {subscription?.cancel_at_period_end && <p className="mt-1 text-xs text-amber-600">Cancellation is scheduled for the end of this billing period.</p>}
+              <p className="mt-2 text-xs text-muted-foreground">Synced from the same Supabase account used by the TypoDocs website.</p>
+              {entitlements.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{entitlements.map((key) => <span key={key} className="rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px] text-muted-foreground">{key}</span>)}</div>}
             </div>
             <Button variant="outline" className="w-full" disabled={busy} onClick={() => run(signOut)}><LogOut size={15} className="mr-2" />Sign out</Button>
           </>
