@@ -41,6 +41,7 @@ interface LockState {
   lock: (tabId: string, title: string, password: string) => Promise<boolean>;
   unlock: (tabId: string, password: string) => Promise<"ok" | "incorrect" | "not-protected">;
   rejectLock: (tabId: string) => void;
+  syncEditorProtection: () => void;
   isProtected: (tabId: string) => boolean;
   isLocked: (tabId: string) => boolean;
 }
@@ -51,6 +52,13 @@ export const useLockStore = create<LockState>((set, get) => ({
   dialog: null,
   openDialog: (mode) => set({ dialog: mode }),
   closeDialog: () => set({ dialog: null }),
+  syncEditorProtection: () => {
+    const { locks, unlockedIds } = get();
+    const editor = useEditorStore.getState();
+    for (const tabId of Object.keys(editor.tabs)) {
+      editor.setProtected(tabId, !!locks[tabId] && !unlockedIds.includes(tabId));
+    }
+  },
 
   lock: async (tabId, title, password) => {
     if (password.length === 0) return false;
