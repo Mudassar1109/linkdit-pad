@@ -14,6 +14,7 @@ interface SearchState {
   caseSensitive: boolean;
   wholeWord: boolean;
   isVisible: boolean;
+  showReplace: boolean;
   results: SearchResult[];
   currentIndex: number;
 
@@ -23,6 +24,7 @@ interface SearchState {
   setCaseSensitive: (caseSensitive: boolean) => void;
   setWholeWord: (wholeWord: boolean) => void;
   setIsVisible: (isVisible: boolean) => void;
+  setShowReplace: (showReplace: boolean) => void;
   setResults: (results: SearchResult[]) => void;
   setCurrentIndex: (currentIndex: number) => void;
 }
@@ -34,6 +36,7 @@ export const useSearchStore = create<SearchState>((set) => ({
   caseSensitive: false,
   wholeWord: false,
   isVisible: false,
+  showReplace: false,
   results: [],
   currentIndex: 0,
 
@@ -43,6 +46,7 @@ export const useSearchStore = create<SearchState>((set) => ({
   setCaseSensitive: (caseSensitive) => set({ caseSensitive }),
   setWholeWord: (wholeWord) => set({ wholeWord }),
   setIsVisible: (isVisible) => set({ isVisible }),
+  setShowReplace: (showReplace) => set({ showReplace }),
   setResults: (results) => set({ results, currentIndex: 0 }),
   setCurrentIndex: (currentIndex) => set({ currentIndex }),
 }));
