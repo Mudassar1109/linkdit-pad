@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Home, Clock, Bookmark, Search, Trash2,
-  Command, Settings, Info, ChevronLeft, ChevronRight,
+  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useAboutStore } from "@/store/useAboutStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useI18n } from "@/store/useI18nStore";
 import { RecentDocuments } from "@/components/documents/RecentDocuments";
 import { BookmarksPanel } from "@/components/bookmarks/BookmarksPanel";
@@ -53,6 +54,12 @@ const SYS_NAV: SidebarNavItem[] = [
     labelKey: "sidebar.about",
     icon: Info,
     action: () => useAboutStore.getState().open(),
+  },
+  {
+    id: "profile",
+    labelKey: "sidebar.profile",
+    icon: UserRound,
+    action: () => useAuthStore.getState().openAccount(),
   },
 ];
 
