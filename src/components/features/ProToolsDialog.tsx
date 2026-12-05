@@ -8,6 +8,8 @@ import { useLockStore } from "@/store/useLockStore";
 import { useToastStore } from "@/store/useToastStore";
 import { htmlToMarkdown } from "@/lib/htmlToMd";
 import { htmlToPlainText } from "@/lib/htmlToText";
+import { htmlToMarkdown } from "@/lib/htmlToMd";
+import { htmlToPlainText } from "@/lib/htmlToText";
 
 type ToolKey = "documents.compare" | "templates.premium" | "batch.enabled" | "analytics.advanced" | "export.advanced";
 type ToolTab = "compare" | "templates" | "batch" | "analytics" | "export";
@@ -28,7 +30,7 @@ const TEMPLATES = [
 ];
 
 function textOf(content: string): string {
-  return content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  return htmlToPlainText(content).replace(/\s+/g, " ").trim();
 }
 
 function downloadJson(filename: string, data: unknown) {
