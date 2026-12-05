@@ -2,6 +2,10 @@ import { create } from "zustand";
 import { generateId } from "@/lib/utils";
 import type { EditorTab } from "@/types/editor";
 import { useEditorStore } from "@/store/useEditorStore";
+import { useAuthStore } from "@/store/useAuthStore";
+
+const hasHistoryEntitlement = (): boolean =>
+  useAuthStore.getState().entitlements.includes("history.enabled");
 
 export interface VersionEntry {
   id: string;
@@ -58,10 +62,14 @@ interface VersionHistoryState {
 export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => ({
   versions: load(),
   isOpen: false,
-  open: () => set({ isOpen: true }),
+  open: () => {
+    if (!hasHistoryEntitlement()) return;
+    set({ isOpen: true });
+  },
   close: () => set({ isOpen: false }),
 
   capture: (tabId, tab) => {
+    if (!hasHistoryEntitlement()) return;
     const content = tab.content ?? "";
     const charCount = content.length;
     if (charCount === 0) return;
@@ -89,6 +97,7 @@ export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => 
   },
 
   forceCapture: (tabId, tab) => {
+    if (!hasHistoryEntitlement()) return;
     const content = tab.content ?? "";
     const charCount = content.length;
     const entry: VersionEntry = {
@@ -111,6 +120,7 @@ export const useVersionHistoryStore = create<VersionHistoryState>((set, get) => 
   },
 
   restoreVersion: (tabId, versionId) => {
+    if (!hasHistoryEntitlement()) return false;
     const list = get().versions[tabId] ?? [];
     const v = list.find((e) => e.id === versionId);
     const tab = useEditorStore.getState().tabs[tabId];
