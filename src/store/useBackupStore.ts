@@ -183,8 +183,6 @@ export const useBackupStore = create<BackupState>((set, get) => ({
   },
 
   restoreBackup: (backupId) => {
-    const auth = useAuthStore.getState();
-    if (auth.status === "loading" || auth.status === "unconfigured" || auth.status === "signed-out") return;
     const entry = Object.values(get().backups)
       .flat()
       .find((b) => b.id === backupId);
