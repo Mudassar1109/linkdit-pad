@@ -94,13 +94,28 @@ export default function App() {
     };
 
     void import("@tauri-apps/plugin-deep-link").then(async ({ getCurrent, onOpenUrl }) => {
-      const initialUrls = await getCurrent();
-      if (initialUrls) for (const url of initialUrls) await handleDeepLink(url);
+      // Subscribe before reading the launch URL so a callback arriving during
+      // startup cannot be missed (notably on Windows custom-protocol launches).
       unlisten = await onOpenUrl((urls) => {
-        for (const url of urls) void handleDeepLink(url);
+        for (const url of urls) {
+          void handleDeepLink(url).catch((error: unknown) => {
+            useAuthStore.getState().setError(
+              error instanceof Error ? error.message : "Google sign-in callback failed."
+            );
+          });
+        }
       });
-    }).catch(() => {
-      // The app can also run in a browser preview where Tauri plugins are unavailable.
+
+      const initialUrls = await getCurrent();
+      if (initialUrls) {
+        for (const url of initialUrls) {
+          await handleDeepLink(url);
+        }
+      }
+    }).catch((error: unknown) => {
+      useAuthStore.getState().setError(
+        error instanceof Error ? error.message : "Could not initialize the desktop sign-in callback."
+      );
     });
 
     return () => {
