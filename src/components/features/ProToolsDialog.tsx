@@ -46,6 +46,7 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
   const [find, setFind] = useState("");
   const [replace, setReplace] = useState("");
   const [scope, setScope] = useState<"all" | "unlocked">("unlocked");
+  const [exportFormat, setExportFormat] = useState<"json" | "markdown" | "txt">("json");
   const entitlements = useAuthStore((s) => s.entitlements);
   const openAccount = useAuthStore((s) => s.openAccount);
   const tabs = useEditorStore((s) => s.tabs);
@@ -93,6 +94,7 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
 
   const exportWorkspace = () => {
     if (!requireTool("export.advanced")) return;
+    const stamp = new Date().toISOString().slice(0, 10);
     const payload = documents.map((tab) => ({
       title: tab.meta.title,
       mode: tab.mode,
@@ -100,11 +102,27 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
       updatedAt: tab.meta.updatedAt,
       content: tab.content,
     }));
-    downloadJson(`typodocs-workspace-${new Date().toISOString().slice(0, 10)}.json`, {
-      product: "TypoDocs",
-      exportedAt: new Date().toISOString(),
-      documents: payload,
-    });
+    if (exportFormat === "json") {
+      downloadJson(`typodocs-workspace-${stamp}.json`, {
+        product: "TypoDocs",
+        exportedAt: new Date().toISOString(),
+        documents: payload,
+      });
+    } else {
+      const separator = exportFormat === "markdown" ? "\\n\\n---\\n\\n" : "\\n\\n------------------------------\\n\\n";
+      const output = payload.map((doc) => exportFormat === "markdown"
+        ? `# ${doc.title}\\n\\n${doc.content}`
+        : `${doc.title}\\n\\n${textOf(doc.content)}`).join(separator);
+      const extension = exportFormat === "markdown" ? "md" : "txt";
+      const mime = exportFormat === "markdown" ? "text/markdown" : "text/plain";
+      const blob = new Blob([output], { type: `${mime};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `typodocs-workspace-${stamp}.${extension}`;
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
     useToastStore.getState().show("success", "Workspace export prepared.");
   };
 
@@ -145,7 +163,7 @@ export function ProToolsDialog({ open, onClose }: { open: boolean; onClose: () =
             {active === "templates" && <div className="grid gap-3 sm:grid-cols-2">{TEMPLATES.map((template) => <div key={template.name} className="rounded-xl border border-border p-4"><FileText size={18} className="mb-2 text-primary" /><h3 className="font-semibold">{template.name}</h3><p className="mt-1 text-xs text-muted-foreground">Create a new editable document from this structured template.</p><Button size="sm" className="mt-3" onClick={() => createTemplate(template.name, template.body)}>Use template</Button></div>)}</div>}
             {active === "batch" && <div className="max-w-xl space-y-3"><p className="text-sm text-muted-foreground">Find and replace text across open documents. Locked documents are always skipped.</p><label className="block text-sm">Find<input value={find} onChange={(e) => setFind(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3" /></label><label className="block text-sm">Replace with<input value={replace} onChange={(e) => setReplace(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3" /></label><label className="block text-sm">Documents<select value={scope} onChange={(e) => setScope(e.target.value as "all" | "unlocked")} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3"><option value="unlocked">Unlocked documents only</option><option value="all">All open documents (locked docs skipped)</option></select></label><p className="text-xs text-muted-foreground">Eligible documents: {unlockedDocuments.length} of {documents.length}. Changes are applied in memory; save documents to write them to disk.</p><Button onClick={runBatchReplace} disabled={!find}>Run batch replace</Button></div>}
             {active === "analytics" && <div className="grid gap-3 sm:grid-cols-3">{[{label:"Open documents",value:documents.length},{label:"Total words",value:documents.reduce((n,tab) => n + (textOf(tab.content) ? textOf(tab.content).split(/\s+/).length : 0),0)},{label:"Total characters",value:documents.reduce((n,tab) => n + textOf(tab.content).length,0)}].map((item) => <div key={item.label} className="rounded-xl border border-border p-4"><p className="text-xs text-muted-foreground">{item.label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{item.value.toLocaleString()}</p></div>)}<div className="sm:col-span-3 rounded-lg border border-border p-4"><h3 className="mb-3 text-sm font-semibold">Per-document statistics</h3><div className="max-h-56 space-y-2 overflow-y-auto">{documents.map((tab) => { const value = textOf(tab.content); return <div key={tab.meta.id} className="flex items-center justify-between gap-3 text-sm"><span className="truncate">{tab.meta.title}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{value ? value.split(/\s+/).length : 0} words · {value.length} chars</span></div>; })}</div></div></div>}
-            {active === "export" && <div className="max-w-xl space-y-3"><div className="rounded-xl border border-border p-4"><Download size={20} className="mb-2 text-primary" /><h3 className="font-semibold">Export open workspace</h3><p className="mt-1 text-sm text-muted-foreground">Download all currently open documents in a structured TypoDocs JSON package. This is a portable content export, not a native .ldp archive.</p><p className="mt-2 text-xs text-muted-foreground">{documents.length} document(s) included. Unsaved content is included.</p><Button className="mt-3" onClick={exportWorkspace} disabled={documents.length === 0}>Export workspace JSON</Button></div></div>}
+            {active === "export" && <div className="max-w-xl space-y-3"><div className="rounded-xl border border-border p-4"><Download size={20} className="mb-2 text-primary" /><h3 className="font-semibold">Export open workspace</h3><p className="mt-1 text-sm text-muted-foreground">Download all currently open documents in a structured TypoDocs JSON package. This is a portable content export, not a native .ldp archive.</p><p className="mt-2 text-xs text-muted-foreground">{documents.length} document(s) included. Unsaved content is included.</p><label className="mt-3 block text-sm">Export format<select value={exportFormat} onChange={(e) => setExportFormat(e.target.value as "json" | "markdown" | "txt")} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3"><option value="json">TypoDocs JSON package</option><option value="markdown">Combined Markdown (.md)</option><option value="txt">Combined plain text (.txt)</option></select></label><Button className="mt-3" onClick={exportWorkspace} disabled={documents.length === 0}>Export workspace</Button></div></div>}
           </div>
         )}
       </DialogContent>
