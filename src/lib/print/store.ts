@@ -222,13 +222,27 @@ function relayout(save = true): void {
       layout?.pageCount ?? 1,
       Math.max(1, live.currentPage),
     );
+    const measuredPageCount = layout?.pageCount ?? 1;
+    const customRangeError =
+      live.settings.rangeMode === "custom"
+        ? (() => {
+            const parsed = parseCustomRange(live.settings.customRange, measuredPageCount);
+            return typeof parsed === "string" || parsed.length === 0
+              ? typeof parsed === "string" ? parsed : "print.range.invalid"
+              : null;
+          })()
+        : null;
+
     usePrintStore.setState({
       layout,
-      pageCount: layout?.pageCount ?? 1,
+      pageCount: measuredPageCount,
       currentPage,
       ready: !!layout,
       measureFailed: failed,
       settings: { ...live.settings, currentPage },
+      ...(live.settings.rangeMode === "custom"
+        ? { job: { ...live.job, errorKey: customRangeError } }
+        : {}),
     });
     if (save) persistLast(usePrintStore.getState().settings);
   }, 60);
