@@ -698,7 +698,9 @@ export async function saveFile() {
   }
   // Disk write failed in the Tauri layer. Preserve the dirty state so the
   // failure is visible and retryable, and offer a browser download of the
-  // identical serialized bytes as data-loss protection.
+  // identical serialized bytes as data-loss protection. A lock rejection has no
+  // exportable output and must never be turned into an empty download.
+  if (!outcome.output) return;
   downloadFile(outcome.output, outcome.title, outcome.format);
   useToastStore.getState().show("warning", i18n()("toast.couldNotSaveToDisk", { message: outcome.message }));
 }
@@ -709,12 +711,13 @@ export async function saveFileAs() {
   const state = useEditorStore.getState();
   const focusedTabId = getFocusedPaneTabId(state);
   const activeTab = state.tabs[focusedTabId ?? ""];
-  if (!editor || !activeTab) return;
+  if (!activeTab) return;
   if (useLockStore.getState().isLocked(activeTab.meta.id)) {
     useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
     return;
   }
-  const content = activeTab.mode === "rich" ? editor.getHTML() : activeTab.content;
+  if (activeTab.mode === "rich" && !editor) return;
+  const content = activeTab.mode === "rich" ? editor!.getHTML() : activeTab.content;
 
   try {
     const { save: showSave } = await import("@tauri-apps/plugin-dialog");
@@ -734,7 +737,8 @@ export async function saveFileAs() {
     const format = getFormatFromPath(activeTab.meta.filePath ?? `${activeTab.meta.title}.ldp`);
     const output = prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format);
     downloadFile(output, activeTab.meta.title, format);
-    state.markSaved(activeTab.meta.id, activeTab.meta.filePath);
+    // A browser download is a fallback copy, not a successful Save As to the selected path.
+    // Keep the document dirty so the user can retry saving to disk later.
     useToastStore.getState().show("warning", i18n()("toast.savedAsDownload"));
   }
 }
