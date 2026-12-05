@@ -324,6 +324,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       activePane: "primary",
       splitPaneContent: { primary: {}, secondary: {} },
     });
+    useLockStore.getState().syncEditorProtection();
   },
 
   setActivePane: (pane) => {
@@ -340,7 +341,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   restoreSession: (state) => {
     const clean = dedupeSession(state);
-    useLockStore.getState().syncTabProtection(clean);
     set({
       tabs: clean.tabs,
       groups: clean.groups,
