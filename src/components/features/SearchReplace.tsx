@@ -6,6 +6,8 @@ import { Toggle } from "@/components/ui/toggle";
 import { useSearchStore } from "@/store/useSearchStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { useI18n } from "@/store/useI18nStore";
+import { useLockStore } from "@/store/useLockStore";
+import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 
 export function SearchReplace() {
   const { t } = useI18n();
@@ -79,6 +81,8 @@ export function SearchReplace() {
   }, [query, performSearch]);
 
   const replaceCurrent = useCallback(() => {
+    const tabId = getFocusedPaneTabId(useEditorStore.getState());
+    if (tabId && useLockStore.getState().isLocked(tabId)) return;
     if (!editor || results.length === 0) return;
     const text = editor.state.doc.textContent;
     const result = results[currentIndex];
@@ -94,6 +98,8 @@ export function SearchReplace() {
   }, [editor, results, currentIndex, replaceText, query, performSearch]);
 
   const replaceAll = useCallback(() => {
+    const tabId = getFocusedPaneTabId(useEditorStore.getState());
+    if (tabId && useLockStore.getState().isLocked(tabId)) return;
     if (!editor || results.length === 0) return;
     const fullText = editor.state.doc.textContent;
     let flags = "g";
