@@ -154,6 +154,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    useLockStore.getState().syncEditorProtection();
+  }, [authStatus]);
+
+  useEffect(() => {
     if (authStatus !== "loading") applyResolvedMode();
   }, [authStatus, authEntitlements, applyResolvedMode]);
 
