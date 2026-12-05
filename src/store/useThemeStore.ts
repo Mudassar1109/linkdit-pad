@@ -1,22 +1,26 @@
 import { create } from "zustand";
-import type { AccentId, ThemeId, ThemeMode } from "@/types/theme";
+import type { AccentId, LayoutThemeId, ThemeId, ThemeMode } from "@/types/theme";
 
 const MODE_KEY = "linkdit-pad-theme-mode";
 const THEME_KEY = "linkdit-pad-theme";
 const ACCENT_KEY = "linkdit-pad-accent";
+const LAYOUT_THEME_KEY = "typodocs-layout-theme";
 
 const MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 const THEMES: readonly ThemeId[] = ["midnight", "obsidian", "slate", "arctic", "paper", "forest"];
+const LAYOUT_THEMES: readonly LayoutThemeId[] = ["workspace", "cloud", "obsidian-glass", "studio", "aurora-glass", "creative-pro"];
 const ACCENTS: readonly AccentId[] = ["blue", "purple", "cyan", "green", "orange", "pink"];
 
 interface ThemeState {
   themeMode: ThemeMode;
   themeId: ThemeId;
   accentId: AccentId;
+  layoutThemeId: LayoutThemeId;
   resolvedMode: "light" | "dark";
   setThemeMode: (mode: ThemeMode) => void;
   setTheme: (id: ThemeId) => void;
   setAccent: (id: AccentId) => void;
+  setLayoutTheme: (id: LayoutThemeId) => void;
   applyResolvedMode: () => void;
 }
 
@@ -50,6 +54,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   themeMode: load(MODE_KEY, MODES, "system"),
   themeId: load(THEME_KEY, THEMES, "arctic"),
   accentId: load(ACCENT_KEY, ACCENTS, "blue"),
+  layoutThemeId: load(LAYOUT_THEME_KEY, LAYOUT_THEMES, "workspace"),
   resolvedMode: resolveSystemPreference(),
 
   setThemeMode: (mode) => {
@@ -69,6 +74,12 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     applyThemeToDom(id, get().accentId, resolvedMode);
   },
 
+  setLayoutTheme: (id) => {
+    set({ layoutThemeId: id });
+    try { localStorage.setItem(LAYOUT_THEME_KEY, id); } catch {}
+    document.documentElement.setAttribute("data-layout-theme", id);
+  },
+
   setAccent: (id) => {
     set({ accentId: id });
     try {
@@ -82,6 +93,6 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     const { themeMode, themeId, accentId } = get();
     const resolved = themeMode === "system" ? resolveSystemPreference() : themeMode;
     set({ resolvedMode: resolved });
-    applyThemeToDom(themeId, accentId, resolved);
+    applyThemeToDom(themeId, accentId, resolved);\n    document.documentElement.setAttribute("data-layout-theme", layoutThemeId);
   },
 }));
