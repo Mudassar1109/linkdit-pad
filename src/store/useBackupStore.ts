@@ -4,6 +4,7 @@ import { useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useI18nStore } from "@/store/useI18nStore";
 import type { EditorTab } from "@/types/editor";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export interface BackupSettings {
   enabled: boolean;
@@ -138,6 +139,8 @@ export const useBackupStore = create<BackupState>((set, get) => ({
     }),
 
   runBackup: () => {
+    const auth = useAuthStore.getState();
+    if (auth.status === "loading" || auth.status === "unconfigured" || auth.status === "signed-out") return;
     useEditorStore.getState().commitFocusedPaneToTab();
     const { tabs } = useEditorStore.getState();
     const now = new Date().toISOString();
@@ -178,6 +181,8 @@ export const useBackupStore = create<BackupState>((set, get) => ({
   },
 
   restoreBackup: (backupId) => {
+    const auth = useAuthStore.getState();
+    if (auth.status === "loading" || auth.status === "unconfigured" || auth.status === "signed-out") return;
     const entry = Object.values(get().backups)
       .flat()
       .find((b) => b.id === backupId);
