@@ -199,6 +199,7 @@ const ru: TranslationDict = {
   },
 
   sidebar: {
+    profile: "Профиль",
     navigation: "Навигация",
     documents: "Документы",
     home: "Главная",
