@@ -59,28 +59,33 @@ jobs:
         run: npm run tauri:build
       - name: Smoke test NSIS install, file associations and app startup
         shell: pwsh
-        continue-on-error: true
         run: |
           $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
           if (-not $installer) { throw "NSIS installer was not generated." }
 
           $installDir = Join-Path $env:RUNNER_TEMP "TypoDocs-Smoke"
-          Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "NSIS installer exited with code $($install.ExitCode)." }
 
           $app = Get-ChildItem $installDir -Filter "*.exe" -Recurse |
             Where-Object { $_.Name -notmatch "uninstall" } |
             Select-Object -First 1
           if (-not $app) { throw "Installed TypoDocs executable was not found." }
+          Write-Host "PASS: NSIS installed $($app.FullName)"
 
           $protocol = Get-Item "Registry::HKEY_CLASSES_ROOT\typodocs\shell\open\command" -ErrorAction SilentlyContinue
-          if (-not $protocol) { Write-Warning "typodocs:// protocol registration was not found in the installer smoke test." }
+          if (-not $protocol) { throw "typodocs:// URL protocol handler is not registered." }
+          Write-Host "PASS: typodocs:// URL protocol is registered"
 
           $fileAssociation = Get-Item "Registry::HKEY_CLASSES_ROOT\.ldp" -ErrorAction SilentlyContinue
-          if (-not $fileAssociation) { Write-Warning ".ldp file association was not found in the installer smoke test." }
+          if (-not $fileAssociation) { throw ".ldp file association is not registered." }
+          Write-Host "PASS: .ldp file association is registered"
 
           $process = Start-Process -FilePath $app.FullName -PassThru
           Start-Sleep -Seconds 10
+          $process.Refresh()
           if ($process.HasExited) { throw "TypoDocs exited during the startup smoke test." }
+          Write-Host "PASS: TypoDocs remained running for 10 seconds"
           Stop-Process -Id $process.Id -Force
       - name: Upload Windows installers
         uses: actions/upload-artifact@v4
