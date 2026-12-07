@@ -199,6 +199,7 @@ const bn: TranslationDict = {
   },
 
   sidebar: {
+    profile: "প্রোফাইল",
     navigation: "নেভিগেশন",
     documents: "নথিসমূহ",
     home: "হোম",
