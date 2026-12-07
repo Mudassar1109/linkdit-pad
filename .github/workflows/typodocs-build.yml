@@ -53,6 +53,8 @@ jobs:
           workspaces: src-tauri -> target
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
       - name: Build Windows installers (NSIS + MSI)
         run: npm run tauri:build
       - name: Upload Windows installers
