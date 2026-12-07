@@ -25,6 +25,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: ESLint source
+        run: npm run lint
+        env:
+          ESLINT_USE_FLAT_CONFIG: "false"
       - name: Internationalization checks
         run: npm run i18n:check
       - name: TypeScript and Vite production build
