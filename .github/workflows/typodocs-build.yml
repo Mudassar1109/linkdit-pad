@@ -72,10 +72,10 @@ jobs:
             Select-Object -First 1
           if (-not $app) { throw "Installed TypoDocs executable was not found." }
 
-          $protocol = Get-Item "Registry::HKEY_CLASSES_ROOT\\typodocs\\shell\\open\\command" -ErrorAction SilentlyContinue
+          $protocol = Get-Item "Registry::HKEY_CLASSES_ROOT\typodocs\shell\open\command" -ErrorAction SilentlyContinue
           if (-not $protocol) { Write-Warning "typodocs:// protocol registration was not found in the installer smoke test." }
 
-          $fileAssociation = Get-Item "Registry::HKEY_CLASSES_ROOT\\.ldp" -ErrorAction SilentlyContinue
+          $fileAssociation = Get-Item "Registry::HKEY_CLASSES_ROOT\.ldp" -ErrorAction SilentlyContinue
           if (-not $fileAssociation) { Write-Warning ".ldp file association was not found in the installer smoke test." }
 
           $process = Start-Process -FilePath $app.FullName -PassThru
