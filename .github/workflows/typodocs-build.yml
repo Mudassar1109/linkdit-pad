@@ -5,9 +5,11 @@ on:
     branches:
       - feature/typodocs-pro-entitlements
       - feature/typodocs-full-audit-profile
+      - fix/free-plan-entitlement-fallback
   pull_request:
     branches:
       - master
+      - feature/typodocs-full-audit-profile
 
 jobs:
   web-build:
