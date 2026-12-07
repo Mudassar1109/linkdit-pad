@@ -9,9 +9,9 @@ export const authConfigReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /**
  * Tauri opens OAuth in the system browser and receives the callback through a
- * custom protocol. Keep Supabase's short-lived PKCE verifier in the app's
- * persistent store as well as WebView localStorage so it survives WebView
- * reloads/process hand-offs. Session tokens remain in localStorage.
+ * custom protocol. Keep Supabase's short-lived PKCE verifier only in the
+ * persistent Tauri store so stale WebView values cannot shadow it after a
+ * process hand-off. Session tokens remain in WebView localStorage.
  */
 const createDesktopAuthStorage = () => {
   const getStore = async () => {
@@ -19,89 +19,41 @@ const createDesktopAuthStorage = () => {
     return load("typodocs-auth.json", { autoSave: false });
   };
 
+  const isPkceVerifier = (key: string) => key.endsWith("-code-verifier");
+
   return {
     getItem: async (key: string): Promise<string | null> => {
-      const isPkceVerifier = key.endsWith("-code-verifier");
-
-      try {
-        const localValue = window.localStorage.getItem(key);
-        if (localValue !== null) return localValue;
-      } catch {
-        // Continue to the persistent Tauri store for the PKCE verifier.
+      if (!isPkceVerifier(key)) {
+        return window.localStorage.getItem(key);
       }
 
-      if (!isPkceVerifier) return null;
-
-      try {
-        const store = await getStore();
-        const persistedValue = await store.get<string>(key);
-        if (typeof persistedValue !== "string") return null;
-
-        try {
-          window.localStorage.setItem(key, persistedValue);
-        } catch {
-          // The persistent store remains the source of recovery.
-        }
-        return persistedValue;
-      } catch {
-        return null;
-      }
+      // The Tauri store is the single source of truth for the verifier so a
+      // stale WebView value can never override the verifier from this login.
+      const store = await getStore();
+      const value = await store.get<string>(key);
+      return typeof value === "string" ? value : null;
     },
 
     setItem: async (key: string, value: string): Promise<void> => {
-      if (!key.endsWith("-code-verifier")) {
+      if (!isPkceVerifier(key)) {
         window.localStorage.setItem(key, value);
         return;
       }
 
-      let persisted = false;
-      try {
-        const store = await getStore();
-        await store.set(key, value);
-        await store.save();
-        persisted = true;
-      } catch {
-        // WebView localStorage is the fallback if the Tauri store is unavailable.
-      }
-
-      try {
-        window.localStorage.setItem(key, value);
-        persisted = true;
-      } catch {
-        // Do not fail if the persistent Tauri store already saved the verifier.
-      }
-
-      if (!persisted) {
-        throw new Error("Could not persist the Google sign-in PKCE verifier.");
-      }
+      const store = await getStore();
+      await store.set(key, value);
+      await store.save();
     },
 
     removeItem: async (key: string): Promise<void> => {
-      if (!key.endsWith("-code-verifier")) {
+      if (!isPkceVerifier(key)) {
         window.localStorage.removeItem(key);
         return;
       }
 
-      let removed = false;
-      try {
-        window.localStorage.removeItem(key);
-        removed = true;
-      } catch {
-        // Continue to clear the persistent copy.
-      }
-
-      try {
-        const store = await getStore();
-        await store.delete(key);
-        await store.save();
-        removed = true;
-      } catch {
-        // WebView localStorage may still have removed the verifier.
-      }
-
-      if (!removed) {
-        throw new Error("Could not clear the Google sign-in PKCE verifier.");
-      }
+      const store = await getStore();
+      await store.delete(key);
+      await store.save();
     },
   };
 };
