@@ -153,3 +153,30 @@ pub fn list_recent_files(db: State<'_, Db>) -> AppResult<Vec<RecentFile>> {
 pub fn app_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::extract_auth_callback;
+
+    #[test]
+    fn extracts_typodocs_oauth_callback_argument() {
+        let args = vec![
+            "TypoDocs.exe".to_string(),
+            "typodocs://auth-callback?code=test-code".to_string(),
+        ];
+        assert_eq!(
+            extract_auth_callback(&args).as_deref(),
+            Some("typodocs://auth-callback?code=test-code")
+        );
+    }
+
+    #[test]
+    fn ignores_non_oauth_custom_protocol_arguments() {
+        let args = vec![
+            "TypoDocs.exe".to_string(),
+            "typodocs://open-file?path=example.ldp".to_string(),
+            "C:\\docs\\example.ldp".to_string(),
+        ];
+        assert_eq!(extract_auth_callback(&args), None);
+    }
+}
