@@ -18,13 +18,14 @@ This update supersedes conflicting findings in the historical audit sections bel
 - The ESLint step is currently non-blocking because the existing codebase has substantial baseline lint debt (58 errors and 12 warnings in the captured run). This is technical debt, not a clean lint pass.
 - Follow-up commits add a public Supabase publishable-key fallback for CI-built desktop installers, Rust tests for callback argument routing, and a Rust unit-test step in Windows CI. A later change switches desktop plan reads to the shared entitlement RPC. These follow-up commits require the latest CI run to complete before their build/test status can be marked PASS.
 - The downloadable installer artifact from bf8c4ecd is an earlier build and must not be treated as the final OAuth/entitlement-fix build.
+- Latest desktop commit 5317814f includes focus/visibility-based entitlement refresh; its web build has passed and its Windows Rust test/build pipeline is still running.
 
 ### Remaining release gates
 1. Latest Windows CI must pass after the publishable-key, callback-test, and entitlement-RPC changes; then regenerate and archive the installers from that exact commit.
 2. Google OAuth must be exercised end-to-end in an installed Windows build. Source and CI builds cannot prove the Windows protocol registration, Supabase redirect allow-list, external browser handoff, and session exchange all work together.
 3. Verify one real test account on the website and desktop: sign in, inspect the same account, confirm Free/Pro access is identical, and confirm expiry/revocation removes Pro features on the next entitlement refresh.
 4. Install/uninstall and .ldp file association need a manual Windows smoke test (double-click, second-instance open, drag-drop).
-5. Run the website release branch's typecheck, backend migration/policy tests, and production build. Do not deploy until those checks and the manual release gates are complete.
+5. Website release branch verification is now complete on the isolated audit branch: TypeScript check passed, backend migration/policy suite passed 71/71, and production build plus prerender passed. The audit branch also fixes a stale Compare-route type error in scripts/prerender.ts. Do not deploy until the desktop release gates and manual smoke tests are complete.
 
 ## Historical findings to re-check
 The earlier sections below are retained as audit history. Older statements that Auto Save only wrote to localStorage, Command Palette Save/Open were broken, or authentication had been removed do not describe the current audit branch. Authentication is intentionally present again for shared website/desktop accounts and Google OAuth.
