@@ -1,5 +1,9 @@
 name: TypoDocs build check
 
+concurrency:
+  group: typodocs-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
