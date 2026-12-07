@@ -84,12 +84,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > Date.now())
       .map((grant) => grant.entitlement_key);
 
+    // Users without a currently entitled paid subscription are on the Free plan.
+    // Load its plan-level entitlements too; otherwise a new/Free account receives
+    // only individual grants and can incorrectly appear to have no Free features.
     const eligiblePlanKeys = [...new Set(eligibleSubscriptions.map((item) => item.plan_key).filter(Boolean))];
+    const planKeysToLoad = eligiblePlanKeys.length > 0 ? eligiblePlanKeys : ["free"];
     let planEntitlements: string[] = [];
-    if (eligiblePlanKeys.length > 0) {
+    if (planKeysToLoad.length > 0) {
       const { data, error } = await supabase.from("plan_entitlements")
         .select("entitlement_key")
-        .in("plan_key", eligiblePlanKeys);
+        .in("plan_key", planKeysToLoad);
       if (error) throw error;
       planEntitlements = (data ?? []).map((item) => item.entitlement_key);
     }
