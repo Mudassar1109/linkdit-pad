@@ -23,8 +23,14 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
+      - name: Upload reconciled npm lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: typodocs-reconciled-lockfile
+          path: package-lock.json
+          retention-days: 1
       - name: Internationalization checks
         run: npm run i18n:check
       - name: TypeScript and Vite production build
@@ -46,8 +52,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
       - name: Build Windows installers (NSIS + MSI)
         run: npm run tauri:build
       - name: Upload Windows installers
