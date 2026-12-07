@@ -14,18 +14,21 @@ This update supersedes conflicting findings in the historical audit sections bel
 - **The Windows build pipeline is configured for NSIS and MSI installers**, and uploads both as a workflow artifact.
 
 ### CI status
-- Commit bf8c4ecd: web build, TypeScript/Vite build, i18n check, Windows Tauri build, installer packaging and artifact upload all passed.
+- Commit 5317814f: web build, TypeScript/Vite build, i18n check, Rust unit tests (2/2), Windows Tauri release build, NSIS/MSI packaging, and artifact upload all passed.
+- Final Windows artifact ID: 16088310238. It contains TypoDocs_0.1.2_x64-setup.exe and TypoDocs_0.1.2_x64_en-US.msi. This artifact includes the publishable-key fallback, persistent PKCE verifier storage, shared entitlement RPC, and focus/visibility-based entitlement refresh.
 - The ESLint step is currently non-blocking because the existing codebase has substantial baseline lint debt (58 errors and 12 warnings in the captured run). This is technical debt, not a clean lint pass.
-- Follow-up commits add a public Supabase publishable-key fallback for CI-built desktop installers, Rust tests for callback argument routing, and a Rust unit-test step in Windows CI. A later change switches desktop plan reads to the shared entitlement RPC. These follow-up commits require the latest CI run to complete before their build/test status can be marked PASS.
-- The downloadable installer artifact from bf8c4ecd is an earlier build and must not be treated as the final OAuth/entitlement-fix build.
-- Latest desktop commit 5317814f includes focus/visibility-based entitlement refresh; its web build has passed and its Windows Rust test/build pipeline is still running.
+- Website release-branch verification passed on the isolated audit branch: TypeScript check, 71/71 backend migration/policy tests, and production build/prerender. A stale removed-Compare route type error was fixed on that branch.
+- The newer Business/admin website branch has a separate audit branch with migration 0016 to make Business grants visible through entitlement_snapshot and to revoke access on expiry. Its first regression run exposed a test assertion against a Pro key not seeded by that branch's migration set; the assertion was corrected to use print.pdf.advanced. The latest CI run is still pending.
+- Supabase security advisors report no health lints, but do report 5 mutable-search-path helper functions, 13 SECURITY DEFINER functions callable by anon (some intended public endpoints, some internal helpers to review), 45 callable by authenticated (admin RPCs must retain their internal permission checks), and leaked-password protection disabled. Performance advisories include 15 unindexed foreign keys and 7 RLS initplan warnings.
+- The live plan catalogue contains Free and Pro only. The Business plan migration is not deployed to the live Supabase project.
 
 ### Remaining release gates
 1. Latest Windows CI must pass after the publishable-key, callback-test, and entitlement-RPC changes; then regenerate and archive the installers from that exact commit.
-2. Google OAuth must be exercised end-to-end in an installed Windows build. Source and CI builds cannot prove the Windows protocol registration, Supabase redirect allow-list, external browser handoff, and session exchange all work together.
+2. Google OAuth must be exercised end-to-end in an installed Windows build. Source and CI builds cannot prove the Windows protocol registration, Supabase redirect allow-list, external browser handoff, and session exchange all work together. The Supabase redirect allow-list could not be inspected through the available project tools.
 3. Verify one real test account on the website and desktop: sign in, inspect the same account, confirm Free/Pro access is identical, and confirm expiry/revocation removes Pro features on the next entitlement refresh.
 4. Install/uninstall and .ldp file association need a manual Windows smoke test (double-click, second-instance open, drag-drop).
-5. Website release branch verification is now complete on the isolated audit branch: TypeScript check passed, backend migration/policy suite passed 71/71, and production build plus prerender passed. The audit branch also fixes a stale Compare-route type error in scripts/prerender.ts. Do not deploy until the desktop release gates and manual smoke tests are complete.
+5. Website release branch verification is complete on the isolated audit branch. Business-plan entitlement correction and dependency remediation remain under CI on a separate isolated branch. Do not deploy until that branch passes and the desktop manual release gates are complete.
+6. Enable Supabase leaked-password protection before public account launch, and review the advisor findings for SECURITY DEFINER execute grants and mutable search paths. Do not make production database changes as part of this audit.
 
 ## Historical findings to re-check
 The earlier sections below are retained as audit history. Older statements that Auto Save only wrote to localStorage, Command Palette Save/Open were broken, or authentication had been removed do not describe the current audit branch. Authentication is intentionally present again for shared website/desktop accounts and Google OAuth.
