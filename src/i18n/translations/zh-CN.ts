@@ -199,6 +199,7 @@ const zhCn: TranslationDict = {
   },
 
   sidebar: {
+    profile: "个人资料",
     navigation: "导航",
     documents: "文档",
     home: "主页",
