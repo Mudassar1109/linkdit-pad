@@ -25,7 +25,7 @@ This update supersedes conflicting findings in the historical audit sections bel
 
 ### Remaining release gates
 1. Latest Windows CI must pass after the publishable-key, callback-test, and entitlement-RPC changes; then regenerate and archive the installers from that exact commit.
-2. Google OAuth must be exercised end-to-end in an installed Windows build. Source and CI builds cannot prove the Windows protocol registration, Supabase redirect allow-list, external browser handoff, and session exchange all work together. The Supabase redirect allow-list could not be inspected through the available project tools.
+2. Google OAuth must be exercised end-to-end in an installed Windows build. Source and CI builds cannot prove the Windows protocol registration, Supabase redirect allow-list, external browser handoff, and session exchange all work together. The Supabase redirect allow-list could not be inspected through the available project tools. Before live OAuth testing, confirm Supabase Auth → URL Configuration → Redirect URLs includes the exact callback URI typodocs://auth-callback.
 3. Verify one real test account on the website and desktop: sign in, inspect the same account, confirm Free/Pro access is identical, and confirm expiry/revocation removes Pro features on the next entitlement refresh.
 4. Install/uninstall and .ldp file association need a manual Windows smoke test (double-click, second-instance open, drag-drop).
 5. Website release branch verification is complete on the isolated audit branch. Business-plan entitlement correction and dependency remediation remain under CI on a separate isolated branch. Do not deploy until that branch passes and the desktop manual release gates are complete.
