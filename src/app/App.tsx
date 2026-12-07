@@ -154,6 +154,27 @@ export default function App() {
     };
   }, []);
 
+  // Refresh plan access when the user returns to TypoDocs after upgrading,
+  // cancelling, or changing an account on the website in the system browser.
+  useEffect(() => {
+    const refreshAccess = () => {
+      if (document.visibilityState !== "visible") return;
+      void useAuthStore.getState().refreshEntitlements().catch((error: unknown) => {
+        useAuthStore.getState().setError(
+          error instanceof Error ? error.message : "Could not refresh account access."
+        );
+      });
+    };
+    window.addEventListener("focus", refreshAccess);
+    document.addEventListener("visibilitychange", refreshAccess);
+    window.addEventListener("online", refreshAccess);
+    return () => {
+      window.removeEventListener("focus", refreshAccess);
+      document.removeEventListener("visibilitychange", refreshAccess);
+      window.removeEventListener("online", refreshAccess);
+    };
+  }, []);
+
   useEffect(() => {
     useLockStore.getState().syncEditorProtection();
   }, [authStatus]);
