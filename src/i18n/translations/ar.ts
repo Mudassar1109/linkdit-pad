@@ -241,6 +241,7 @@ const ar: TranslationDict = {
   },
 
   sidebar: {
+    profile: "الملف الشخصي",
     navigation: "التنقل",
     documents: "المستندات",
     home: "الرئيسية",
