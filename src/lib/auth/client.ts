@@ -3,7 +3,12 @@ import { isTauri } from "@tauri-apps/api/core";
 
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL || "https://mxpxsafdaezzntogcqby.supabase.co";
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// Supabase publishable keys are designed for browser/desktop clients. The
+// CI-built Windows installer has no Vercel environment injection, so retain a
+// safe public fallback while allowing local/preview builds to override it.
+const SUPABASE_ANON_KEY =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  "sb_publishable_62SsAQOdwIxA-Hpk8nP7Qg_MN1uS0Hr";
 
 export const authConfigReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
