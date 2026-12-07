@@ -34,14 +34,11 @@ interface AuthState {
   updatePassword: (password: string) => Promise<void>;
 }
 
-const isSubscriptionEntitled = (subscription: AccountSubscription | null): boolean => {
-  if (!subscription) return false;
-  if (!["active", "trialing"].includes(subscription.status)) return false;
-  const end = subscription.status === "trialing"
-    ? subscription.trial_end ?? subscription.current_period_end
-    : subscription.current_period_end;
-  return !end || new Date(end).getTime() > Date.now();
-};
+interface EntitlementSnapshot {
+  plan_key: "free" | "pro";
+  entitlements: string[] | null;
+  subscription: AccountSubscription | null;
+}
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: supabase ? "loading" : "unconfigured",
@@ -53,51 +50,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   refreshEntitlements: async () => {
-    const current = get();
-    const userId = current.user?.id;
+    const userId = get().user?.id;
     if (!supabase || !userId) {
       set({ subscription: null, entitlements: [] });
       return;
     }
 
-    const [subscriptionResult, grantResult] = await Promise.all([
-      supabase.from("subscriptions")
-        .select("plan_key,status,current_period_end,trial_end,cancel_at_period_end,created_at")
-        .eq("user_id", userId)
-        .in("status", ["active", "trialing"])
-        .order("created_at", { ascending: false })
-        .limit(20),
-      supabase.from("entitlement_grants")
-        .select("entitlement_key,expires_at,revoked_at")
-        .eq("user_id", userId)
-        .is("revoked_at", null),
-    ]);
+    // Use the same server-authoritative snapshot as the website. Do not infer
+    // Pro from client-readable subscription rows: the database also checks
+    // webhook verification, paid-through expiry and trial expiry.
+    const { data, error } = await supabase.rpc("entitlement_snapshot");
+    if (error) throw error;
 
+    const snapshot = data as unknown as EntitlementSnapshot;
     if (get().user?.id !== userId) return;
-    if (subscriptionResult.error) throw subscriptionResult.error;
-    if (grantResult.error) throw grantResult.error;
 
-    const eligibleSubscriptions = ((subscriptionResult.data ?? []) as AccountSubscription[])
-      .filter((item) => isSubscriptionEntitled(item));
-    const subscription = eligibleSubscriptions[0] ?? null;
-    const grants = (grantResult.data ?? [])
-      .filter((grant) => !grant.expires_at || new Date(grant.expires_at).getTime() > Date.now())
-      .map((grant) => grant.entitlement_key);
-
-    const eligiblePlanKeys = [...new Set(eligibleSubscriptions.map((item) => item.plan_key).filter(Boolean))];
-    let planEntitlements: string[] = [];
-    if (eligiblePlanKeys.length > 0) {
-      const { data, error } = await supabase.from("plan_entitlements")
-        .select("entitlement_key")
-        .in("plan_key", eligiblePlanKeys);
-      if (error) throw error;
-      planEntitlements = (data ?? []).map((item) => item.entitlement_key);
-    }
-
-    if (get().user?.id !== userId) return;
+    const isPro = snapshot?.plan_key === "pro";
     set({
-      subscription,
-      entitlements: [...new Set([...grants, ...planEntitlements])],
+      subscription: isPro ? snapshot.subscription ?? null : null,
+      entitlements: Array.isArray(snapshot?.entitlements)
+        ? [...new Set(snapshot.entitlements)]
+        : [],
       error: null,
     });
   },
