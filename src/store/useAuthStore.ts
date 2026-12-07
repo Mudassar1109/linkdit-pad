@@ -35,7 +35,7 @@ interface AuthState {
 }
 
 interface EntitlementSnapshot {
-  plan_key: "free" | "pro";
+  plan_key: string;
   entitlements: string[] | null;
   subscription: AccountSubscription | null;
 }
@@ -65,9 +65,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const snapshot = data as unknown as EntitlementSnapshot;
     if (get().user?.id !== userId) return;
 
-    const isPro = snapshot?.plan_key === "pro";
+    const hasPaidPlan = Boolean(snapshot?.plan_key && snapshot.plan_key !== "free");
     set({
-      subscription: isPro ? snapshot.subscription ?? null : null,
+      subscription: hasPaidPlan ? snapshot.subscription ?? null : null,
       entitlements: Array.isArray(snapshot?.entitlements)
         ? [...new Set(snapshot.entitlements)]
         : [],
