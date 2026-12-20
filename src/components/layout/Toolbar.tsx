@@ -461,9 +461,12 @@ function FontItem({
   // Three states, not two: while the probe is still running we genuinely do not
   // know, and pretending the font is available would put a `font-family` on the
   // sample that silently falls back.
-  const checking = status === undefined;
-  const unavailable = status === "unavailable";
-  const usable = !checking && !unavailable;
+  const webHosted = source === "google";
+  const checking = status === undefined && !webHosted;
+  const unavailable = status === "unavailable" && !webHosted;
+  // Curated web fonts are selectable immediately; they are fetched lazily on
+  // preview or selection instead of being disabled until a network request runs.
+  const usable = webHosted || (!checking && !unavailable);
 
   return (
     <div className="flex items-start gap-1 group">
