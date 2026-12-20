@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Minus, Square, X, Copy, Sun, Moon, Settings } from "lucide-react";
+import { Minus, Square, X, Copy, Sun, Moon, Settings, Focus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
@@ -16,7 +16,7 @@ import { useI18n } from "@/store/useI18nStore";
  * inside the desktop shell; degrades gracefully to a static bar in the
  * browser during `vite dev` so the UI can still be iterated on quickly.
  */
-export function TitleBar() {
+export function TitleBar({ focusMode, onToggleFocusMode }: { focusMode: boolean; onToggleFocusMode: () => void }) {
   const { t } = useI18n();
   const [isMaximized, setIsMaximized] = useState(false);
   const [appWindow, setAppWindow] = useState<TauriWindow | null>(null);
@@ -89,6 +89,9 @@ export function TitleBar() {
         <TitleBarButton label={t("titlebar.toggleTheme")} onClick={() => setThemeMode(resolvedMode === "dark" ? "light" : "dark")}>
           {resolvedMode === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </TitleBarButton>
+        <TitleBarButton label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"} onClick={onToggleFocusMode} pressed={focusMode}>
+          <Focus size={15} />
+        </TitleBarButton>
         <TitleBarButton label={t("titlebar.settings")} onClick={() => toggleSettings()}>
           <Settings size={14} />
         </TitleBarButton>
@@ -115,19 +118,23 @@ function TitleBarButton({
   onClick,
   label,
   danger,
+  pressed,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   label: string;
   danger?: boolean;
+  pressed?: boolean;
 }) {
   return (
     <button
       aria-label={label}
+      title={label}
+      aria-pressed={pressed}
       onClick={onClick}
       className={cn(
         "flex h-full w-11 items-center justify-center text-muted-foreground transition-all duration-200 hover:text-foreground",
-        danger ? "hover:bg-danger hover:text-white" : "hover:bg-muted"
+        danger ? "hover:bg-danger hover:text-white" : pressed ? "bg-primary/15 text-primary hover:bg-primary/20" : "hover:bg-muted"
       )}
     >
       {children}
