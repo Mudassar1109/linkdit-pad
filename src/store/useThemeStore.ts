@@ -112,7 +112,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     const hasVipThemes = auth.entitlements.includes("themes.vip");
     const shouldEnforceEntitlement = auth.status !== "loading";
     const layoutThemeId = shouldEnforceEntitlement && !hasVipThemes && ["obsidian-glass", "studio", "aurora-glass"].includes(storedLayoutTheme)
-      ? "workspace"
+      ? "creative-pro"
       : storedLayoutTheme;
     if (layoutThemeId !== storedLayoutTheme) {
       set({ layoutThemeId });
