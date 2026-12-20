@@ -63,9 +63,9 @@ export function StatusBar() {
     return source.replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
   })();
   const nonEmptyLines = analysisText ? analysisText.split("\n").filter((line) => line.trim().length > 0) : [];
-  const wordCount = analysisText ? analysisText.split(/\s+/).filter(Boolean).length : 0;
-  const charCount = analysisText.length;
-  const lineCount = Math.max(1, nonEmptyLines.length);
+  wordCount = analysisText ? analysisText.split(/\s+/).filter(Boolean).length : 0;
+  charCount = analysisText.length;
+  lineCount = Math.max(1, nonEmptyLines.length);
   const paragraphs = nonEmptyLines.length;
   const sentenceMatches = analysisText.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [];
   const sentences = analysisText ? Math.max(1, sentenceMatches.filter((sentence) => sentence.trim()).length) : 0;
