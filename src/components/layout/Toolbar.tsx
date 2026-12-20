@@ -1469,10 +1469,15 @@ function toggleIsolatedListItem(
   target: "bulletList" | "orderedList"
 ) {
   const chain = editor.chain().focus();
-  const activeList = editor.isActive("bulletList") || editor.isActive("orderedList");
-  if (activeList) {
-    // Lift only the current list item, then wrap that item as its own list.
-    // This prevents changing the list type of every sibling item.
+  const isBullet = editor.isActive("bulletList");
+  const isOrdered = editor.isActive("orderedList");
+  if (isBullet || isOrdered) {
+    // Clicking the active list type removes list formatting from only this item.
+    if ((target === "bulletList" && isBullet) || (target === "orderedList" && isOrdered)) {
+      chain.liftListItem("listItem").run();
+      return;
+    }
+    // Switching types lifts only the current item, then wraps it separately.
     chain.liftListItem("listItem").toggleList(target, "listItem").run();
     return;
   }
