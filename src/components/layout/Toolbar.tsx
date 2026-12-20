@@ -198,6 +198,35 @@ function FontSelector() {
 
   const displayFonts = getDisplayFonts();
 
+  // Load Google Fonts stylesheets for the families currently shown in the
+  // picker. A single combined CSS request per small batch gives every row its
+  // real typeface preview instead of rendering all samples in the fallback font.
+  useEffect(() => {
+    const families = [...new Set(
+      displayFonts
+        .filter((font) => font.source === "google")
+        .map((font) => font.family)
+    )];
+    if (families.length === 0) return;
+
+    const batchSize = 24;
+    for (let index = 0; index < families.length; index += batchSize) {
+      const batch = families.slice(index, index + batchSize);
+      const key = batch.join("|");
+      const selector = `link[data-typodocs-font-preview="${CSS.escape(key)}"]`;
+      if (document.head.querySelector(selector)) continue;
+
+      const params = batch
+        .map((family) => `family=${encodeURIComponent(family).replace(/%20/g, "+")}:wght@400;500;600`)
+        .join("&");
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?${params}&display=swap`;
+      link.dataset.typodocsFontPreview = key;
+      document.head.appendChild(link);
+    }
+  }, [category, search, displayFonts.length]);
+
   const handleSelectFont = (family: string) => {
     // Never apply a mark that no font file backs: the editor would store
     // `font-family: "X"` and the browser would paint a different font, which
