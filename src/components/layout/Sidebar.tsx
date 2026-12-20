@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Home, Clock, Bookmark, Search, Trash2,
-  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight,
+  Command, Settings, UserRound, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip
 import { Separator } from "@/components/ui/separator";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
-import { useAboutStore } from "@/store/useAboutStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getAvatarUrl, getDisplayName } from "@/lib/auth/client";
 import { useI18n } from "@/store/useI18nStore";
@@ -53,12 +52,6 @@ const SYS_NAV: SidebarNavItem[] = [
     action: () => useSettingsStore.getState().toggle(),
   },
   {
-    id: "about",
-    labelKey: "sidebar.about",
-    icon: Info,
-    action: () => useAboutStore.getState().open(),
-  },
-  {
     id: "profile",
     labelKey: "sidebar.profile",
     icon: UserRound,
@@ -68,8 +61,8 @@ const SYS_NAV: SidebarNavItem[] = [
 
 const MIN_WIDTH = 430;
 const MAX_WIDTH = 640;
-const LEFT_NAV_WIDTH = 176; // w-44
-const RAIL_WIDTH = 48; // w-12
+const LEFT_NAV_WIDTH = 208; // polished navigation width
+const RAIL_WIDTH = 44; // compact utility rail
 
 function NavItemButton({
   item,
@@ -100,7 +93,7 @@ function NavItemButton({
             className={cn(
               "flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
-                ? "bg-primary/15 text-primary shadow-glow-sm"
+                ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
           >
@@ -123,7 +116,7 @@ function NavItemButton({
             "transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             "text-left",
             isActive
-              ? "bg-gradient-to-r from-primary/15 to-primary/5 text-primary shadow-glow-sm ring-1 ring-inset ring-primary/20"
+              ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
@@ -248,15 +241,15 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
       className="flex h-full min-h-0 shrink-0 overflow-hidden border-r border-border bg-sidebar"
     >
       {!leftCollapsed ? (
-        <nav className="flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
-          <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-border px-3">
+        <nav className="flex w-[208px] shrink-0 flex-col overflow-y-auto border-r border-border/80 bg-sidebar">
+          <div className="flex h-[66px] shrink-0 items-center gap-3 border-b border-border/80 bg-gradient-to-r from-primary/[0.06] to-transparent px-4">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-bold tracking-tight text-foreground">TypoDocs</p>
               <p className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Writing workspace</p>
             </div>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,.12)]" title="Workspace ready" />
           </div>
-          <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-2.5">
+          <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/80 bg-muted/20 px-3">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {t("sidebar.navigation")}
             </span>
@@ -266,10 +259,10 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
                   variant="ghost"
                   size="icon"
                   aria-label={t("sidebar.collapseLeft")}
-                  className="h-6 w-6"
+                  className="h-8 w-8 shrink-0 rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={() => setLeftCollapsed(true)}
                 >
-                  <ChevronLeft size={13} />
+                  <ChevronLeft size={16} strokeWidth={2.5} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">{t("sidebar.collapseLeftTooltip")}</TooltipContent>
@@ -278,17 +271,17 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
           {navRender(false)}
         </nav>
       ) : (
-        <nav className="flex w-12 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
+        <nav className="flex w-11 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border/80 bg-sidebar py-3">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={t("sidebar.expandLeft")}
-                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                className="h-9 w-9 rounded-xl border border-primary/25 bg-primary/10 text-primary transition-colors hover:border-primary/50 hover:bg-primary/15"
                 onClick={() => setLeftCollapsed(false)}
               >
-                <ChevronRight size={14} />
+                <ChevronRight size={17} strokeWidth={2.5} />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">{t("sidebar.expandLeftTooltip")}</TooltipContent>
@@ -298,14 +291,14 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
       )}
 
       {rightCollapsed ? (
-        <div className="flex w-12 shrink-0 flex-col items-center gap-2 border-r border-border bg-sidebar py-2">
+        <div className="flex w-11 shrink-0 flex-col items-center gap-2 border-r border-border/80 bg-sidebar py-3">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={t("sidebar.expandPanel")}
-                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                className="h-9 w-9 rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                 onClick={() => setRightCollapsed(false)}
               >
                 <ChevronRight size={14} />
@@ -316,7 +309,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
         </div>
       ) : (
         <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-hidden">
-          <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3">
+          <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/80 bg-muted/20 px-3">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {activeLabel}
             </span>
@@ -326,7 +319,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
                   variant="ghost"
                   size="icon"
                   aria-label={t("sidebar.collapsePanel")}
-                  className="h-6 w-6"
+                  className="h-8 w-8 rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                   onClick={() => setRightCollapsed(true)}
                 >
                   <ChevronLeft size={13} />

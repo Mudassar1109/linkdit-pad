@@ -32,7 +32,7 @@ const DEFAULT_SHORTCUTS: ShortcutConfig[] = [
 
 const DEFAULT_EDITOR: EditorSettings = {
   fontSize: 16,
-  fontFamily: "Segoe UI Variable Text",
+  fontFamily: "Kalam",
   lineHeight: 1.7,
   letterSpacing: 0,
   tabSize: 4,
@@ -99,7 +99,21 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   isOpen: false,
   general: loadPersisted(`${STORAGE_KEY}.general`, DEFAULT_GENERAL),
   appearance: loadPersisted(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE),
-  editor: loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR),
+  editor: (() => {
+    const stored = loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR);
+    // One-time migration: Kalam is TypoDocs' default writing face. Apply it
+    // once to existing installations, then respect any font the user selects.
+    const migrationKey = "typodocs-kalam-default-v1";
+    try {
+      if (!localStorage.getItem(migrationKey)) {
+        const migrated = { ...stored, fontFamily: "Kalam" };
+        persist(`${STORAGE_KEY}.editor`, migrated);
+        localStorage.setItem(migrationKey, "1");
+        return migrated;
+      }
+    } catch {}
+    return stored;
+  })(),
   shortcuts: DEFAULT_SHORTCUTS,
 
   setGeneral: (general) =>

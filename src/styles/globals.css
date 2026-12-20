@@ -18,11 +18,11 @@
   --card-foreground: 225 20% 14%;
   --popover: 0 0% 100%;
   --popover-foreground: 225 20% 14%;
-  --primary: 221 83% 53%;
+  --primary: 220 6% 42%;
   --primary-foreground: 0 0% 100%;
-  --accent: 189 94% 43%;
+  --accent: 220 6% 42%;
   --accent-foreground: 0 0% 100%;
-  --accent2: 262 76% 58%;
+  --accent2: 220 5% 38%;
   --success: 160 84% 39%;
   --warning: 38 92% 50%;
   --danger: 0 84% 60%;
@@ -31,9 +31,9 @@
   --secondary-foreground: 224 12% 40%;
   --border: 225 16% 90%;
   --input: 225 16% 90%;
-  --ring: 221 83% 53%;
-  --accent-hover: 217 91% 48%;
-  --accent-active: 221 92% 42%;
+  --ring: 220 6% 55%;
+  --accent-hover: 220 6% 34%;
+  --accent-active: 220 7% 28%;
 
   --surface: 0 0% 100%;
   --surface-raised: 0 0% 100%;
@@ -42,10 +42,10 @@
 
   --editor-bg: 222 24% 98%;
   --editor-text: 225 20% 14%;
-  --editor-selection: 221 83% 53%;
+  --editor-selection: 220 6% 55%;
   --code-bg: 225 20% 96%;
 
-  --selection: 221 83% 53%;
+  --selection: 220 6% 55%;
 }
 
 .dark {
@@ -58,9 +58,9 @@
   --card-foreground: 212 26% 94%;
   --popover: 228 24% 11%;
   --popover-foreground: 212 26% 94%;
-  --primary: 219 90% 60%;
+  --primary: 268 70% 70%;
   --primary-foreground: 228 47% 9%;
-  --accent: 190 92% 52%;
+  --accent: 268 70% 70%;
   --accent-foreground: 228 47% 9%;
   --accent2: 262 84% 68%;
   --success: 161 84% 47%;
@@ -71,490 +71,36 @@
   --secondary-foreground: 218 14% 72%;
   --border: 228 20% 18%;
   --input: 228 20% 18%;
-  --ring: 219 90% 60%;
-  --accent-hover: 221 95% 68%;
-  --accent-active: 215 100% 72%;
-
-  --surface: 228 26% 9%;
-  --surface-raised: 228 24% 12%;
-  --sidebar: 228 30% 8%;
-  --toolbar: 228 32% 10%;
-
-  --editor-bg: 228 32% 6%;
-  --editor-text: 212 26% 94%;
-  --editor-selection: 219 90% 60%;
-  --code-bg: 228 28% 10%;
-
-  --selection: 219 90% 60%;
-}
-
-/* ---------- Built-in color themes ---------- */
-:root[data-theme="midnight"] {
-  --background: 222 45% 97%;
-  --foreground: 226 30% 16%;
-  --card: 0 0% 100%;
-  --card-foreground: 226 30% 16%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 226 30% 16%;
-  --surface: 0 0% 100%;
-  --surface-raised: 222 60% 99%;
-  --sidebar: 222 38% 95%;
-  --toolbar: 222 50% 98%;
-  --muted: 222 28% 93%;
-  --muted-foreground: 224 16% 44%;
-  --secondary-foreground: 224 18% 38%;
-  --border: 221 26% 88%;
-  --input: 221 26% 88%;
-  --success: 160 84% 38%;
-  --warning: 38 92% 50%;
-  --danger: 0 84% 60%;
-  --editor-bg: 222 45% 97%;
-  --editor-text: 226 30% 16%;
-  --editor-selection: 221 83% 53%;
-  --code-bg: 223 28% 94%;
-  --accent-foreground: 0 0% 100%;
-}
-
-.dark[data-theme="midnight"] {
-  --background: 228 45% 7%;
-  --foreground: 214 38% 94%;
-  --card: 229 40% 10%;
-  --card-foreground: 214 38% 94%;
-  --popover: 229 36% 12%;
-  --popover-foreground: 214 38% 94%;
-  --surface: 229 40% 10%;
-  --surface-raised: 229 38% 13%;
-  --sidebar: 228 50% 7%;
-  --toolbar: 228 42% 9%;
-  --muted: 228 30% 13%;
-  --muted-foreground: 218 18% 66%;
-  --secondary-foreground: 218 18% 74%;
-  --border: 228 28% 20%;
-  --input: 228 28% 20%;
-  --success: 160 78% 48%;
-  --warning: 41 88% 56%;
-  --danger: 356 80% 64%;
-  --editor-bg: 228 45% 7%;
-  --editor-text: 214 38% 94%;
-  --editor-selection: 217 91% 60%;
-  --code-bg: 229 42% 10%;
-  --accent-foreground: 228 45% 9%;
-}
-
-:root[data-theme="obsidian"] {
-  --background: 255 16% 97%;
-  --foreground: 260 18% 14%;
-  --card: 0 0% 100%;
-  --card-foreground: 260 18% 14%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 260 18% 14%;
-  --surface: 0 0% 100%;
-  --surface-raised: 255 24% 99%;
-  --sidebar: 255 18% 95%;
-  --toolbar: 255 22% 98%;
-  --muted: 255 20% 93%;
-  --muted-foreground: 258 10% 44%;
-  --secondary-foreground: 258 12% 38%;
-  --border: 257 14% 88%;
-  --input: 257 14% 88%;
-  --success: 158 80% 38%;
-  --warning: 38 88% 48%;
-  --danger: 0 80% 60%;
-  --editor-bg: 255 16% 97%;
-  --editor-text: 260 18% 14%;
-  --editor-selection: 262 76% 58%;
-  --code-bg: 256 18% 94%;
-  --accent-foreground: 0 0% 100%;
-}
-
-.dark[data-theme="obsidian"] {
-  --background: 254 26% 6%;
-  --foreground: 258 32% 94%;
-  --card: 254 24% 9%;
-  --card-foreground: 258 32% 94%;
-  --popover: 254 22% 11%;
-  --popover-foreground: 258 32% 94%;
-  --surface: 254 24% 9%;
-  --surface-raised: 254 24% 13%;
-  --sidebar: 254 34% 6%;
-  --toolbar: 254 28% 8%;
-  --muted: 253 20% 13%;
-  --muted-foreground: 256 14% 64%;
-  --secondary-foreground: 256 16% 72%;
-  --border: 254 18% 20%;
-  --input: 254 18% 20%;
-  --success: 158 76% 47%;
-  --warning: 38 90% 55%;
-  --danger: 356 82% 64%;
-  --editor-bg: 254 26% 6%;
-  --editor-text: 258 32% 94%;
-  --editor-selection: 262 76% 64%;
-  --code-bg: 255 26% 10%;
-  --accent-foreground: 254 30% 8%;
-}
-
-:root[data-theme="slate"] {
-  --background: 210 20% 97%;
-  --foreground: 215 25% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 215 25% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 215 25% 15%;
-  --surface: 0 0% 100%;
-  --surface-raised: 210 40% 99%;
-  --sidebar: 212 18% 95%;
-  --toolbar: 210 30% 98%;
-  --muted: 212 16% 93%;
-  --muted-foreground: 215 12% 44%;
-  --secondary-foreground: 215 14% 38%;
-  --border: 214 16% 88%;
-  --input: 214 16% 88%;
-  --success: 158 78% 38%;
-  --warning: 38 88% 48%;
-  --danger: 0 80% 60%;
-  --editor-bg: 210 20% 97%;
-  --editor-text: 215 25% 15%;
-  --editor-selection: 190 90% 40%;
-  --code-bg: 212 20% 94%;
-  --accent-foreground: 0 0% 100%;
-}
-
-.dark[data-theme="slate"] {
-  --background: 217 16% 7%;
-  --foreground: 213 16% 94%;
-  --card: 217 14% 10%;
-  --card-foreground: 213 16% 94%;
-  --popover: 217 16% 13%;
-  --popover-foreground: 213 16% 94%;
-  --surface: 217 14% 10%;
-  --surface-raised: 217 16% 13%;
-  --sidebar: 217 18% 6%;
-  --toolbar: 217 15% 9%;
-  --muted: 216 12% 13%;
-  --muted-foreground: 215 10% 66%;
-  --secondary-foreground: 215 12% 74%;
-  --border: 216 10% 20%;
-  --input: 216 10% 20%;
-  --success: 158 74% 47%;
-  --warning: 38 88% 56%;
-  --danger: 356 80% 64%;
-  --editor-bg: 217 16% 7%;
-  --editor-text: 213 16% 94%;
-  --editor-selection: 190 90% 55%;
-  --code-bg: 217 18% 10%;
-  --accent-foreground: 217 16% 8%;
-}
-
-:root[data-theme="arctic"] {
-  --background: 222 24% 98%;
-  --foreground: 225 20% 14%;
-  --card: 0 0% 100%;
-  --card-foreground: 225 20% 14%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 225 20% 14%;
-  --surface: 0 0% 100%;
-  --surface-raised: 0 0% 100%;
-  --sidebar: 220 20% 97%;
-  --toolbar: 222 30% 99%;
-  --muted: 225 18% 95%;
-  --muted-foreground: 224 12% 46%;
-  --secondary-foreground: 224 12% 40%;
-  --border: 225 16% 90%;
-  --input: 225 16% 90%;
-  --success: 160 84% 39%;
-  --warning: 38 92% 50%;
-  --danger: 0 84% 60%;
-  --editor-bg: 222 24% 98%;
-  --editor-text: 225 20% 14%;
-  --editor-selection: 221 83% 53%;
-  --code-bg: 225 20% 96%;
-  --accent-foreground: 0 0% 100%;
-}
-
-.dark[data-theme="arctic"] {
-  --background: 228 32% 6%;
-  --foreground: 212 26% 94%;
-  --card: 228 26% 9%;
-  --card-foreground: 212 26% 94%;
-  --popover: 228 24% 11%;
-  --popover-foreground: 212 26% 94%;
-  --surface: 228 26% 9%;
-  --surface-raised: 228 24% 12%;
-  --sidebar: 228 30% 8%;
-  --toolbar: 228 32% 10%;
-  --muted: 228 22% 13%;
-  --muted-foreground: 220 12% 64%;
-  --secondary-foreground: 218 14% 72%;
-  --border: 228 20% 18%;
-  --input: 228 20% 18%;
-  --success: 161 84% 47%;
-  --warning: 41 94% 56%;
-  --danger: 358 84% 66%;
-  --editor-bg: 228 32% 6%;
-  --editor-text: 212 26% 94%;
-  --editor-selection: 219 90% 60%;
-  --code-bg: 228 28% 10%;
-  --accent-foreground: 228 47% 9%;
-}
-
-:root[data-theme="paper"] {
-  --background: 40 33% 96%;
-  --foreground: 32 30% 18%;
-  --card: 45 40% 99%;
-  --card-foreground: 32 30% 18%;
-  --popover: 45 40% 99%;
-  --popover-foreground: 32 30% 18%;
-  --surface: 45 40% 99%;
-  --surface-raised: 42 45% 97%;
-  --sidebar: 38 30% 94%;
-  --toolbar: 42 38% 97%;
-  --muted: 40 24% 92%;
-  --muted-foreground: 34 14% 46%;
-  --secondary-foreground: 34 16% 40%;
-  --border: 38 22% 87%;
-  --input: 38 22% 87%;
-  --success: 150 50% 40%;
-  --warning: 30 85% 46%;
-  --danger: 4 70% 58%;
-  --editor-bg: 43 45% 96%;
-  --editor-text: 32 30% 16%;
-  --editor-selection: 38 92% 50%;
-  --code-bg: 40 30% 93%;
-  --accent-foreground: 0 0% 100%;
-}
-
-.dark[data-theme="paper"] {
-  --background: 30 20% 9%;
-  --foreground: 36 25% 90%;
-  --card: 30 16% 12%;
-  --card-foreground: 36 25% 90%;
-  --popover: 32 18% 15%;
-  --popover-foreground: 36 25% 90%;
-  --surface: 30 16% 12%;
-  --surface-raised: 32 18% 15%;
-  --sidebar: 30 24% 8%;
-  --toolbar: 30 18% 11%;
-  --muted: 31 14% 15%;
-  --muted-foreground: 34 12% 62%;
-  --secondary-foreground: 34 14% 70%;
-  --border: 32 12% 22%;
-  --input: 32 12% 22%;
-  --success: 150 50% 45%;
-  --warning: 34 90% 55%;
-  --danger: 8 70% 62%;
-  --editor-bg: 28 22% 10%;
-  --editor-text: 36 25% 90%;
-  --editor-selection: 34 92% 55%;
-  --code-bg: 32 20% 12%;
-  --accent-foreground: 30 24% 9%;
-}
-
-:root[data-theme="forest"] {
-  --background: 152 24% 96%;
-  --foreground: 156 25% 14%;
-  --card: 0 0% 100%;
-  --card-foreground: 156 25% 14%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 156 25% 14%;
-  --surface: 0 0% 100%;
-  --surface-raised: 150 40% 98%;
-  --sidebar: 152 22% 94%;
-  --toolbar: 151 32% 97%;
-  --muted: 152 18% 92%;
-  --muted-foreground: 155 12% 42%;
-  --secondary-foreground: 155 14% 36%;
-  --border: 151 15% 86%;
-  --input: 151 15% 86%;
-  --success: 160 70% 36%;
-  --warning: 38 92% 50%;
-  --danger: 0 82% 60%;
-  --editor-bg: 152 24% 96%;
-  --editor-text: 156 25% 14%;
-  --editor-selection: 158 84% 39%;
-  --code-bg: 153 20% 93%;
-  --accent-foreground: 0 0% 100%;
-}
-
-.dark[data-theme="forest"] {
-  --background: 160 30% 7%;
-  --foreground: 150 22% 94%;
-  --card: 158 26% 9%;
-  --card-foreground: 150 22% 94%;
-  --popover: 158 26% 12%;
-  --popover-foreground: 150 22% 94%;
-  --surface: 158 26% 9%;
-  --surface-raised: 158 26% 12%;
-  --sidebar: 162 32% 6%;
-  --toolbar: 160 28% 8%;
-  --muted: 157 20% 13%;
-  --muted-foreground: 152 12% 66%;
-  --secondary-foreground: 152 14% 74%;
-  --border: 156 16% 19%;
-  --input: 156 16% 19%;
-  --success: 158 74% 46%;
-  --warning: 40 90% 55%;
-  --danger: 2 80% 63%;
-  --editor-bg: 160 30% 7%;
-  --editor-text: 150 22% 94%;
-  --editor-selection: 161 84% 47%;
-  --code-bg: 158 28% 10%;
-  --accent-foreground: 158 30% 8%;
-}
-
-/* ---------- Accents ---------- */
-:root[data-accent="blue"] {
-  --primary: 221 83% 53%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 221 83% 53%;
-  --selection: 221 83% 53%;
-  --accent-hover: 217 91% 48%;
-  --accent-active: 221 92% 42%;
-  --accent: 189 94% 43%;
-  --accent2: 262 76% 58%;
-}
-
-.dark[data-accent="blue"] {
-  --primary: 219 90% 60%;
-  --primary-foreground: 228 47% 9%;
-  --ring: 219 90% 60%;
-  --selection: 219 90% 60%;
-  --accent-hover: 221 95% 68%;
-  --accent-active: 215 100% 72%;
-  --accent: 190 92% 52%;
-  --accent2: 262 84% 68%;
-}
-
-:root[data-accent="purple"] {
-  --primary: 262 83% 58%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 262 83% 58%;
-  --selection: 262 83% 58%;
-  --accent-hover: 262 80% 52%;
-  --accent-active: 262 85% 46%;
-  --accent: 268 70% 62%;
-  --accent2: 258 90% 66%;
-}
-
-.dark[data-accent="purple"] {
-  --primary: 262 86% 68%;
-  --primary-foreground: 254 60% 10%;
-  --ring: 262 86% 68%;
-  --selection: 262 86% 68%;
+  --ring: 263 95% 78%;
   --accent-hover: 262 84% 74%;
   --accent-active: 263 95% 78%;
-  --accent: 268 70% 70%;
-  --accent2: 258 90% 74%;
-}
 
-:root[data-accent="cyan"] {
-  --primary: 189 98% 36%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 189 98% 36%;
-  --selection: 189 98% 36%;
-  --accent-hover: 191 95% 30%;
-  --accent-active: 192 98% 26%;
-  --accent: 199 90% 50%;
-  --accent2: 178 92% 44%;
-}
+  --surface: 228 26% 9%;
+  --surface-raised: 228 24% 12%;
+  --sidebar: 228 30% 8%;
+  --toolbar: 228 32% 10%;
 
-.dark[data-accent="cyan"] {
-  --primary: 189 92% 52%;
-  --primary-foreground: 191 60% 8%;
-  --ring: 189 92% 52%;
-  --selection: 189 92% 52%;
-  --accent-hover: 190 94% 62%;
-  --accent-active: 191 96% 70%;
-  --accent: 199 90% 58%;
-  --accent2: 178 92% 52%;
-}
+  --editor-bg: 228 32% 6%;
+  --editor-text: 212 26% 94%;
+  --editor-selection: 219 90% 60%;
+  --code-bg: 228 28% 10%;
 
-:root[data-accent="green"] {
-  --primary: 158 84% 39%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 158 84% 39%;
-  --selection: 158 84% 39%;
-  --accent-hover: 156 86% 33%;
-  --accent-active: 155 90% 27%;
-  --accent: 168 70% 40%;
-  --accent2: 142 80% 42%;
-}
-
-.dark[data-accent="green"] {
-  --primary: 161 84% 47%;
-  --primary-foreground: 157 60% 8%;
-  --ring: 161 84% 47%;
-  --selection: 161 84% 47%;
-  --accent-hover: 160 84% 56%;
-  --accent-active: 159 90% 64%;
-  --accent: 168 70% 50%;
-  --accent2: 142 85% 52%;
-}
-
-:root[data-accent="orange"] {
-  --primary: 24 95% 50%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 24 95% 50%;
-  --selection: 24 95% 50%;
-  --accent-hover: 24 94% 44%;
-  --accent-active: 25 97% 38%;
-  --accent: 18 92% 52%;
-  --accent2: 355 90% 56%;
-}
-
-.dark[data-accent="orange"] {
-  --primary: 27 96% 56%;
-  --primary-foreground: 24 60% 8%;
-  --ring: 27 96% 56%;
-  --selection: 27 96% 56%;
-  --accent-hover: 27 96% 66%;
-  --accent-active: 28 100% 74%;
-  --accent: 18 92% 62%;
-  --accent2: 355 92% 66%;
-}
-
-:root[data-accent="pink"] {
-  --primary: 330 81% 60%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 330 81% 60%;
-  --selection: 330 81% 60%;
-  --accent-hover: 330 78% 52%;
-  --accent-active: 331 85% 46%;
-  --accent: 320 90% 62%;
-  --accent2: 280 85% 62%;
-}
-
-.dark[data-accent="pink"] {
-  --primary: 330 86% 68%;
-  --primary-foreground: 330 60% 10%;
-  --ring: 330 86% 68%;
-  --selection: 330 86% 68%;
-  --accent-hover: 330 84% 74%;
-  --accent-active: 331 90% 80%;
-  --accent: 320 90% 70%;
-  --accent2: 280 88% 72%;
+  --selection: 219 90% 60%;
 }
 
 
-/* ---------- End theme section ---------- */
 
 
 
 
 
-.theme-transition,
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
-  transition: background-color 200ms ease-out,
-              border-color 200ms ease-out,
-              color 200ms ease-out,
-              fill 200ms ease-out,
-              stroke 200ms ease-out,
-              box-shadow 200ms ease-out !important;
-}
 
 * {
   @apply border-border;
+}
+
+html {
+  font-size: 93.75%; /* Compact workspace scale, equivalent to a subtle 90–95% UI zoom. */
 }
 
 html,
@@ -1158,360 +704,39 @@ input[type="range"] {
   }
 }
 
-/* ---------- TypoDocs complete workspace design themes ---------- */
-.layout-theme-preview { background: #eef2f8; }
-.layout-theme-preview .preview-topbar { position:absolute; inset:0 0 auto; height:14px; background:rgba(255,255,255,.86); border-bottom:1px solid rgba(20,30,50,.08); }
-.layout-theme-preview .preview-sidebar { position:absolute; top:14px; bottom:0; left:0; width:22px; display:flex; flex-direction:column; gap:7px; padding:9px 6px; background:#e1e7f0; }
-.layout-theme-preview .preview-sidebar i { height:5px; border-radius:5px; background:#8b9ab0; }
-.layout-theme-preview .preview-content { position:absolute; top:22px; left:29px; right:6px; bottom:6px; display:grid; grid-template-columns:1.5fr 1fr; grid-template-rows:1fr 1fr; gap:5px; }
-.layout-theme-preview .preview-card { border-radius:5px; padding:7px; background:rgba(255,255,255,.92); box-shadow:0 2px 5px rgba(20,30,50,.08); }
-.layout-theme-preview .preview-card b,.layout-theme-preview .preview-card i { display:block; height:4px; border-radius:5px; margin-bottom:5px; background:#a8b3c3; }
-.layout-theme-preview .preview-card b { width:42%; background:#3478ed; }
-.layout-theme-preview .preview-card i:nth-child(3) { width:68%; }
-.layout-theme-preview .preview-card-main { grid-row:span 2; }
-.preview-cloud { background:#e7effc; border-radius:14px; }
-.preview-cloud .preview-sidebar { background:#2864bd; }
-.preview-cloud .preview-sidebar i { background:#dceaff; }
-.preview-cloud .preview-card { border-radius:9px; }
-.preview-obsidian { background:#080812; }
-.preview-obsidian .preview-topbar,.preview-obsidian .preview-card { background:rgba(31,28,48,.9); border-color:rgba(190,150,255,.16); }
-.preview-obsidian .preview-sidebar { background:#100e1c; }
-.preview-obsidian .preview-card b { background:#a855f7; }
-.preview-obsidian .preview-card i,.preview-obsidian .preview-sidebar i { background:#625879; }
-.preview-studio { background:#252431; }
-.preview-studio .preview-topbar { background:#171620; }
-.preview-studio .preview-sidebar { background:#171620; }
-.preview-studio .preview-card { background:#383644; border-radius:8px; }
-.preview-studio .preview-card b { background:#23b99b; }
-.preview-studio .preview-card i,.preview-studio .preview-sidebar i { background:#777382; }
-.preview-aurora { background:linear-gradient(125deg,#d9f3f4,#e6e2ff 55%,#f6e5f4); }
-.preview-aurora .preview-topbar,.preview-aurora .preview-card { background:rgba(255,255,255,.52); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.7); }
-.preview-aurora .preview-sidebar { background:rgba(52,145,160,.22); }
-.preview-aurora .preview-card b { background:#16a6b8; }
-.preview-creative { background:#f1eaff; }
-.preview-creative .preview-topbar { background:#fff; }
-.preview-creative .preview-sidebar { background:#5632a5; }
-.preview-creative .preview-sidebar i { background:#d8c8ff; }
-.preview-creative .preview-card { border-radius:10px; }
-.preview-creative .preview-card b { background:#8055df; }
-
-/* Distinct shell treatments: keep editor content and document data untouched. */
-html[data-layout-theme="cloud"] #root > div { background:linear-gradient(145deg,#edf4ff,#f8fbff 55%,#eaf1fb); }
-html[data-layout-theme="cloud"] .typodocs-workspace > aside { margin:8px 0 8px 8px; border-radius:16px; overflow:hidden; box-shadow:0 8px 28px rgba(38,83,145,.08); }
-html[data-layout-theme="cloud"] .typodocs-workspace > main { margin:8px; border:1px solid hsl(var(--border)); border-radius:16px; overflow:hidden; background:hsl(var(--card)); }
-html[data-layout-theme="obsidian-glass"] #root > div { background:radial-gradient(ellipse at 15% 0%,rgba(112,55,190,.20),transparent 42%),linear-gradient(145deg,#090812,#11101d 70%,#090812); }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside { margin:8px 0 8px 8px; border-radius:18px; border:1px solid rgba(190,150,255,.14); background:rgba(23,19,37,.78); backdrop-filter:blur(18px); overflow:hidden; }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > main { margin:8px; border:1px solid rgba(190,150,255,.14); border-radius:18px; overflow:hidden; background:rgba(22,19,34,.78); backdrop-filter:blur(18px); }
-html[data-layout-theme="studio"] #root > div { background:#252431; }
-html[data-layout-theme="studio"] .typodocs-workspace > aside { margin:8px 0 8px 8px; border-radius:14px; overflow:hidden; background:#191822; border:1px solid rgba(255,255,255,.07); }
-html[data-layout-theme="studio"] .typodocs-workspace > main { margin:8px; border-radius:14px; overflow:hidden; background:#302e3a; border:1px solid rgba(255,255,255,.08); }
-html[data-layout-theme="aurora-glass"] #root > div { background:radial-gradient(ellipse at 10% 0%,rgba(45,190,196,.18),transparent 38%),radial-gradient(ellipse at 90% 100%,rgba(154,104,225,.17),transparent 42%),linear-gradient(135deg,#e8f7f8,#f1efff 58%,#f9edf7); }
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside { margin:9px 0 9px 9px; border-radius:20px; border:1px solid rgba(255,255,255,.7); background:rgba(255,255,255,.48); backdrop-filter:blur(20px); overflow:hidden; box-shadow:0 12px 35px rgba(82,118,160,.10); }
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > main { margin:9px; border-radius:20px; border:1px solid rgba(255,255,255,.75); background:rgba(255,255,255,.55); backdrop-filter:blur(18px); overflow:hidden; }
-html[data-layout-theme="creative-pro"] #root > div { background:linear-gradient(140deg,#eee8ff,#f8f5ff 48%,#e8e4fb); }
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside { margin:8px 0 8px 8px; border-radius:18px; overflow:hidden; background:linear-gradient(180deg,#38236f,#211744); box-shadow:0 10px 28px rgba(65,39,120,.2); }
-html[data-layout-theme="creative-pro"] .typodocs-workspace > main { margin:8px; border-radius:18px; overflow:hidden; border:1px solid #ddd2fa; background:rgba(255,255,255,.82); }
-html[data-layout-theme="cloud"] .typodocs-workspace > main,
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > main,
-html[data-layout-theme="studio"] .typodocs-workspace > main,
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > main,
-html[data-layout-theme="creative-pro"] .typodocs-workspace > main { box-shadow:0 10px 30px rgba(15,23,42,.08); }
-html.dark[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside *,
-html.dark[data-layout-theme="studio"] .typodocs-workspace > aside *,
-html.dark[data-layout-theme="creative-pro"] .typodocs-workspace > aside * { color:rgba(255,255,255,.88); }
-html.dark[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside button:hover,
-html.dark[data-layout-theme="studio"] .typodocs-workspace > aside button:hover,
-html.dark[data-layout-theme="creative-pro"] .typodocs-workspace > aside button:hover { background:rgba(255,255,255,.10); }
-
-
-/* ---------- TypoDocs workspace themes: refined light + dark treatments ---------- */
-html[data-layout-theme="workspace"] #root > div {
-  background: hsl(var(--background));
-}
-html[data-layout-theme="workspace"] .typodocs-workspace > aside {
-  background: hsl(var(--sidebar));
-  border-color: hsl(var(--border));
-}
-html[data-layout-theme="workspace"] .typodocs-workspace > main {
-  background: hsl(var(--background));
-}
-
-/* Cloud Workspace — bright, spacious, file-library inspired. */
-html[data-layout-theme="cloud"]:not(.dark) #root > div {
-  background: linear-gradient(145deg, #eaf2ff 0%, #f7faff 52%, #e7effb 100%);
-}
-html[data-layout-theme="cloud"].dark #root > div {
-  background: radial-gradient(ellipse at 8% 0%, rgba(59,130,246,.15), transparent 42%), #0b1424;
-}
-html[data-layout-theme="cloud"] .typodocs-workspace > aside {
-  margin: 9px 0 9px 9px;
-  border: 1px solid hsl(var(--border) / .8);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 12px 34px rgba(38,83,145,.09);
-}
-html[data-layout-theme="cloud"] .typodocs-workspace > main {
-  margin: 9px;
-  border: 1px solid hsl(var(--border) / .8);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 12px 34px rgba(38,83,145,.08);
-}
-html[data-layout-theme="cloud"].dark .typodocs-workspace > aside,
-html[data-layout-theme="cloud"].dark .typodocs-workspace > main {
-  border-color: rgba(148,174,215,.15);
-  box-shadow: 0 14px 40px rgba(0,0,0,.24);
-}
-
-/* Obsidian Glass — premium dark-first surfaces; light mode remains readable. */
-html[data-layout-theme="obsidian-glass"]:not(.dark) #root > div {
-  background: radial-gradient(ellipse at 12% 0%, rgba(124,58,237,.12), transparent 40%), #f4f1fa;
-}
-html[data-layout-theme="obsidian-glass"].dark #root > div {
-  background: radial-gradient(ellipse at 12% 0%, rgba(124,58,237,.22), transparent 42%), linear-gradient(145deg,#090812,#151122 68%,#0a0911);
-}
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside {
-  margin: 8px 0 8px 8px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border) / .75);
-  box-shadow: 0 14px 38px rgba(44,25,76,.10);
-}
-html[data-layout-theme="obsidian-glass"].dark .typodocs-workspace > aside {
-  background: rgba(23,19,37,.84);
-  border-color: rgba(190,150,255,.19);
-  backdrop-filter: blur(22px);
-  box-shadow: 0 16px 44px rgba(0,0,0,.32);
-}
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > main {
-  margin: 8px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border) / .75);
-  box-shadow: 0 14px 38px rgba(44,25,76,.08);
-}
-html[data-layout-theme="obsidian-glass"].dark .typodocs-workspace > main {
-  background: rgba(22,19,34,.86);
-  border-color: rgba(190,150,255,.19);
-  backdrop-filter: blur(22px);
-}
-
-/* Studio Dashboard — structured, high-contrast professional panels. */
-html[data-layout-theme="studio"]:not(.dark) #root > div {
-  background: #edf0f5;
-}
-html[data-layout-theme="studio"].dark #root > div {
-  background: #171923;
-}
-html[data-layout-theme="studio"] .typodocs-workspace > aside {
-  margin: 8px 0 8px 8px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border));
-}
-html[data-layout-theme="studio"]:not(.dark) .typodocs-workspace > aside {
-  background: #e4e8f0;
-}
-html[data-layout-theme="studio"].dark .typodocs-workspace > aside {
-  background: #1d202c;
-  border-color: rgba(255,255,255,.08);
-}
-html[data-layout-theme="studio"] .typodocs-workspace > main {
-  margin: 8px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 8px 26px rgba(15,23,42,.08);
-}
-html[data-layout-theme="studio"].dark .typodocs-workspace > main {
-  background: #242735;
-  border-color: rgba(255,255,255,.09);
-  box-shadow: 0 12px 32px rgba(0,0,0,.25);
-}
-
-/* Aurora Glass — soft color atmosphere with layered translucent chrome. */
-html[data-layout-theme="aurora-glass"]:not(.dark) #root > div {
-  background: radial-gradient(ellipse at 8% 0%,rgba(45,190,196,.18),transparent 38%), radial-gradient(ellipse at 92% 100%,rgba(154,104,225,.16),transparent 42%), #f1f5fb;
-}
-html[data-layout-theme="aurora-glass"].dark #root > div {
-  background: radial-gradient(ellipse at 8% 0%,rgba(45,190,196,.16),transparent 38%), radial-gradient(ellipse at 92% 100%,rgba(154,104,225,.18),transparent 42%), #101321;
-}
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside {
-  margin: 9px 0 9px 9px;
-  border-radius: 22px;
-  border: 1px solid hsl(var(--border) / .72);
-  backdrop-filter: blur(22px);
-  overflow: hidden;
-  box-shadow: 0 14px 38px rgba(82,118,160,.10);
-}
-html[data-layout-theme="aurora-glass"]:not(.dark) .typodocs-workspace > aside {
-  background: rgba(255,255,255,.68);
-}
-html[data-layout-theme="aurora-glass"].dark .typodocs-workspace > aside {
-  background: rgba(24,29,48,.72);
-  border-color: rgba(185,198,255,.14);
-}
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > main {
-  margin: 9px;
-  border-radius: 22px;
-  border: 1px solid hsl(var(--border) / .72);
-  backdrop-filter: blur(22px);
-  overflow: hidden;
-  box-shadow: 0 14px 38px rgba(82,118,160,.08);
-}
-html[data-layout-theme="aurora-glass"]:not(.dark) .typodocs-workspace > main {
-  background: rgba(255,255,255,.78);
-}
-html[data-layout-theme="aurora-glass"].dark .typodocs-workspace > main {
-  background: rgba(20,24,41,.82);
-  border-color: rgba(185,198,255,.14);
-}
-
-/* Creative Pro — editorial violet identity and expressive rounded geometry. */
-html[data-layout-theme="creative-pro"]:not(.dark) #root > div {
-  background: linear-gradient(140deg,#eee9fb,#faf8ff 48%,#e8e5f8);
-}
-html[data-layout-theme="creative-pro"].dark #root > div {
-  background: radial-gradient(ellipse at 0% 0%,rgba(124,77,210,.22),transparent 40%), #15111f;
+/* TypoDocs monochrome workspace — clean white surfaces and neutral grey controls. */
+html[data-layout-theme="creative-pro"] #root > div {
+  background: #f3f4f6;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside {
   margin: 8px 0 8px 8px;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 12px 34px rgba(65,39,120,.15);
-}
-html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-workspace > aside {
-  background: linear-gradient(180deg,#f1ecff,#e6defb);
-  border: 1px solid #d9cef3;
-}
-html[data-layout-theme="creative-pro"].dark .typodocs-workspace > aside {
-  background: linear-gradient(180deg,#2a2042,#1c172d);
-  border: 1px solid rgba(188,160,255,.16);
+  background: #f8f9fa;
+  border: 1px solid #e1e3e6;
+  box-shadow: 0 8px 24px rgba(20, 24, 32, .05);
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > main {
   margin: 8px;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 12px 34px rgba(65,39,120,.09);
+  background: #fff;
+  border: 1px solid #e1e3e6;
+  box-shadow: 0 8px 24px rgba(20, 24, 32, .045);
 }
-html[data-layout-theme="creative-pro"].dark .typodocs-workspace > main {
-  background: rgba(31,26,45,.94);
-  border-color: rgba(188,160,255,.16);
-}
-
-/* Navigation hierarchy, icon rhythm and hover feedback across every design. */
-.typodocs-workspace > aside nav {
-  transition: background-color .2s ease, border-color .2s ease;
-}
-.typodocs-workspace > aside nav button {
-  min-height: 36px;
-  letter-spacing: -.01em;
-}
-.typodocs-workspace > aside nav button svg {
-  flex: 0 0 auto;
-  stroke-width: 1.8;
-}
-.typodocs-workspace > aside nav button:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-html[data-layout-theme="cloud"] .typodocs-workspace > aside nav button[data-active="true"] {
-  border-radius: 11px;
-  box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 4px 12px rgba(37,99,235,.08);
-}
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button[data-active="true"] {
-  background: linear-gradient(100deg,hsl(var(--primary) / .24),hsl(var(--primary) / .07));
-  box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 0 22px hsl(var(--primary) / .10);
-}
-html[data-layout-theme="studio"] .typodocs-workspace > aside nav button[data-active="true"] {
-  border-radius: 7px;
-  box-shadow: inset 3px 0 0 hsl(var(--primary));
-}
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav button[data-active="true"] {
-  border-radius: 12px;
-  background: linear-gradient(110deg,hsl(var(--primary) / .18),hsl(var(--accent) / .09));
-  box-shadow: 0 5px 18px hsl(var(--primary) / .10);
-}
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[data-active="true"] {
-  border-radius: 12px;
-  background: linear-gradient(110deg,hsl(var(--primary) / .20),hsl(var(--accent2) / .12));
-  box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 7px 18px rgba(87,57,150,.12);
-}
-
-/* Compact preview cards now communicate genuinely different visual systems. */
-.preview-workspace { background: linear-gradient(135deg,#f5f7fb,#e7edf7); }
-.preview-workspace .preview-sidebar { background:#dfe6f1; }
-.preview-workspace .preview-card { border:1px solid #e3e8f0; box-shadow:0 3px 8px rgba(26,43,72,.07); }
-.preview-cloud { background:linear-gradient(135deg,#dceaff,#f4f8ff); }
-.preview-cloud .preview-sidebar { width:28px; background:linear-gradient(180deg,#245bb1,#3479d8); border-radius:0 9px 9px 0; }
-.preview-cloud .preview-content { left:34px; grid-template-columns:1fr 1fr; }
-.preview-cloud .preview-card-main { grid-row:auto; }
-.preview-cloud .preview-card { border-radius:11px; box-shadow:0 6px 14px rgba(37,99,235,.10); }
-.preview-obsidian { background:radial-gradient(circle at 80% 0%,#3b2860,#0b0a14 68%); }
-.preview-obsidian .preview-card { border:1px solid rgba(190,150,255,.18); box-shadow:0 5px 15px rgba(0,0,0,.25); }
-.preview-studio { background:linear-gradient(135deg,#252735,#41475a); }
-.preview-studio .preview-content { grid-template-columns:1fr 1fr 1fr; grid-template-rows:1fr; }
-.preview-studio .preview-card-main { grid-row:auto; }
-.preview-studio .preview-card { border-radius:4px; border-top:3px solid #24b99b; }
-.preview-aurora { background:linear-gradient(120deg,#bceef0,#d8d0ff 52%,#f7d9ef); }
-.preview-aurora .preview-content { inset:19px 7px 7px 27px; }
-.preview-aurora .preview-card { border-radius:12px; background:rgba(255,255,255,.58); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.8); }
-.preview-creative { background:linear-gradient(140deg,#34215f,#7853b8 60%,#c5a9f4); }
-.preview-creative .preview-sidebar { background:rgba(20,12,42,.55); }
-.preview-creative .preview-content { grid-template-columns:1.2fr .8fr; }
-.preview-creative .preview-card { border-radius:12px 4px 12px 4px; }
-
-
-/* ---------- Distinct workspace layout systems ---------- */
-/* Modern Workspace: quiet document-first rail, square active marker and flat canvas. */
-html[data-layout-theme="workspace"] .typodocs-workspace > aside nav:first-child { background: hsl(var(--sidebar)); }
-html[data-layout-theme="workspace"] .typodocs-workspace > aside nav button[data-active="true"] { border-radius: 8px; box-shadow: inset 3px 0 0 hsl(var(--primary)); }
-html[data-layout-theme="workspace"] .typodocs-workspace > aside nav button { border-radius: 8px; }
-
-/* Cloud Workspace: file-library navigation with pill controls and roomy cards. */
-html[data-layout-theme="cloud"] .typodocs-workspace > aside nav button { min-height: 42px; margin: 3px 5px; width: calc(100% - 10px); border-radius: 13px; padding-inline: 12px; }
-html[data-layout-theme="cloud"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(110deg,#dceaff,#edf5ff); color: #1d55a3; box-shadow: 0 3px 12px rgba(37,99,235,.10); }
-html.dark[data-layout-theme="cloud"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(110deg,rgba(49,105,190,.34),rgba(49,105,190,.12)); color: #a9ceff; }
-html[data-layout-theme="cloud"] .typodocs-workspace > aside nav:first-child > div:first-child { min-height: 72px; padding-inline: 18px; }
-
-/* Obsidian Glass: compact floating icon dock and luminous violet selection. */
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button { border-radius: 14px; min-height: 40px; }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button[data-active="true"] { background: rgba(160,115,245,.18); box-shadow: 0 0 0 1px rgba(183,145,255,.22), 0 0 20px rgba(142,91,235,.15); }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav button svg { filter: drop-shadow(0 0 5px currentColor); }
-html[data-layout-theme="obsidian-glass"] .typodocs-workspace > aside nav:first-child { border-right-color: rgba(183,145,255,.16); }
-
-/* Studio Dashboard: dense operations rail, squared controls and strong separators. */
-html[data-layout-theme="studio"] .typodocs-workspace > aside nav button { min-height: 34px; border-radius: 5px; padding-inline: 9px; font-size: 12px; }
-html[data-layout-theme="studio"] .typodocs-workspace > aside nav button[data-active="true"] { background: hsl(var(--primary) / .13); box-shadow: inset 3px 0 0 hsl(var(--primary)); }
-html[data-layout-theme="studio"] .typodocs-workspace > aside nav > div:first-child { gap: 2px; }
-html[data-layout-theme="studio"] .typodocs-workspace > aside nav:first-child > div:first-child { min-height: 48px; }
-
-/* Aurora Glass: translucent floating navigation chips with soft color blending. */
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav button { min-height: 40px; border-radius: 15px; margin-block: 2px; }
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(115deg,rgba(39,190,190,.20),rgba(151,111,230,.18)); box-shadow: 0 6px 18px rgba(87,132,180,.12), inset 0 0 0 1px rgba(255,255,255,.34); }
-html[data-layout-theme="aurora-glass"] .typodocs-workspace > aside nav:first-child { background: rgba(255,255,255,.12); }
-
-/* Creative Pro: editorial purple rail, bold active marker and asymmetric corners. */
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button { min-height: 42px; border-radius: 12px 5px 12px 5px; padding-inline: 12px; }
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[data-active="true"] { background: linear-gradient(105deg,rgba(139,92,246,.24),rgba(196,164,255,.12)); box-shadow: inset 4px 0 0 #a78bfa, 0 7px 18px rgba(76,29,149,.12); }
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav:first-child > div:first-child { min-height: 68px; padding-inline: 16px; }
-
-
-/* TypoDocs Pro — default premium editor chrome (navigation + ribbon toolbar). */
 html[data-layout-theme="creative-pro"] .typodocs-titlebar {
-  background: linear-gradient(105deg, #100d1d 0%, #17122a 58%, #100f20 100%);
-  border-color: rgba(183, 148, 255, .18);
+  background: #fff;
+  border-color: #e5e7eb;
 }
 html[data-layout-theme="creative-pro"] .typodocs-titlebar button:hover:not(:last-child) {
-  background: rgba(167, 139, 250, .13);
+  background: #f1f2f4;
 }
 html[data-layout-theme="creative-pro"] .typodocs-titlebar button:last-child:hover {
   background: #dc4545;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar {
-  background: linear-gradient(180deg, #171329 0%, #110f20 100%);
-  border-color: rgba(183, 148, 255, .16);
+  background: #fff;
+  border-color: #e5e7eb;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:first-child {
   min-height: 42px;
@@ -1519,94 +744,160 @@ html[data-layout-theme="creative-pro"] .bg-toolbar > div:first-child {
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:first-child button {
   height: 30px;
-  border-radius: 9px;
+  border-radius: 8px;
   padding-inline: 12px;
-  color: #c8bfdc;
+  color: #555b64;
   font-size: 12px;
   font-weight: 550;
-  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  transition: background .18s ease, color .18s ease;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:first-child button:hover,
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:first-child button[data-state="open"] {
-  color: #fff;
-  background: rgba(139, 92, 246, .22);
-  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .15);
+  color: #20242a;
+  background: #f0f1f3;
+  box-shadow: inset 0 0 0 1px #e1e3e6;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:nth-child(2) {
-  border-color: rgba(183, 148, 255, .12);
-  background: linear-gradient(180deg, rgba(30, 24, 49, .94), rgba(18, 15, 32, .98));
+  border-color: #e5e7eb;
+  background: #f8f9fa;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:nth-child(2) button {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  color: #c6bdd9;
-  transition: color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+  border-radius: 8px;
+  color: #555b64;
+  transition: color .16s ease, background .16s ease;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:nth-child(2) button:hover {
-  color: #fff;
-  background: rgba(139, 92, 246, .19);
-  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .12);
+  color: #20242a;
+  background: #e9ebee;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar > div:nth-child(2) button[data-state="on"] {
   color: #fff;
-  background: linear-gradient(145deg, #8051df, #6336bd);
-  box-shadow: 0 4px 14px rgba(109, 66, 190, .28), inset 0 0 0 1px rgba(255,255,255,.12);
+  background: #555b64;
+  box-shadow: none;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar [role="separator"] {
-  background: rgba(183, 148, 255, .22);
-}
-html[data-layout-theme="creative-pro"] .typodocs-workspace > aside {
-  background: linear-gradient(180deg, #211936 0%, #171329 100%);
-  border-color: rgba(183, 148, 255, .18);
+  background: #dfe2e6;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav:first-child {
-  background: linear-gradient(180deg, #211936 0%, #171329 100%);
-  border-color: rgba(183, 148, 255, .14);
+  background: #f8f9fa;
+  border-color: #e5e7eb;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button {
   min-height: 40px;
-  border-radius: 11px;
+  border-radius: 9px;
   padding-inline: 12px;
-  color: #c9c0dc;
+  color: #626873;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button:hover {
-  color: #fff;
-  background: rgba(167, 139, 250, .12);
+  color: #20242a;
+  background: #eceef1;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[data-active="true"] {
-  color: #fff;
-  background: linear-gradient(100deg, rgba(139,92,246,.30), rgba(139,92,246,.10));
-  box-shadow: inset 3px 0 0 #a78bfa, 0 5px 18px rgba(91,55,153,.20);
+  color: #20242a;
+  background: #e8eaed;
+  box-shadow: inset 3px 0 0 #737982;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button svg {
-  color: #b8a5e8;
+  color: #737982;
   stroke-width: 1.9;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button[data-active="true"] svg {
-  color: #c4b5fd;
-}
-html[data-layout-theme="creative-pro"] .typodocs-workspace > main {
-  background: linear-gradient(145deg, #171329 0%, #141124 100%);
-  border-color: rgba(183, 148, 255, .17);
+  color: #454b54;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > main > div:first-child {
-  background: rgba(25, 20, 42, .92);
-  border-color: rgba(183, 148, 255, .14);
+  background: #f8f9fa;
+  border-color: #e5e7eb;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > main > div:first-child button {
-  border-radius: 10px 10px 4px 4px;
+  border-radius: 9px 9px 4px 4px;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > main > div:first-child button[aria-selected="true"] {
-  background: linear-gradient(135deg, rgba(139,92,246,.26), rgba(139,92,246,.08));
-  border-color: rgba(196,181,253,.24);
+  background: #fff;
+  border-color: #d9dde2;
 }
 html[data-layout-theme="creative-pro"] .bg-toolbar + .typodocs-workspace,
 html[data-layout-theme="creative-pro"] .typodocs-workspace + .bg-toolbar {
-  border-color: rgba(183, 148, 255, .15);
+  border-color: #e5e7eb;
 }
 html[data-layout-theme="creative-pro"] .typodocs-workspace > aside nav button:focus-visible,
 html[data-layout-theme="creative-pro"] .bg-toolbar button:focus-visible {
-  outline: 2px solid rgba(167,139,250,.8);
+  outline: 2px solid #9298a1;
   outline-offset: 2px;
+}
+
+
+/* Ribbon layout corrections: keep tab labels separate from command buttons. */
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-tabs {
+  min-height: 42px;
+  height: 42px;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  padding: 4px 12px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-tabs .typodocs-ribbon-tab {
+  width: auto !important;
+  min-width: max-content;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 8px 8px 0 0;
+  border-bottom-width: 2px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-tabs .typodocs-ribbon-tab[aria-selected="true"] {
+  color: #20242a;
+  background: #f4f5f6;
+  border-bottom-color: #69717c;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content {
+  min-height: 96px;
+  gap: 0;
+  padding: 6px 10px;
+  background: #f8f9fa;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content .typodocs-ribbon-group {
+  height: 82px;
+  padding-inline: 12px;
+  border-color: #e1e4e8;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content button {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 7px;
+  color: #555b64;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content button:hover {
+  color: #20242a;
+  background: #e9ebee;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content button[data-state="on"] {
+  color: #fff;
+  background: #555b64;
+}
+html[data-layout-theme="creative-pro"] .typodocs-titlebar {
+  height: 48px;
+  background: #fff;
+  border-color: #e5e7eb;
+}
+html[data-layout-theme="creative-pro"] .typodocs-titlebar img {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 760px) {
+  .typodocs-ribbon-tabs { min-height: 40px; }
+  .typodocs-ribbon-content { min-height: 82px; }
 }
