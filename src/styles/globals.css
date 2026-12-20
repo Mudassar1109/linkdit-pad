@@ -1879,3 +1879,73 @@ html.dark .typodocs-titlebar button[aria-pressed="true"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Final polish: status metadata, menu contrast and Focus Mode control sizing. */
+html:not(.dark) {
+  --td-light-status-meta: #F1F3F9;
+}
+html:not(.dark) .typodocs-status-meta {
+  min-height: 100%;
+  padding: 0 0.45rem 0 0.7rem;
+  background: var(--td-light-status-meta) !important;
+  border-left: 1px solid var(--td-light-border);
+  color: #4B5563 !important;
+}
+html:not(.dark) .typodocs-status-meta > span:not(.typodocs-autosave-pill) {
+  color: #4B5563 !important;
+}
+html:not(.dark) .typodocs-status-meta > span.w-px {
+  background: var(--td-light-border) !important;
+}
+html:not(.dark) .typodocs-status-meta .typodocs-status-mode {
+  color: #374151 !important;
+  background: #F8F9FC !important;
+  border: 1px solid #E2E4E9;
+}
+html:not(.dark) .typodocs-status-meta .typodocs-status-mode:hover,
+html:not(.dark) .typodocs-status-meta .typodocs-status-mode:focus-visible {
+  color: #111827 !important;
+  background: #FFFFFF !important;
+  border-color: #CBD5E1;
+}
+html:not(.dark) .typodocs-status-meta .typodocs-status-mode option {
+  color: #374151;
+  background: #FFFFFF;
+}
+
+/* Light Mode: menu labels remain legible independently of the selected layout theme. */
+html:not(.dark) .typodocs-menu-bar button {
+  color: #374151 !important;
+}
+html:not(.dark) .typodocs-menu-bar button:hover,
+html:not(.dark) .typodocs-menu-bar button:focus-visible,
+html:not(.dark) .typodocs-menu-bar button[data-state="open"] {
+  color: #111827 !important;
+  background: #E5E7EB !important;
+}
+
+/* Focus Mode: preserve 30–32px targets while enlarging every formatting glyph. */
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar-focus .typodocs-formatting-ribbon button {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar-focus .typodocs-formatting-ribbon button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.1;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar-focus .typodocs-toolbar-scroll {
+  gap: 0.375rem;
+}
+
+/* Dark Mode: lift the document-location folder icon above the sub-bar surface. */
+html.dark .typodocs-pane-subbar > svg {
+  color: #AAB6C8 !important;
+}
+html.dark .typodocs-app-shell[data-focus-mode="true"] .typodocs-status-scroll {
+  opacity: 1;
+}
