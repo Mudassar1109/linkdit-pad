@@ -18,20 +18,32 @@ function loadThemeMode(): ThemeMode {
 }
 
 interface ThemeState {
+  themeMode: ThemeMode;
   resolvedMode: "light" | "dark";
+  setThemeMode: (mode: ThemeMode) => void;
   applyResolvedMode: () => void;
 }
 
 /**
- * TypoDocs ships one fixed workspace design. The theme collection and palette
- * selectors are removed; color mode continues to follow the user's saved
- * system preference without exposing a theme customization screen.
+ * TypoDocs ships one fixed TypoDocs Pro workspace design. Theme collections,
+ * layout presets, color palettes and accent selectors are removed. Light,
+ * dark and system display modes remain available as accessibility controls.
  */
-export const useThemeStore = create<ThemeState>((set) => ({
+export const useThemeStore = create<ThemeState>((set, get) => ({
+  themeMode: loadThemeMode(),
   resolvedMode: resolveSystemPreference(),
+
+  setThemeMode: (mode) => {
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {}
+    set({ themeMode: mode });
+    get().applyResolvedMode();
+  },
+
   applyResolvedMode: () => {
-    const mode = loadThemeMode();
-    const resolved = mode === "system" ? resolveSystemPreference() : mode;
+    const { themeMode } = get();
+    const resolved = themeMode === "system" ? resolveSystemPreference() : themeMode;
     set({ resolvedMode: resolved });
 
     const root = document.documentElement;
