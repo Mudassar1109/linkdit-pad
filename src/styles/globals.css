@@ -1610,3 +1610,39 @@ html[data-layout-theme="creative-pro"] .bg-toolbar button:focus-visible {
   outline: 2px solid rgba(167,139,250,.8);
   outline-offset: 2px;
 }
+
+
+/* TypoDocs workspace polish — horizontal ribbon scrolling without wrapping. */
+.typodocs-toolbar-scroll {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.typodocs-toolbar-scroll::-webkit-scrollbar { display: none; }
+.typodocs-toolbar-scroll > * { flex: 0 0 auto; }
+
+/* A slightly roomier reading rhythm and more deliberate insertion caret. */
+.editor-container .ProseMirror {
+  line-height: 1.68;
+  padding: clamp(1.1rem, 3.2vw, 2.25rem) clamp(1.25rem, 5vw, 4.5rem);
+  caret-color: hsl(var(--primary));
+}
+.editor-container .ProseMirror:focus-visible { outline: none; }
+
+/* Keep status information accessible on narrow windows without wrapping. */
+.typodocs-status-scroll {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.typodocs-status-scroll::-webkit-scrollbar { display: none; }
+
+/* Respect reduced motion while keeping sidebar transitions subtle. */
+.typodocs-workspace > aside,
+.typodocs-workspace > aside nav,
+.typodocs-workspace > aside > div {
+  transition: width .22s ease, opacity .18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .typodocs-workspace > aside,
+  .typodocs-workspace > aside nav,
+  .typodocs-workspace > aside > div { transition: none; }
+}
