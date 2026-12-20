@@ -420,7 +420,7 @@ function FontSelector() {
                   key={f.family}
                   family={f.family}
                   isFav={isFavorite(f.family)}
-                  onSelect={() => handleSelectFont(f.family)}
+                  onSelect={() => handleSelectFont(f.family, f.source)}
                   onToggleFav={() => toggleFavoriteFont(f.family)}
                   status={fontStatus[f.family]}
                   source={f.source}
