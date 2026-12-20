@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { FileText, Clock3, Plus, FileEdit, BriefcaseBusiness, Mail, ClipboardList, ArrowRight } from "lucide-react";
+import { FileText, Clock3, Plus, FileEdit, BriefcaseBusiness, Mail, ClipboardList, Receipt, ArrowRight } from "lucide-react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ const templates: Template[] = [
   { id: "meeting", name: "Meeting notes", category: "Work", icon: ClipboardList, description: "Agenda, decisions and action items.", content: "<h1>Meeting Notes</h1><p><strong>Date:</strong> [Add date] &nbsp; <strong>Location:</strong> [Add location]</p><p><strong>Attendees:</strong> [Names]</p><hr/><h2>Agenda</h2><ol><li>[Agenda item]</li><li>[Agenda item]</li></ol><h2>Discussion</h2><p>[Summarize the key discussion points.]</p><h2>Decisions</h2><ul><li>[Record the decision and its rationale.]</li></ul><h2>Action Items</h2><table><tbody><tr><th>Task</th><th>Owner</th><th>Due date</th></tr><tr><td>[Action]</td><td>[Name]</td><td>[Date]</td></tr></tbody></table>" },
   { id: "proposal", name: "Project proposal", category: "Business", icon: BriefcaseBusiness, description: "Present goals, scope and timeline.", content: "<h1>Project proposal</h1><p><strong>[Your Name / Organization]</strong> &nbsp;·&nbsp; [Date]</p><hr/><h2>Overview</h2><p>[Introduce the project, the opportunity and the value it will deliver.]</p><h2>Objectives</h2><ul><li>[Primary objective]</li><li>[Measurable outcome]</li><li>[Expected business impact]</li></ul><h2>Background</h2><p>[Explain the current situation, challenge or need that led to this proposal.]</p><h2>Plan and approach</h2><p>[Describe the proposed solution and how the work will be delivered.]</p><ol><li>[Phase one]</li><li>[Phase two]</li><li>[Phase three]</li></ol><h2>Timeline</h2><table><tbody><tr><th>Phase</th><th>Deliverable</th><th>Target date</th></tr><tr><td>[Phase 1]</td><td>[Deliverable]</td><td>[Date]</td></tr><tr><td>[Phase 2]</td><td>[Deliverable]</td><td>[Date]</td></tr></tbody></table><h2>Budget and resources</h2><p>[Add estimated costs, required resources and payment milestones.]</p><h2>Conclusion</h2><p>[Summarize the recommendation and the next step for approval.]</p>" },
   { id: "letter", name: "Business letter", category: "Communication", icon: Mail, description: "A structured professional letter.", content: "<p><strong>[Your Name]</strong><br/>[Your Address]<br/>[City, Postal Code]<br/>[Email] · [Phone]</p><p>[Date]</p><p>[Recipient Name]<br/>[Title / Department]<br/>[Company]<br/>[Recipient Address]</p><p>Dear [Recipient Name],</p><p>[Opening: State the purpose of your letter clearly.]</p><p>[Body: Provide the relevant details, context and any supporting information.]</p><p>[Closing: Explain the action or response you are requesting.]</p><p>Sincerely,</p><p><strong>[Your Name]</strong><br/>[Your Title]</p>" },
+  { id: "invoice", name: "Invoice", category: "Business", icon: Receipt, description: "A clear, itemized payment request.", content: "<h1>INVOICE</h1><p><strong>[Your Business Name]</strong> · [Email] · [Phone]</p><p><strong>Invoice #:</strong> [INV-001] &nbsp; <strong>Date:</strong> [Date] &nbsp; <strong>Due:</strong> [Due date]</p><hr/><h2>Bill To</h2><p>[Client name]<br/>[Company]<br/>[Billing address]<br/>[Email]</p><table><tbody><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr><tr><td>[Service or product]</td><td>1</td><td>[0.00]</td><td>[0.00]</td></tr><tr><td>[Additional item]</td><td>1</td><td>[0.00]</td><td>[0.00]</td></tr></tbody></table><p><strong>Subtotal:</strong> [0.00]</p><p><strong>Tax:</strong> [0.00]</p><h2>Total Due: [Currency 0.00]</h2><h2>Payment Details</h2><p>[Bank / payment method and account details]</p><p>Thank you for your business.</p>" },
   { id: "resume", name: "Resume", category: "Personal", icon: FileEdit, description: "A clear, professional CV layout.", content: "<h1>Your Name</h1><p>[Professional title]</p><p>[Email] · [Phone] · [Location] · [Portfolio]</p><hr/><h2>Professional Summary</h2><p>[Write a concise summary of your experience and strongest qualifications.]</p><h2>Experience</h2><h3>[Job Title] — [Company]</h3><p>[Location] · [Start date – End date]</p><ul><li>[Achievement with measurable impact]</li><li>[Key responsibility or result]</li></ul><h2>Education</h2><p><strong>[Degree]</strong> — [Institution] · [Year]</p><h2>Skills</h2><p>[Relevant skills and tools]</p><h2>Projects</h2><p>[Selected project and its outcome]</p>" },
 ];
 
@@ -19,14 +20,16 @@ function TemplatePreview({ template }: { template: Template }) {
     return <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-background text-primary shadow-sm"><Plus size={30} strokeWidth={1.5}/></div>;
   }
 
-  const accent = template.id === "proposal" ? "bg-violet-500" : template.id === "resume" ? "bg-sky-600" : template.id === "letter" ? "bg-emerald-600" : "bg-orange-500";
+  const accent = template.id === "proposal" ? "bg-violet-500" : template.id === "resume" ? "bg-sky-600" : template.id === "letter" ? "bg-emerald-600" : template.id === "invoice" ? "bg-amber-500" : "bg-orange-500";
   const sections = template.id === "proposal"
     ? ["OVERVIEW", "OBJECTIVES", "BACKGROUND", "PLAN AND APPROACH", "TIMELINE"]
     : template.id === "resume"
       ? ["PROFILE", "EXPERIENCE", "EDUCATION", "SKILLS"]
       : template.id === "letter"
         ? ["SENDER DETAILS", "RECIPIENT", "MESSAGE"]
-        : ["AGENDA", "DISCUSSION", "DECISIONS", "ACTION ITEMS"];
+        : template.id === "invoice"
+          ? ["INVOICE DETAILS", "BILL TO", "ITEMS", "TOTAL DUE", "PAYMENT DETAILS"]
+          : ["AGENDA", "DISCUSSION", "DECISIONS", "ACTION ITEMS"];
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-[3px] border border-border/70 bg-white p-3 text-left shadow-sm">
