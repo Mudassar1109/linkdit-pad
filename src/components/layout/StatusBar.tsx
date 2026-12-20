@@ -64,7 +64,7 @@ export function StatusBar() {
   const tokens = analysisText.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) ?? [];
   for (const token of tokens) if (!stopWords.has(token)) keywordCounts.set(token, (keywordCounts.get(token) ?? 0) + 1);
   const topKeywords = [...keywordCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const keywordSummary = topKeywords.map(([word, count]) => \`\${word}: \${Math.round((count / Math.max(tokens.length, 1)) * 100)}%\`).join(" · ");
+  const keywordSummary = topKeywords.map(([word, count]) => `${word}: ${Math.round((count / Math.max(tokens.length, 1)) * 100)}%`).join(" · ");
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
   if (!showStatusBar) return null;
