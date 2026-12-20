@@ -47,16 +47,7 @@ function loadSettings(): BackupSettings {
 function loadBackups(): Record<string, BackupEntry[]> {
   try {
     const raw = localStorage.getItem(DATA_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        const result: Record<string, BackupEntry[]> = {};
-        for (const k of Object.keys(parsed)) {
-          if (Array.isArray(parsed[k])) result[k] = parsed[k];
-        }
-        return result;
-      }
-    }
+    if (raw) return parseBackupMap(JSON.parse(raw));
   } catch {}
   return {};
 }
@@ -80,7 +71,10 @@ function parseBackupMap(value: unknown): Record<string, BackupEntry[]> {
       const item = entry as Partial<BackupEntry>;
       return typeof item.id === "string" && typeof item.tabId === "string" &&
         typeof item.title === "string" && typeof item.content === "string" &&
-        typeof item.mode === "string" && typeof item.createdAt === "string";
+        ["plain", "rich", "markdown", "code", "reading", "focus", "zen", "typewriter"].includes(item.mode ?? "") &&
+        (item.filePath === null || typeof item.filePath === "string") &&
+        typeof item.createdAt === "string" && !Number.isNaN(Date.parse(item.createdAt)) &&
+        typeof item.charCount === "number" && Number.isFinite(item.charCount) && item.charCount >= 0;
     });
   }
   return result;
@@ -260,6 +254,7 @@ export const useBackupStore = create<BackupState>((set, get) => ({
         if (filtered.length > 0) next[tabId] = filtered;
       }
       persistBackups(next);
+      void writeDiskBackup(next, s.settings);
       return { backups: next };
     });
   },
