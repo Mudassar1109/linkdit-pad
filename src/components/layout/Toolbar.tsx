@@ -405,8 +405,14 @@ function FontItem({
   const unavailable = status === "unavailable";
   const usable = !checking && !unavailable;
 
+  const loadPreview = () => {
+    if (source === "google" && status === undefined) {
+      void ensureFontAvailable(family, { webHostedOnly: true });
+    }
+  };
+
   return (
-    <div className="flex items-start gap-1 group">
+    <div className="flex items-start gap-1 group" onMouseEnter={loadPreview} onFocus={loadPreview}>
       <button
         onClick={onSelect}
         disabled={!usable}
@@ -439,6 +445,13 @@ function FontItem({
               {t("toolbar.fontStatusMissing")}
             </span>
           )}
+        </span>
+        <span
+          className="block w-full truncate text-[13px] leading-snug text-muted-foreground"
+          style={{ fontFamily: `"${family}", sans-serif` }}
+          aria-hidden="true"
+        >
+          Aa Bb Cc 123 — The quick brown fox
         </span>
         {unavailable && (
           <span className="block w-full truncate text-xs italic leading-snug text-muted-foreground/70">
