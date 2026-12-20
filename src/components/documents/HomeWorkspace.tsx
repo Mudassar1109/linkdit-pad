@@ -88,7 +88,7 @@ export function HomeWorkspace() {
         <Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search in TypoDocs..." className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"/><kbd className="rounded-md bg-muted px-2 py-1 text-[10px]">Ctrl + K</kbd>
       </div>
     </header>
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div id="home-top" className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1440px] px-8 py-7 xl:px-12">
         <div className="mb-8 flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Home size={31}/></div>
