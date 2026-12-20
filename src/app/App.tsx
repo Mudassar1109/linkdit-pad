@@ -404,12 +404,12 @@ export default function App() {
       if (ctrl && e.shiftKey && e.key === "K") { e.preventDefault(); addBookmarkAtCursor(); return; }
       if (ctrl && e.key === "f") { e.preventDefault(); toggleSearch(true); return; }
       if (ctrl && e.key === "h") { e.preventDefault(); toggleSearch(true); return; }
-      if (e.key === "Escape") { toggleCommandPalette(); return; }
+      if (e.key === "Escape") {\n        if (focusMode) { e.preventDefault(); setFocusMode(false); return; }\n        toggleCommandPalette();\n        return;\n      }
       if (ctrl && e.key === ",") { e.preventDefault(); useSettingsStore.getState().toggle(); return; }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [toggleCommandPalette, toggleSearch, openTab]);
+  }, [toggleCommandPalette, toggleSearch, openTab, focusMode]);
 
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -430,15 +430,15 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
+      <div className="typodocs-app-shell flex h-screen w-screen flex-col overflow-hidden bg-background" data-focus-mode={focusMode ? "true" : "false"}>
         <TitleBar focusMode={focusMode} onToggleFocusMode={() => setFocusMode((value) => !value)} />
-        <Toolbar hideMenuBar={focusMode} />
+        <Toolbar hideMenuBar={focusMode} focusMode={focusMode} />
         <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
             {sidebarVisible && !focusMode && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
           </AnimatePresence>
           <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
-            <EditorTabs />
+            <EditorTabs focusMode={focusMode} />
             <div className="flex flex-1 min-h-0 min-w-0">
               <div className="relative flex flex-1 flex-col min-w-0 min-h-0">
                 <EditorSurface />

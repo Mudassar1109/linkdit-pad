@@ -1673,3 +1673,207 @@ html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon button[data-s
 html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon [role="separator"] {
   background: rgba(183, 148, 255, .22);
 }
+
+
+/* -------------------------------------------------------------------------
+   TypoDocs Light Mode shell tokens — intentionally scoped to light mode so
+   existing Dark Mode and the Home/Recent panel remain visually unchanged.
+   ------------------------------------------------------------------------- */
+html:not(.dark) {
+  --td-light-chrome: #F8F9FC;
+  --td-light-sidebar: #F1F3F9;
+  --td-light-tab-strip: #EDEFF5;
+  --td-light-border: #E2E4E9;
+  --td-light-text: #374151;
+  --td-light-text-strong: #0F172A;
+  --td-light-text-muted: #475569;
+  --td-light-icon: #374151;
+  --td-light-icon-hover: #111827;
+  --td-light-icon-hover-bg: #E5E7EB;
+  --td-light-active: #5B4BE7;
+}
+
+/* Light Mode: unify the complete app chrome, including layout-specific themes. */
+html:not(.dark) .typodocs-titlebar,
+html:not(.dark) .bg-toolbar,
+html:not(.dark) .typodocs-formatting-ribbon {
+  background: var(--td-light-chrome) !important;
+  border-color: var(--td-light-border) !important;
+  color: var(--td-light-text) !important;
+}
+html:not(.dark) .typodocs-titlebar {
+  border-bottom: 1px solid var(--td-light-border) !important;
+}
+html:not(.dark) .typodocs-brand-name {
+  color: var(--td-light-text-strong) !important;
+}
+html:not(.dark) .typodocs-brand-tagline {
+  color: var(--td-light-text-muted) !important;
+}
+html.dark .typodocs-brand-name {
+  color: #FFFFFF;
+}
+html.dark .typodocs-brand-tagline {
+  color: #D1D5DB;
+}
+
+/* Light Mode: readable ribbon icons with a neutral hover/active pill. */
+html:not(.dark) .typodocs-formatting-ribbon button {
+  color: var(--td-light-icon) !important;
+}
+html:not(.dark) .typodocs-formatting-ribbon button:hover,
+html:not(.dark) .typodocs-formatting-ribbon button:focus-visible {
+  color: var(--td-light-icon-hover) !important;
+  background: var(--td-light-icon-hover-bg) !important;
+  box-shadow: none !important;
+}
+html:not(.dark) .typodocs-formatting-ribbon button[data-state="on"] {
+  color: var(--td-light-icon-hover) !important;
+  background: var(--td-light-icon-hover-bg) !important;
+  box-shadow: inset 0 0 0 1px #D1D5DB !important;
+}
+html:not(.dark) .typodocs-formatting-ribbon [role="separator"] {
+  background: #D1D5DB !important;
+}
+
+/* Light Mode: cool navigation rail with a distinct indigo active state. */
+html:not(.dark) .typodocs-workspace > aside,
+html:not(.dark) .typodocs-workspace > aside nav,
+html:not(.dark) .typodocs-workspace > aside > div {
+  background: var(--td-light-sidebar) !important;
+  border-color: var(--td-light-border) !important;
+  color: var(--td-light-text) !important;
+}
+html:not(.dark) .typodocs-workspace > aside nav button {
+  color: var(--td-light-text);
+}
+html:not(.dark) .typodocs-workspace > aside nav button[data-active="true"] {
+  color: var(--td-light-active) !important;
+  background: #E6E2FF !important;
+  box-shadow: inset 3px 0 0 var(--td-light-active), 0 2px 8px rgba(91,75,231,.10) !important;
+}
+html:not(.dark) .typodocs-workspace > aside nav button[data-active="true"] svg {
+  color: var(--td-light-active) !important;
+}
+
+/* Light Mode: tab strip and document switch/lock sub-bar contrast. */
+html:not(.dark) .typodocs-tab-strip {
+  background: var(--td-light-tab-strip) !important;
+  border-color: var(--td-light-border) !important;
+  color: var(--td-light-text) !important;
+}
+html:not(.dark) .typodocs-tab-strip button,
+html:not(.dark) .typodocs-tab-strip span,
+html:not(.dark) .typodocs-tab-strip svg {
+  color: #374151;
+}
+html:not(.dark) .typodocs-tab-strip button[aria-selected="true"] {
+  background: #FFFFFF;
+  color: #0F172A;
+}
+html:not(.dark) .typodocs-pane-subbar {
+  background: #F8F9FC !important;
+  border-color: var(--td-light-border) !important;
+  color: #374151 !important;
+}
+html:not(.dark) .typodocs-pane-subbar svg {
+  color: #475569 !important;
+}
+html:not(.dark) .typodocs-pane-subbar select {
+  color: #1F2937 !important;
+  background: #FFFFFF !important;
+  border-color: #D8DCE5 !important;
+}
+html:not(.dark) .typodocs-pane-subbar option {
+  color: #1F2937;
+  background: #FFFFFF;
+}
+
+/* Light Mode: crisp white editor canvas; Home/Recent surfaces are untouched. */
+html:not(.dark) .editor-canvas {
+  background: #FFFFFF !important;
+}
+
+/* Light Mode: status bar and the autosave success indicator. */
+html:not(.dark) .typodocs-status-scroll {
+  background: var(--td-light-chrome) !important;
+  border-top: 1px solid var(--td-light-border) !important;
+  color: #4B5563 !important;
+}
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saved"] {
+  background: #DCFCE7 !important;
+  border-color: #BBF7D0 !important;
+  color: #15803D !important;
+}
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saved"] > span:first-child {
+  background: #15803D !important;
+}
+
+/* Focus Mode: reduce chrome weight while retaining the formatting controls. */
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar-focus .typodocs-formatting-ribbon {
+  min-height: 36px;
+  border-top: 0;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar-focus .typodocs-formatting-ribbon > div {
+  min-height: 36px;
+  padding-block: 2px;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar-focus .typodocs-formatting-ribbon button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-tab-strip {
+  display: none !important;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-pane-subbar {
+  height: 26px;
+  min-height: 26px;
+  opacity: .76;
+  border-bottom-color: transparent;
+  background: transparent;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-pane-subbar select {
+  height: 22px;
+  font-size: 11px;
+  background: transparent;
+  border-color: transparent;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-status-scroll {
+  height: 26px;
+  min-height: 26px;
+  opacity: .82;
+}
+
+/* Focus Mode: centered reading measure for rich text and plain/code editors. */
+.typodocs-app-shell[data-focus-mode="true"] .editor-container .ProseMirror,
+.typodocs-app-shell[data-focus-mode="true"] .editor-container textarea {
+  width: min(100%, 56rem);
+  max-width: 56rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.typodocs-app-shell[data-focus-mode="true"] .editor-container .ProseMirror {
+  padding-inline: clamp(1.5rem, 5vw, 3.5rem);
+}
+.typodocs-app-shell[data-focus-mode="true"] .editor-container textarea {
+  padding-inline: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+/* Focus Mode: make the active exit control obvious in either theme. */
+.typodocs-titlebar button[aria-pressed="true"] {
+  background: rgba(91,75,231,.16);
+  color: #5B4BE7;
+  box-shadow: inset 0 0 0 1px rgba(91,75,231,.24);
+}
+html.dark .typodocs-titlebar button[aria-pressed="true"] {
+  background: rgba(167,139,250,.20);
+  color: #C4B5FD;
+  box-shadow: inset 0 0 0 1px rgba(196,181,253,.28);
+}
+@media (prefers-reduced-motion: reduce) {
+  .typodocs-app-shell[data-focus-mode="true"] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

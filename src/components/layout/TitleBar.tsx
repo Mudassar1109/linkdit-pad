@@ -78,9 +78,9 @@ export function TitleBar({ focusMode, onToggleFocusMode }: { focusMode: boolean;
           draggable={false}
           className="h-[21px] w-[21px] rounded-md object-contain shadow-sm ring-1 ring-border/50"
         />
-        <span className="text-[13px] font-bold tracking-[-0.02em] text-foreground">{t("titlebar.appName")}</span>
+        <span className="typodocs-brand-name text-[13px] font-bold tracking-[-0.02em] text-foreground">{t("titlebar.appName")}</span>
         <span className="hidden h-3 w-px bg-border/80 md:block" aria-hidden />
-        <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground md:block">
+        <span className="typodocs-brand-tagline hidden text-[10px] font-medium tracking-wide text-muted-foreground md:block">
           {t("titlebar.tagline")}
         </span>
       </div>

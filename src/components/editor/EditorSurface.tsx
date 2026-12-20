@@ -87,7 +87,7 @@ function EditorPaneView({
       role="group"
       aria-label={`${paneName} - ${tab.meta.title}`}
     >
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/70 bg-surface/70 px-3">
+      <div className="typodocs-pane-subbar flex h-9 shrink-0 items-center gap-2 border-b border-border/70 bg-surface/70 px-3">
         <FolderOpen size={12} className="shrink-0 text-muted-foreground/70" />
         <select
           value={tab.meta.id}

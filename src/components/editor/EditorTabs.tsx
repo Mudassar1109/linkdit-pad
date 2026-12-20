@@ -14,7 +14,7 @@ import {
   ContextMenuItem, ContextMenuSeparator
 } from "@/components/ui/context-menu";
 
-export function EditorTabs() {
+export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
   const { t } = useI18n();
   const { tabs, groups, activeGroupId, setActiveTab, closeTab, openTab, renameTab } = useEditorStore();
   const group = groups[activeGroupId];
@@ -164,17 +164,13 @@ export function EditorTabs() {
     return () => document.removeEventListener("keydown", onKey);
   }, [renamingId, startRename]);
 
-  const activeTitle = group?.activeTabId && tabs[group.activeTabId] ? tabs[group.activeTabId].meta.title : null;
-  useEffect(() => {
-    if (activeTitle) document.title = `${activeTitle} — LinkDit Pad`;
-  }, [activeTitle]);
-
-  if (!group) return null;
+  // Focus Mode removes the tab strip to give the document the full vertical canvas.
+  if (focusMode || !group) return null;
 
   const tabIds = group.tabIds;
 
   return (
-    <div className="relative flex h-10 shrink-0 items-end gap-1 border-b border-border/80 bg-surface/60 px-2 pt-1.5">
+    <div className="typodocs-tab-strip relative flex h-10 shrink-0 items-end gap-1 border-b border-border/80 bg-surface/60 px-2 pt-1.5">
       {canScrollLeft && (
         <button
           onClick={() => scrollBy(-1)}

@@ -77,7 +77,7 @@ export function StatusBar() {
       <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
         <span
           className={cn(
-            "flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition-colors duration-150",
+            "typodocs-autosave-pill flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition-colors duration-150",
             !autoSaveEnabled
               ? "border-border/60 bg-muted/40 text-muted-foreground"
               : autosaveStatus === "saving"
