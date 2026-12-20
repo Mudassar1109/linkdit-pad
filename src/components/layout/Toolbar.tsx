@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   FilePlus, File, Save, Scissors, Copy, Clipboard,
-  Bold, Italic, Underline, Strikethrough, Highlighter, Palette,
+  Bold, Italic, Underline, Strikethrough, Highlighter, Palette, ALargeSmall,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, ListChecks, Table, Smile,
   Search, Replace, Undo2, Redo2, Type, CaseSensitive,
@@ -304,7 +304,7 @@ function FontSelector() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8 font-mono text-xs" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
-          <CaseSensitive size={16} />
+          <ALargeSmall size={17} />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-2">
@@ -1379,11 +1379,10 @@ function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpe
   );
 }
 
-function RibbonGroup({ label, children }: { label: string; children: React.ReactNode }) {
+function RibbonGroup({ children }: { children: React.ReactNode }) {
   return (
-    <div className="typodocs-ribbon-group flex h-[80px] min-w-fit flex-col justify-between border-r border-border/70 px-2.5 py-1 last:border-r-0">
-      <div className="flex flex-1 items-center justify-center gap-1.5">{children}</div>
-      <div className="pt-1 text-center text-[10px] font-medium tracking-wide text-muted-foreground">{label}</div>
+    <div className="typodocs-ribbon-group flex h-[80px] min-w-fit items-center border-r border-border/70 px-2.5 py-1 last:border-r-0">
+      <div className="flex items-center justify-center gap-1.5">{children}</div>
     </div>
   );
 }
@@ -1433,7 +1432,7 @@ function ToolbarActions() {
       <div className="typodocs-ribbon-content flex min-h-[94px] shrink-0 items-stretch overflow-x-auto bg-background px-2 py-1.5">
         {activeTab === "Home" && (
           <>
-            <RibbonGroup label="Clipboard">
+            <RibbonGroup>
               <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
               <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
               <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
@@ -1451,7 +1450,7 @@ function ToolbarActions() {
               <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" onClick={withEditor((e) => e.chain().focus().undo().run())} />
               <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" onClick={withEditor((e) => e.chain().focus().redo().run())} />
             </RibbonGroup>
-            <RibbonGroup label="Font">
+            <RibbonGroup>
               <FontSelector />
               <FontSizeSelector />
               <ToolbarButton icon={Bold} label={t("menu.bold")} shortcut="Ctrl+B" isActive={b("bold")} onClick={withEditor((e) => e.chain().focus().toggleBold().run())} />
@@ -1461,7 +1460,7 @@ function ToolbarActions() {
               <ToolbarButton icon={Highlighter} label={t("toolbar.highlight")} isActive={b("highlight")} onClick={withEditor((e) => e.chain().focus().toggleHighlight().run())} />
               <TextColorButton />
             </RibbonGroup>
-            <RibbonGroup label="Paragraph">
+            <RibbonGroup>
               <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
               <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
               <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
@@ -1472,7 +1471,7 @@ function ToolbarActions() {
               <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
               <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
             </RibbonGroup>
-            <RibbonGroup label="Editing">
+            <RibbonGroup>
               <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => showSearch(false)} />
               <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => showSearch(true)} />
             </RibbonGroup>
@@ -1481,16 +1480,16 @@ function ToolbarActions() {
 
         {activeTab === "Insert" && (
           <>
-            <RibbonGroup label="Tables & Symbols">
+            <RibbonGroup>
               <TableMenu />
               <EmojiPicker />
               <ToolbarButton icon={Minus} label={t("menu.horizontalRule")} onClick={withEditor((e) => e.chain().focus().setHorizontalRule().run())} />
             </RibbonGroup>
-            <RibbonGroup label="Illustrations">
+            <RibbonGroup>
               <ToolbarButton icon={Image} label={t("menu.image")} onClick={openImage} />
               <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
             </RibbonGroup>
-            <RibbonGroup label="Links">
+            <RibbonGroup>
               <ToolbarButton icon={Link} label={t("menu.link")} onClick={insertLink} />
               <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} onClick={addBookmarkAtCursor} />
             </RibbonGroup>
@@ -1499,13 +1498,13 @@ function ToolbarActions() {
 
         {activeTab === "Layout" && (
           <>
-            <RibbonGroup label="Text alignment">
+            <RibbonGroup>
               <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
               <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
               <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
               <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} onClick={withEditor((e) => e.chain().focus().setTextAlign("justify").run())} />
             </RibbonGroup>
-            <RibbonGroup label="Indentation">
+            <RibbonGroup>
               <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
               <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
             </RibbonGroup>
@@ -1514,7 +1513,7 @@ function ToolbarActions() {
 
         {activeTab === "References" && (
           <>
-            <RibbonGroup label="Document references">
+            <RibbonGroup>
               <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} shortcut="Ctrl+Shift+K" onClick={addBookmarkAtCursor} />
               <ToolbarButton icon={ListTree} label={t("menu.documentOutline")} onClick={() => useOutlineStore.getState().toggle()} />
             </RibbonGroup>
@@ -1523,7 +1522,7 @@ function ToolbarActions() {
 
         {activeTab === "Review" && (
           <>
-            <RibbonGroup label="Proofing & search">
+            <RibbonGroup>
               <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => showSearch(false)} />
               <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => showSearch(true)} />
               <ToolbarButton icon={CaseSensitive} label="Toggle spell check" isActive={useSettingsStore.getState().editor.spellCheck} onClick={() => {
@@ -1531,7 +1530,7 @@ function ToolbarActions() {
                 useSettingsStore.getState().setEditor({ spellCheck: !current });
               }} />
             </RibbonGroup>
-            <RibbonGroup label="Document protection">
+            <RibbonGroup>
               <ToolbarButton icon={LockKeyhole} label={t("menu.lockDocument")} onClick={() => useLockStore.getState().openDialog("lock")} />
               <ToolbarButton icon={LockKeyholeOpen} label={t("menu.unlockDocument")} onClick={() => useLockStore.getState().openDialog("unlock")} />
             </RibbonGroup>
@@ -1540,13 +1539,13 @@ function ToolbarActions() {
 
         {activeTab === "View" && (
           <>
-            <RibbonGroup label="Workspace">
+            <RibbonGroup>
               <ToolbarButton icon={SquareSplitVertical} label={t("menu.splitRight")} onClick={() => useEditorStore.getState().splitEditor("right")} />
               <ToolbarButton icon={SquareSplitHorizontal} label={t("menu.splitDown")} onClick={() => useEditorStore.getState().splitEditor("down")} />
               <ToolbarButton icon={X} label={t("menu.closeSplit")} onClick={() => useEditorStore.getState().closeSplit()} />
               <ToolbarButton icon={ListTree} label={t("menu.documentOutline")} onClick={() => useOutlineStore.getState().toggle()} />
             </RibbonGroup>
-            <RibbonGroup label="Document tools">
+            <RibbonGroup>
               <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
               <ToolbarButton icon={FileText} label={t("menu.documentProperties")} onClick={() => useCommandPaletteStore.getState().toggle()} />
             </RibbonGroup>
