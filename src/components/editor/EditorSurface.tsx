@@ -168,23 +168,10 @@ function EditorPaneView({
           />
         )}
         {paneIsEmpty && !hintDismissed && !locked && (
-          <div className="typodocs-editor-empty-overlay pointer-events-none absolute inset-0 flex flex-col items-start justify-start px-8 py-10 text-left sm:px-12 sm:py-12">
-            <div className="typodocs-editor-empty-content relative flex flex-col items-start">
-              <div
-                className="absolute -inset-16 -z-10 rounded-full opacity-40 blur-3xl"
-                style={{
-                  background:
-                    "radial-gradient(circle, hsl(var(--primary) / 0.18), transparent 65%), radial-gradient(circle, hsl(var(--accent2) / 0.14), transparent 70%)",
-                }}
-                aria-hidden
-              />
-              <h2 className="text-3xl font-semibold tracking-tight text-foreground/90">
-                {t("common.untitled")}
-              </h2>
-              <p className="mt-2 text-sm font-medium text-muted-foreground">
-                {t("editor.empty.startWritingNotes")}
-              </p>
-            </div>
+          <div className="typodocs-editor-empty-overlay pointer-events-none absolute inset-0 flex items-start justify-start px-8 py-8 text-left sm:px-12 sm:py-10">
+            <p className="typodocs-editor-empty-content text-sm text-muted-foreground/65">
+              {t("editor.empty.startWritingNotes")}
+            </p>
           </div>
         )}
         {locked && (
