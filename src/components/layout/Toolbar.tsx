@@ -499,7 +499,7 @@ function FontItem({
             {family}
           </span>
           {source === "bundled" && (
-            <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary">
+            <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary font-sans">
               {t("toolbar.fontStatusBundled")}
             </span>
           )}
@@ -509,18 +509,18 @@ function FontItem({
             </span>
           )}
           {usable && source === "system" && (
-            <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-medium text-muted-foreground">
+            <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-medium text-muted-foreground font-sans">
               {t("toolbar.fontStatusInstalled")}
             </span>
           )}
           {unavailable && (
-            <span className="shrink-0 rounded bg-destructive/15 px-1 text-[10px] font-medium text-destructive">
+            <span className="shrink-0 rounded bg-destructive/15 px-1 text-[10px] font-medium text-destructive font-sans">
               {t("toolbar.fontStatusMissing")}
             </span>
           )}
         </span>
         {unavailable && (
-          <span className="block w-full truncate text-xs italic leading-snug text-muted-foreground/70">
+          <span className="block w-full truncate text-xs italic leading-snug text-muted-foreground/70 font-sans">
             {t("toolbar.fontStatusImportHint")}
           </span>
         )}
