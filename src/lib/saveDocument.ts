@@ -69,7 +69,7 @@ export async function saveFocusedDocument(options: SaveFocusedOptions = {}): Pro
   // live editor exactly like normal Save. Plain/code/markdown content lives on the
   // tab (already updated by commitFocusedPaneToTab above) so no editor is needed.
   const editor = useEditorBridge.getState().editor;
-  const content = tab.mode === "rich" ? (editor?.getHTML() ?? tab.content) : tab.content;
+  let content = tab.mode === "rich" ? (editor?.getHTML() ?? tab.content) : tab.content;
 
   // Never auto Save As / create a file when the document has no path.
   if (!tab.meta.filePath) return { status: "no-path", tabId, title: tab.meta.title };
