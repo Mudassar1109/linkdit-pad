@@ -49,7 +49,30 @@ export function HomeWorkspace() {
   const create = (title = "Untitled", content = "") => { const id = openTab({ content }); if (title !== "Untitled") useEditorStore.getState().renameTab(id, title); };
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  return <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+  return <div className="flex h-full min-h-0 overflow-hidden bg-background">
+    <aside className="flex w-[248px] shrink-0 flex-col border-r border-border bg-card px-4 py-5">
+      <div className="mb-7 flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><FileText size={21}/></div><div><p className="text-base font-bold tracking-tight text-foreground">TypoDocs</p><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Writing workspace</p></div></div>
+      <button onClick={() => create()} className="mb-7 flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-105"><Plus size={18}/>New Document</button>
+      <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Workspace</p>
+      <nav className="space-y-1">
+        <button onClick={() => jump("home-top")} className="flex w-full items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 text-left text-sm font-semibold text-primary"><Home size={18}/>Home</button>
+        <button onClick={() => jump("home-recent")} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Clock3 size={18}/>Recent</button>
+        <button onClick={() => jump("home-templates")} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Layers size={18}/>Templates</button>
+        <button onClick={() => void openFile()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><FolderOpen size={18}/>My Documents</button>
+      </nav>
+      <div className="my-5 border-t border-border"/>
+      <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Utilities</p>
+      <nav className="space-y-1">
+        <button onClick={() => useCommandPaletteStore.getState().toggle()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Bookmark size={18}/>Bookmarks</button>
+        <button onClick={() => useCommandPaletteStore.getState().toggle()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Search size={18}/>Search</button>
+        <button onClick={() => useCommandPaletteStore.getState().toggle()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 size={18}/>Trash</button>
+      </nav>
+      <div className="mt-auto border-t border-border pt-4">
+        <button onClick={() => useSettingsStore.getState().toggle()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Settings size={18}/>Settings</button>
+        <button onClick={() => useAuthStore.getState().openAccount()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><UserRound size={18}/>Profile</button>
+      </div>
+    </aside>
+    <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
     <header className="flex h-[58px] shrink-0 items-center gap-6 border-b border-border bg-card px-6">
       <div className="flex items-center gap-2.5 border-r border-border pr-6">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground"><FileText size={20}/></div>
@@ -91,6 +114,7 @@ export function HomeWorkspace() {
           </div>
         </section>
       </div>
+    </div>
     </div>
   </div>;
 }
