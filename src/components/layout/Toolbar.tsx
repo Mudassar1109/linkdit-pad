@@ -1548,7 +1548,7 @@ function ToolbarActions() {
             </RibbonGroup>
             <RibbonGroup label="Document tools">
               <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
-              <ToolbarButton icon={FileText} label={t("menu.documentProperties")} onClick={() => useCommandPaletteStore.getState().open()} />
+              <ToolbarButton icon={FileText} label={t("menu.documentProperties")} onClick={() => useCommandPaletteStore.getState().toggle()} />
             </RibbonGroup>
           </>
         )}
