@@ -165,10 +165,12 @@ function FontSelector() {
   // so an imported copy of a recommended family replaces the placeholder row.
   const allFonts = (() => {
     const byFamily = new Map<string, FontEntry>();
-    for (const font of [...URDU_FONT_CATALOG, ...GOOGLE_FONT_CATALOG]) {
+    for (const font of [...bundledFonts, ...systemFonts, ...googleFonts, ...importedFonts]) {
       byFamily.set(font.family, font);
     }
-    for (const font of [...bundledFonts, ...systemFonts, ...googleFonts, ...importedFonts]) {
+    // Keep curated script/category metadata authoritative after a Google font
+    // has been loaded into the runtime store.
+    for (const font of [...URDU_FONT_CATALOG, ...GOOGLE_FONT_CATALOG]) {
       byFamily.set(font.family, font);
     }
     return [...byFamily.values()];
