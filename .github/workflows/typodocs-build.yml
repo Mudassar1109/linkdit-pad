@@ -15,6 +15,7 @@ on:
       - audit/typodocs-windows-validation
       - feature/phase-1-core-parity
       - feature/typodocs-google-font-library
+      - fix/typodocs-deep-audit-preserve-fonts
   pull_request:
     branches:
       - master
