@@ -816,11 +816,9 @@ function getFallbackFonts(): FontEntry[] {
 }
 
 /**
- * Families with a legitimate web-hosted file, so a network fetch is worthwhile.
- * Deliberately empty: every Urdu family we can legally redistribute is already
- * bundled, and a Google Fonts round trip would only add a failure mode. The
- * user's explicit "Load Google Font" box still works — it just calls
- * `ensureFontAvailable` with `webHostedOnly` left off.
+ * Curated families with a Google Fonts stylesheet. This set is used only to
+ * authorize on-demand requests from the picker; it does not preload any font.
+ * The bundled Noto Nastaliq Urdu face is handled by BUNDLED_FAMILY_SET above.
  */
 const WEB_HOSTED_FONTS = new Set(
   GOOGLE_FONT_CATALOG.map((font) => font.family)
