@@ -41,6 +41,9 @@ jobs:
 
   windows-build:
     runs-on: windows-latest
+    env:
+      VITE_SUPABASE_URL: https://mxpxsafdaezzntogcqby.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_62SsAQOdwIxA-Hpk8nP7Qg_MN1uS0Hr
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -99,4 +102,4 @@ jobs:
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
