@@ -53,6 +53,20 @@ export function StatusBar() {
     lineCount = (content.match(/\n/g) || []).length + 1;
   }
 
+  const analysisText = (editor?.state.doc.textContent ?? activeTab?.content ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[#*_~`>\[\]()]/g, " ")
+    .replace(/&nbsp;|&amp;|&lt;|&gt;/g, " ");
+  const paragraphs = analysisText.split(/\\n\\s*\\n/).filter((part) => part.trim()).length;
+  const sentences = (analysisText.match(/[.!?]+(?=\\s|$)/g) ?? []).length;
+  const stopWords = new Set("a an the and or but if then else for nor on at to from by with of in out up down as is are was were be been being it its this that these those i you he she we they them his her our your their my me us not no do does did have has had can could will would should may might must about into over after before between through during".split(" "));
+  const keywordCounts = new Map<string, number>();
+  const tokens = analysisText.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) ?? [];
+  for (const token of tokens) if (!stopWords.has(token)) keywordCounts.set(token, (keywordCounts.get(token) ?? 0) + 1);
+  const topKeywords = [...keywordCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const keywordSummary = topKeywords.map(([word, count]) => `${word}: ${Math.round((count / Math.max(tokens.length, 1)) * 100)}%`).join(" · ");
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
   if (!showStatusBar) return null;
 
   return (
@@ -71,7 +85,7 @@ export function StatusBar() {
         <span className="w-px h-3.5 bg-border/60" />
         <span className="tabular-nums">{t("status.chars", { count: charCount })}</span>
         <span className="w-px h-3.5 bg-border/60" />
-        <span className="tabular-nums">{t("status.lines", { count: lineCount })}</span>
+        <span className="tabular-nums">{t("status.lines", { count: lineCount })}</span>\n        <span className="w-px h-3.5 bg-border/60" />\n        <span className="tabular-nums" title={keywordSummary ? `Top keywords · ${keywordSummary}` : "Top keywords"}>{readingMinutes} min read</span>\n        <span className="tabular-nums">{paragraphs} paragraphs</span>\n        <span className="tabular-nums">{sentences} sentences</span>
       </div>
 
       <div className="typodocs-status-meta flex shrink-0 items-center gap-2.5 whitespace-nowrap">
