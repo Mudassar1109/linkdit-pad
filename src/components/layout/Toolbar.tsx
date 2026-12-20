@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   FilePlus, File, Save, Scissors, Copy, Clipboard,
-  Bold, Italic, Underline, Strikethrough, Highlighter, Palette, ALargeSmall,
+  Bold, Italic, Underline, Strikethrough, Highlighter, Palette, ChevronDown,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, ListChecks, Table, Smile,
-  Search, Replace, Undo2, Redo2, Type, CaseSensitive,
+  Search, Replace, Undo2, Redo2, CaseSensitive,
   Indent, Outdent, Minus, X,
   Heading1, Heading2, Heading3, Quote, Code, Image,
   Link, Subscript, Superscript, Eraser, BookmarkPlus,
