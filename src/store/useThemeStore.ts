@@ -41,14 +41,15 @@ function load<T extends string>(key: string, allowed: readonly T[], fallback: T)
 function loadLayoutTheme(): LayoutThemeId {
   try {
     const stored = localStorage.getItem(LAYOUT_THEME_KEY);
-    // Migrate existing installs from the old default workspace to the new Pro interface.
-    if (!stored || stored === "workspace") {
-      localStorage.setItem(LAYOUT_THEME_KEY, "creative-pro");
-      return "creative-pro";
+    // Restore the classic TypoDocs writing workspace as the default layout.
+    // Existing installs on the recently introduced Creative Pro default are migrated back too.
+    if (!stored || stored === "creative-pro") {
+      localStorage.setItem(LAYOUT_THEME_KEY, "workspace");
+      return "workspace";
     }
     if ((LAYOUT_THEMES as readonly string[]).includes(stored)) return stored as LayoutThemeId;
   } catch {}
-  return "creative-pro";
+  return "workspace";
 }
 
 function applyThemeToDom(themeId: ThemeId, accentId: AccentId, resolved: "light" | "dark") {
@@ -67,7 +68,7 @@ function applyThemeToDom(themeId: ThemeId, accentId: AccentId, resolved: "light"
 export const useThemeStore = create<ThemeState>((set, get) => ({
   themeMode: load(MODE_KEY, MODES, "system"),
   themeId: load(THEME_KEY, THEMES, "arctic"),
-  accentId: load(ACCENT_KEY, ACCENTS, "purple"),
+  accentId: load(ACCENT_KEY, ACCENTS, "blue"),
   layoutThemeId: loadLayoutTheme(),
   resolvedMode: resolveSystemPreference(),
 
@@ -112,7 +113,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     const hasVipThemes = auth.entitlements.includes("themes.vip");
     const shouldEnforceEntitlement = auth.status !== "loading";
     const layoutThemeId = shouldEnforceEntitlement && !hasVipThemes && ["obsidian-glass", "studio", "aurora-glass"].includes(storedLayoutTheme)
-      ? "creative-pro"
+      ? "workspace"
       : storedLayoutTheme;
     if (layoutThemeId !== storedLayoutTheme) {
       set({ layoutThemeId });
