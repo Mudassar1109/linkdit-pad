@@ -60,9 +60,9 @@ export function StatusBar() {
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.2 }}
-      className="flex h-8 items-center justify-between border-t border-border/80 bg-toolbar px-3 text-[11px] text-muted-foreground shrink-0"
+      className="flex h-8 min-w-0 shrink-0 items-center justify-between gap-3 overflow-x-auto border-t border-border/80 bg-toolbar px-3 text-[11px] text-muted-foreground typodocs-status-scroll"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
         <span className="tabular-nums hover:text-foreground cursor-default transition-colors">
           {t("status.lnCol", { line: currentLine, col: Math.max(0, currentCol) })}
         </span>
