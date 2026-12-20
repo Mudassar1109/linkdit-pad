@@ -252,7 +252,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
           <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-border px-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-bold tracking-tight text-foreground">TypoDocs</p>
-              <p className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Writing workspace</p>
+              <p className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">WORKSPACE</p>
             </div>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,.12)]" title="Workspace ready" />
           </div>
