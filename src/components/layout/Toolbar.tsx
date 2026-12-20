@@ -1434,6 +1434,56 @@ function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpe
   );
 }
 
+function applyAlignmentToCurrentBlock(editor: NonNullable<ReturnType<typeof useEditorBridge.getState>["editor"]>, alignment: "left" | "center" | "right" | "justify") {
+  const { state, view } = editor;
+  const { $from, from, to, empty } = state.selection;
+  const tr = state.tr;
+  const positions = new Set<number>();
+
+  if (empty) {
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      const node = $from.node(depth);
+      if (node.isTextblock && (node.type.name === "paragraph" || node.type.name === "heading")) {
+        positions.add($from.before(depth));
+        break;
+      }
+    }
+  } else {
+    state.doc.nodesBetween(from, to, (node, pos) => {
+      if (node.isTextblock && (node.type.name === "paragraph" || node.type.name === "heading")) {
+        positions.add(pos);
+      }
+    });
+  }
+
+  positions.forEach((pos) => {
+    const node = tr.doc.nodeAt(pos);
+    if (node) tr.setNodeMarkup(pos, undefined, { ...node.attrs, textAlign: alignment });
+  });
+
+  if (positions.size > 0) view.dispatch(tr);
+}
+
+function toggleIsolatedListItem(
+  editor: NonNullable<ReturnType<typeof useEditorBridge.getState>["editor"]>,
+  target: "bulletList" | "orderedList"
+) {
+  const chain = editor.chain().focus();
+  const isBullet = editor.isActive("bulletList");
+  const isOrdered = editor.isActive("orderedList");
+  if (isBullet || isOrdered) {
+    // Clicking the active list type removes list formatting from only this item.
+    if ((target === "bulletList" && isBullet) || (target === "orderedList" && isOrdered)) {
+      chain.liftListItem("listItem").run();
+      return;
+    }
+    // Switching types lifts only the current item, then wraps it separately.
+    chain.liftListItem("listItem").toggleList(target, "listItem").run();
+    return;
+  }
+  chain.toggleList(target, "listItem").run();
+}
+
 function ToolbarActions() {
   const { t } = useI18n();
   const editor = useEditorBridge((s) => s.editor);
@@ -1481,15 +1531,15 @@ function ToolbarActions() {
       <FontSelector />
       <FontSizeSelector />
       <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
-      <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
-      <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
-      <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
-      <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} isActive={b("textAlign", { textAlign: "justify" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("justify").run())} />
+      <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "left"))} />
+      <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "center"))} />
+      <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "right"))} />
+      <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} isActive={b("textAlign", { textAlign: "justify" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "justify"))} />
       <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
       <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
       <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
-      <ToolbarButton icon={List} label={t("toolbar.bulletList")} isActive={b("bulletList")} onClick={withEditor((e) => e.chain().focus().toggleBulletList().run())} />
-      <ToolbarButton icon={ListOrdered} label={t("toolbar.numberList")} isActive={b("orderedList")} onClick={withEditor((e) => e.chain().focus().toggleOrderedList().run())} />
+      <ToolbarButton icon={List} label={t("toolbar.bulletList")} isActive={b("bulletList")} onClick={withEditor((e) => toggleIsolatedListItem(e, "bulletList"))} />
+      <ToolbarButton icon={ListOrdered} label={t("toolbar.numberList")} isActive={b("orderedList")} onClick={withEditor((e) => toggleIsolatedListItem(e, "orderedList"))} />
       <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
       <TableMenu />
       <EmojiPicker />
