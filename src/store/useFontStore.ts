@@ -107,55 +107,89 @@ export function invalidateFontAvailability(family?: string): void {
   else availabilityCache.clear();
 }
 
-function googleFontsHref(family: string): string {
-  return `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}&display=swap`;
+const previewFontsLoaded = new Set<string>();
+const previewFontLoads = new Map<string, Promise<boolean>>();
+
+function googleFontsHref(family: string, previewText?: string): string {
+  const encodedName = encodeURIComponent(family);
+  if (previewText !== undefined) {
+    return `https://fonts.googleapis.com/css2?family=${encodedName}:wght@400;700&text=${encodeURIComponent(previewText)}&display=swap`;
+  }
+  return `https://fonts.googleapis.com/css2?family=${encodedName}&display=swap`;
 }
 
-function injectGoogleStylesheet(family: string): Promise<void> {
-  const selector = `link[data-lpd-font="${CSS.escape(family)}"]`;
-  let existing = document.head.querySelector(selector) as
-    | HTMLLinkElement
-    | null;
+function injectGoogleStylesheet(family: string, previewText?: string): Promise<boolean> {
+  const mode = previewText === undefined ? "full" : "preview";
+  const selector = `link[data-lpd-font="${CSS.escape(family)}"][data-lpd-font-mode="${mode}"]`;
+  let existing = document.head.querySelector(selector) as HTMLLinkElement | null;
 
-  if (existing?.sheet || existing?.dataset.lpdFontState === "loaded") {
-    return Promise.resolve();
-  }
-
-  // A previous request may have failed after its error event was dispatched.
-  // Remove that stale link so a later preview/selection can retry cleanly.
+  if (existing?.sheet || existing?.dataset.lpdFontState === "loaded") return Promise.resolve(true);
   if (existing?.dataset.lpdFontState === "error") {
     existing.remove();
     existing = null;
   }
 
   if (existing) {
-    const pendingLink = existing;
-    return new Promise<void>((resolve) => {
-      const finish = () => resolve();
-      pendingLink.addEventListener("load", finish, { once: true });
-      pendingLink.addEventListener("error", finish, { once: true });
-      // Close the small race where the stylesheet finishes as listeners attach.
-      if (pendingLink.sheet || pendingLink.dataset.lpdFontState === "loaded") finish();
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const finish = (loaded: boolean) => {
+        if (settled) return;
+        settled = true;
+        resolve(loaded);
+      };
+      existing!.addEventListener("load", () => {
+        existing!.dataset.lpdFontState = "loaded";
+        finish(true);
+      }, { once: true });
+      existing!.addEventListener("error", () => {
+        existing!.dataset.lpdFontState = "error";
+        finish(false);
+      }, { once: true });
+      if (existing!.sheet || existing!.dataset.lpdFontState === "loaded") finish(true);
     });
   }
 
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = googleFontsHref(family);
+  link.href = googleFontsHref(family, previewText);
   link.dataset.lpdFont = family;
+  link.dataset.lpdFontMode = mode;
   link.dataset.lpdFontState = "loading";
-  const loaded = new Promise<void>((resolve) => {
+  const loaded = new Promise<boolean>((resolve) => {
     link.addEventListener("load", () => {
       link.dataset.lpdFontState = "loaded";
-      resolve();
+      resolve(true);
     }, { once: true });
     link.addEventListener("error", () => {
       link.dataset.lpdFontState = "error";
-      resolve();
+      resolve(false);
     }, { once: true });
   });
   document.head.appendChild(link);
   return loaded;
+}
+
+/** Load only the glyphs needed to display a font's own name in the picker. */
+export function ensureFontPreviewAvailable(family: string, previewText = family): Promise<boolean> {
+  const name = family.trim();
+  if (!name) return Promise.resolve(false);
+  if (previewFontsLoaded.has(name)) return Promise.resolve(true);
+
+  const inFlight = previewFontLoads.get(name);
+  if (inFlight) return inFlight;
+
+  const attempt = (async () => {
+    const loaded = await injectGoogleStylesheet(name, previewText);
+    if (!loaded) return false;
+    previewFontsLoaded.add(name);
+    await document.fonts.load(`400 16px "${name}"`).catch(() => []);
+    return true;
+  })().finally(() => {
+    previewFontLoads.delete(name);
+  });
+
+  previewFontLoads.set(name, attempt);
+  return attempt;
 }
 
 export interface EnsureFontOptions {
@@ -215,8 +249,11 @@ export async function ensureFontAvailable(
 
   const attempt = (async () => {
     try {
-      await injectGoogleStylesheet(name);
-      await document.fonts.load(`72px "${name}"`).catch(() => []);
+      // Picker previews contain only the font-name glyphs. Request a separate
+      // full-family stylesheet before applying the font to the document.
+      const fullStylesheetLoaded = await injectGoogleStylesheet(name);
+      if (!fullStylesheetLoaded) return false;
+      await document.fonts.load(`400 72px "${name}"`).catch(() => []);
 
       // Large web fonts register after the load promise settles, so re-probe
       // for a short while before declaring the family missing.
