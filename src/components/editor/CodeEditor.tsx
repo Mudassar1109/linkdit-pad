@@ -38,7 +38,7 @@ const codeLanguage = StreamLanguage.define({
     if (stream.match(/^(?:0x[\da-f]+|\d+(?:\.\d+)?)/i)) return "number";
     if (stream.match(/^(?:true|false|null|undefined|NaN|Infinity)\b/)) return "atom";
     const word = stream.match(/^[A-Za-z_$][\w$]*/);
-    if (word) {
+    if (word && typeof word !== "boolean") {
       if (keywords.has(word[0])) return "keyword";
       if (stream.match(/^\s*\(/, false)) return "function";
       if (/^[A-Z]/.test(word[0])) return "typeName";
