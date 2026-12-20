@@ -1363,7 +1363,10 @@ function ToolbarActions({ onOpenProperties, onOpenProTools }: { onOpenProperties
 
   return (
     <>
-      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1">
+      <div className="flex min-h-9 w-full items-center border-b border-border/60 px-2">
+        <MenuBar onOpenProperties={onOpenProperties} onOpenProTools={onOpenProTools} />
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-1 px-2 py-1">
       <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
       <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
       <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
@@ -1419,9 +1422,6 @@ function ToolbarActions({ onOpenProperties, onOpenProTools }: { onOpenProperties
       <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
       </div>
-      <div className="shrink-0 border-l border-border/50 pl-1">
-        <MenuBar onOpenProperties={onOpenProperties} onOpenProTools={onOpenProTools} />
-      </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
     </>
   );
@@ -1437,7 +1437,7 @@ export function Toolbar() {
       transition={{ duration: 0.15 }}
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
-      <div className="border-t border-border/40">
+      <div className="min-w-0">
         <ToolbarActions onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
       </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
