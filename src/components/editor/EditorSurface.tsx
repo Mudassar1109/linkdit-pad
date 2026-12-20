@@ -5,6 +5,8 @@ import { useActiveTab, useEditorStore } from "@/store/useEditorStore";
 import { useLockStore } from "@/store/useLockStore";
 import { RichTextEditor } from "./RichTextEditor";
 import { PlainTextEditor } from "./PlainTextEditor";
+import { CodeEditor } from "./CodeEditor";
+import { MarkdownEditor } from "./MarkdownEditor";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useI18n } from "@/store/useI18nStore";
@@ -142,7 +144,11 @@ function EditorPaneView({
       </div>
 
       <div className="relative flex-1 min-h-0 editor-canvas">
-        {isRich ? (
+        {tab.mode === "code" ? (
+          <CodeEditor content={paneContent} direction={tab.meta.direction} onChange={onChange} fileId={tab.meta.id} editable={!locked}/>
+        ) : tab.mode === "markdown" ? (
+          <MarkdownEditor content={paneContent} direction={tab.meta.direction} onChange={onChange} fileId={tab.meta.id} editable={!locked}/>
+        ) : isRich ? (
           <RichTextEditor
             content={paneContent}
             direction={tab.meta.direction}
