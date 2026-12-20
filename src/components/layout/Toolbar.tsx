@@ -26,7 +26,7 @@ import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useSearchStore } from "@/store/useSearchStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
 import { useToastStore } from "@/store/useToastStore";
-import { useFontStore, ensureFontAvailable, URDU_FONT_CATALOG, type FontEntry, type FontStatus } from "@/store/useFontStore";
+import { useFontStore, ensureFontAvailable, URDU_FONT_CATALOG, GOOGLE_FONT_CATALOG, type FontEntry, type FontStatus } from "@/store/useFontStore";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
 import { useVersionHistoryStore } from "@/store/useVersionHistoryStore";
 import { useBackupStore } from "@/store/useBackupStore";
@@ -107,13 +107,7 @@ const FONT_CATEGORIES = [
   { id: "google", label: "toolbar.fontCat.google" },
 ];
 
-const GOOGLE_FONTS_LIST = [
-  "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Inter",
-  "Noto Sans", "Noto Serif", "Playfair Display", "Source Sans Pro",
-  "Nunito", "Raleway", "Ubuntu", "Oswald", "Merriweather",
-  "Noto Nastaliq Urdu", "Noto Kufi Arabic", "Noto Naskh Arabic",
-  "Cairo", "Readex Pro", "Amiri", "Scheherazade New",
-];
+
 
 /** Restores the plain/code editor font when a selection turns out to be bogus. */
 const DEFAULT_PLAIN_FONT = "Segoe UI Variable Text";
@@ -164,7 +158,7 @@ function FontSelector() {
   // so an imported copy of a recommended family replaces the placeholder row.
   const allFonts = (() => {
     const byFamily = new Map<string, FontEntry>();
-    for (const font of URDU_FONT_CATALOG) byFamily.set(font.family, font);
+    for (const font of [...URDU_FONT_CATALOG, ...GOOGLE_FONT_CATALOG]) byFamily.set(font.family, font);
     for (const font of [...bundledFonts, ...systemFonts, ...googleFonts, ...importedFonts]) {
       byFamily.set(font.family, font);
     }
@@ -426,7 +420,7 @@ function FontItem({
         }`}
       >
         <span className="flex w-full items-center gap-2">
-          <span className="truncate text-sm">{family}</span>
+          <span className="truncate text-sm" style={{ fontFamily: `"${family}", sans-serif` }}>{family}</span>
           {source === "bundled" && (
             <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary">
               {t("toolbar.fontStatusBundled")}
