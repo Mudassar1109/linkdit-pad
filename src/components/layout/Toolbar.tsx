@@ -540,11 +540,16 @@ const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 42, 48
 
 function FontSizeSelector() {
   const { t } = useI18n();
+  const editor = useEditorBridge((s) => s.editor);
+  useEditorBridge((s) => s.version);
+  const activeSize = editor?.getAttributes("textStyle").fontSize;
+  const displaySize = String(activeSize ?? "16").replace(/px$/i, "");
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-xs font-bold focus-visible:ring-2 focus-visible:ring-primary/70" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
-          <Type size={16} />
+        <Button variant="ghost" className="h-8 min-w-[54px] gap-1 rounded-full px-2 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-primary/70" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
+          <span>{displaySize}</span>
+          <ChevronDown size={13} className="shrink-0 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-28 p-1">
