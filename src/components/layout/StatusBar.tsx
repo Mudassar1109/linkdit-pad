@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useActiveTab, useEditorStore } from "@/store/useEditorStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { useAutosaveStore } from "@/store/useAutosaveStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 import { useI18n } from "@/store/useI18nStore";
 import { cn } from "@/lib/utils";
 import type { EditorMode } from "@/types/editor";
