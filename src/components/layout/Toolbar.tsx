@@ -1373,7 +1373,7 @@ function ToolbarActions() {
       <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" isActive={false} onClick={withEditor((e) => e.chain().focus().undo().run())} />
       <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" isActive={false} onClick={withEditor((e) => e.chain().focus().redo().run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Scissors} label={t("menu.cut")} shortcut="Ctrl+X" onClick={() => {
         const ed = useEditorBridge.getState().editor;
         if (ed) {
@@ -1390,36 +1390,35 @@ function ToolbarActions() {
         }
       }} />
       <ToolbarButton icon={Clipboard} label={t("menu.paste")} shortcut="Ctrl+V" onClick={() => navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); })} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Bold} label={t("menu.bold")} shortcut="Ctrl+B" isActive={b("bold")} onClick={withEditor((e) => e.chain().focus().toggleBold().run())} />
       <ToolbarButton icon={Italic} label={t("menu.italic")} shortcut="Ctrl+I" isActive={b("italic")} onClick={withEditor((e) => e.chain().focus().toggleItalic().run())} />
       <ToolbarButton icon={Underline} label={t("menu.underline")} shortcut="Ctrl+U" isActive={b("underline")} onClick={withEditor((e) => e.chain().focus().toggleUnderline().run())} />
       <ToolbarButton icon={Strikethrough} label={t("menu.strikethrough")} isActive={b("strike")} onClick={withEditor((e) => e.chain().focus().toggleStrike().run())} />
       <ToolbarButton icon={Highlighter} label={t("toolbar.highlight")} isActive={b("highlight")} onClick={withEditor((e) => e.chain().focus().toggleHighlight().run())} />
       <TextColorButton />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <FontSelector />
       <FontSizeSelector />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
       <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
       <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
       <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} isActive={b("textAlign", { textAlign: "justify" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("justify").run())} />
       <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
       <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={List} label={t("toolbar.bulletList")} isActive={b("bulletList")} onClick={withEditor((e) => e.chain().focus().toggleBulletList().run())} />
       <ToolbarButton icon={ListOrdered} label={t("toolbar.numberList")} isActive={b("orderedList")} onClick={withEditor((e) => e.chain().focus().toggleOrderedList().run())} />
       <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
       <TableMenu />
       <EmojiPicker />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => toggleSearch(true)} />
       <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => toggleSearch(true)} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} shortcut="Ctrl+Shift+K" onClick={addBookmarkAtCursor} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
       </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
