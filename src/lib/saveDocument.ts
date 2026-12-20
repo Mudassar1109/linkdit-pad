@@ -79,13 +79,44 @@ export async function saveFocusedDocument(options: SaveFocusedOptions = {}): Pro
   const format = getFormatFromPath(path);
   const output = prepareContentForSave(content, tab.mode, title, format);
 
+  let latestOutput = output;
+  let latestFormat = format;
+
   try {
-    await enqueue(async () => {
-      const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-      await writeTextFile(path, output);
-    });
-    state.markSaved(tabId, path);
-    return { status: "saved", tabId, title, path };
+    // A user can continue typing while the filesystem write is in flight.
+    // Re-check the authoritative tab/editor content after every write and
+    // flush the newer snapshot before marking the document clean.
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const snapshot = latestOutput;
+      await enqueue(async () => {
+        const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+        await writeTextFile(path, snapshot);
+      });
+
+      const latestState = useEditorStore.getState();
+      const latestTab = latestState.tabs[tabId];
+      if (!latestTab || latestTab.meta.filePath !== path) {
+        throw new Error("The document changed its file location while saving. Save it again.");
+      }
+
+      const stillFocused = getFocusedPaneTabId(latestState) === tabId;
+      const liveEditor = stillFocused ? useEditorBridge.getState().editor : null;
+      const currentContent =
+        latestTab.mode === "rich"
+          ? (liveEditor?.getHTML() ?? latestTab.content)
+          : latestTab.content;
+
+      if (currentContent === content) {
+        useEditorStore.getState().markSaved(tabId, path);
+        return { status: "saved", tabId, title, path };
+      }
+
+      content = currentContent;
+      latestFormat = getFormatFromPath(path);
+      latestOutput = prepareContentForSave(content, latestTab.mode, latestTab.meta.title, latestFormat);
+    }
+
+    throw new Error("The document kept changing during save. Your latest edits remain unsaved; save again.");
   } catch (error) {
     const message =
       error instanceof Error
@@ -93,6 +124,6 @@ export async function saveFocusedDocument(options: SaveFocusedOptions = {}): Pro
         : typeof error === "string"
           ? error
           : String(error);
-    return { status: "error", tabId, title, path, output, format, message, error };
+    return { status: "error", tabId, title, path, output: latestOutput, format: latestFormat, message, error };
   }
 }
