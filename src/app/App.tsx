@@ -68,6 +68,11 @@ export default function App() {
   const settingsOpen = useSettingsStore((s) => s.isOpen);
   const closeSettings = useSettingsStore((s) => s.close);
   const sidebarVisible = useEditorStore((s) => s.sidebarVisible);
+  const activeDocumentTitle = useEditorStore((s) => {
+    const id = s.groups[s.activeGroupId]?.activeTabId;
+    return id ? s.tabs[id]?.meta.title : null;
+  });
+  const [focusMode, setFocusMode] = useState(false);
   const toggleSidebar = useEditorStore((s) => s.toggleSidebar);
   const outlineOpen = useOutlineStore((s) => s.isOpen);
 
@@ -75,6 +80,11 @@ export default function App() {
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
   const [recoveryDocumentCount, setRecoveryDocumentCount] = useState(0);
   const initRef = useRef(false);
+
+  useEffect(() => {
+    // Keep the native/browser window title in sync with the active document.
+    document.title = `${activeDocumentTitle?.trim() || "Untitled"} — TypoDocs`;
+  }, [activeDocumentTitle]);
 
   useAutoSave();
   useSyncRecentFiles();
@@ -421,11 +431,11 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
-        <TitleBar />
-        <Toolbar />
+        <TitleBar focusMode={focusMode} onToggleFocusMode={() => setFocusMode((value) => !value)} />
+        <Toolbar hideMenuBar={focusMode} />
         <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
-            {sidebarVisible && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
+            {sidebarVisible && !focusMode && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
           </AnimatePresence>
           <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
             <EditorTabs />
@@ -435,7 +445,7 @@ export default function App() {
                 <SearchReplace />
               </div>
               <AnimatePresence>
-                {outlineOpen && <DocumentOutlinePanel />}
+                {outlineOpen && !focusMode && <DocumentOutlinePanel />}
               </AnimatePresence>
             </div>
           </main>
