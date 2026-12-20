@@ -157,7 +157,7 @@ function EditorPaneView({
           />
         )}
         {paneIsEmpty && !hintDismissed && !locked && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-start justify-start px-10 py-12 text-left">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-start justify-start px-8 py-10 text-left sm:px-12 sm:py-12">
             <div className="relative flex flex-col items-start">
               <div
                 className="absolute -inset-16 -z-10 rounded-full opacity-40 blur-3xl"
