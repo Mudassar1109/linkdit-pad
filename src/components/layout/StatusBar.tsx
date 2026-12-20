@@ -76,14 +76,14 @@ export function StatusBar() {
   lineCount = Math.max(1, nonEmptyLines.length);
   const paragraphs = (() => {
     if (!analysisText) return 0;
-    if (/<[a-z][\\s\\S]*>/i.test(rawContent)) {
+    if (/<[a-z][\s\S]*>/i.test(rawContent)) {
       const parsed = new DOMParser().parseFromString(rawContent, "text/html");
       const blocks = Array.from(
         parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote")
       ).filter((node) => (node.textContent ?? "").trim().length > 0);
       if (blocks.length > 0) return blocks.length;
     }
-    return analysisText.split(/\\n\\s*\\n/).filter((paragraph) => paragraph.trim().length > 0).length || 1;
+    return analysisText.split(/\n\s*\n/).filter((paragraph) => paragraph.trim().length > 0).length || 1;
   })();
   const sentenceMatches = analysisText.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [];
   const sentences = analysisText ? Math.max(1, sentenceMatches.filter((sentence) => sentence.trim()).length) : 0;
