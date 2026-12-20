@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FileEdit, Lock, Unlock, FolderOpen } from "lucide-react";
+import { Lock, Unlock, FolderOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useActiveTab, useEditorStore } from "@/store/useEditorStore";
 import { useLockStore } from "@/store/useLockStore";
 import { RichTextEditor } from "./RichTextEditor";
 import { PlainTextEditor } from "./PlainTextEditor";
-import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useI18n } from "@/store/useI18nStore";
+import { HomeWorkspace } from "@/components/documents/HomeWorkspace";
 import type { EditorTab, EditorPane } from "@/types/editor";
 
 function isRichEditorFor(tab: EditorTab): boolean {
@@ -201,7 +201,6 @@ export function EditorSurface() {
   const setSecondaryTab = useEditorStore((s) => s.setSecondaryTab);
   const closeSplit = useEditorStore((s) => s.closeSplit);
   const setActiveTab = useEditorStore((s) => s.setActiveTab);
-  const openTab = useEditorStore((s) => s.openTab);
   const lockLocks = useLockStore((s) => s.locks);
   const unlockedIds = useLockStore((s) => s.unlockedIds);
 
@@ -248,27 +247,7 @@ export function EditorSurface() {
     document.addEventListener("mouseup", up);
   };
 
-  if (!activeTab) {
-    return (
-      <div className="editor-canvas flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
-        <div className="relative flex flex-col items-center">
-          <div
-            className="absolute -inset-16 -z-10 rounded-full opacity-40 blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(var(--primary) / 0.18), transparent 65%), radial-gradient(circle, hsl(var(--accent2) / 0.14), transparent 70%)",
-            }}
-            aria-hidden
-          />
-          <FileEdit size={40} strokeWidth={1.5} className="text-primary/70" />
-        </div>
-        <p className="text-sm">{t("editor.empty.noDocumentOpen")}</p>
-        <Button size="sm" onClick={() => openTab()}>
-          {t("editor.empty.newDocument")}
-        </Button>
-      </div>
-    );
-  }
+  if (!activeTab) return <HomeWorkspace />;
 
   if (splitMode === "none" || !secondaryTab) {
     return (
