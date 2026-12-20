@@ -108,7 +108,8 @@ export function invalidateFontAvailability(family?: string): void {
 }
 
 function googleFontsHref(family: string): string {
-  return `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}&display=swap`;
+  const encodedFamily = encodeURIComponent(family.trim()).replace(/%20/g, "+");
+  return `https://fonts.googleapis.com/css2?family=${encodedFamily}&display=swap`;
 }
 
 function injectGoogleStylesheet(family: string): Promise<void> {
@@ -194,21 +195,19 @@ export async function ensureFontAvailable(
   const attempt = (async () => {
     try {
       await injectGoogleStylesheet(name);
-      await document.fonts.load(`72px "${name}"`).catch(() => []);
 
-      // Large web fonts register after the load promise settles, so re-probe
-      // for a short while before declaring the family missing.
-      const deadline = Date.now() + 3000;
-      let available = false;
+      // Ask the browser to resolve this exact family after its stylesheet has
+      // loaded. FontFaceSet.load returns the faces that genuinely matched the
+      // requested family; width-delta probing can reject valid fonts with
+      // similar metrics or confuse them with fallback fonts.
+      let loadedFaces: FontFace[] = [];
+      const deadline = Date.now() + 5000;
       while (Date.now() < deadline) {
-        await document.fonts.ready;
-        // Drop the cached miss first, otherwise the re-probe returns the stale
-        // false and reports failure for a font that has just arrived.
-        invalidateFontAvailability(name);
-        available = isFontAvailable(name);
-        if (available) break;
+        loadedFaces = await document.fonts.load(`400 72px "${name}"`).catch(() => []);
+        if (loadedFaces.length > 0) break;
         await new Promise((r) => setTimeout(r, 150));
       }
+      const available = loadedFaces.length > 0;
       if (available) {
         availabilityCache.set(name, true);
         useFontStore.setState((s) => ({
