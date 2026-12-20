@@ -822,3 +822,78 @@ html[data-layout-theme="creative-pro"] .bg-toolbar button:focus-visible {
   outline: 2px solid #9298a1;
   outline-offset: 2px;
 }
+
+
+/* Ribbon layout corrections: keep tab labels separate from command buttons. */
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-tabs {
+  min-height: 42px;
+  height: 42px;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  padding: 4px 12px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-tabs .typodocs-ribbon-tab {
+  width: auto !important;
+  min-width: max-content;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 8px 8px 0 0;
+  border-bottom-width: 2px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-tabs .typodocs-ribbon-tab[aria-selected="true"] {
+  color: #20242a;
+  background: #f4f5f6;
+  border-bottom-color: #69717c;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content {
+  min-height: 96px;
+  gap: 0;
+  padding: 6px 10px;
+  background: #f8f9fa;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content .typodocs-ribbon-group {
+  height: 82px;
+  padding-inline: 12px;
+  border-color: #e1e4e8;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content button {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 7px;
+  color: #555b64;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content button:hover {
+  color: #20242a;
+  background: #e9ebee;
+}
+html[data-layout-theme="creative-pro"] .typodocs-ribbon-content button[data-state="on"] {
+  color: #fff;
+  background: #555b64;
+}
+html[data-layout-theme="creative-pro"] .typodocs-titlebar {
+  height: 48px;
+  background: #fff;
+  border-color: #e5e7eb;
+}
+html[data-layout-theme="creative-pro"] .typodocs-titlebar img {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 760px) {
+  .typodocs-ribbon-tabs { min-height: 40px; }
+  .typodocs-ribbon-content { min-height: 82px; }
+}
