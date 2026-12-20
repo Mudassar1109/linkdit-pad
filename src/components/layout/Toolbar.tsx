@@ -851,6 +851,7 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
   const toggleSearch = useSearchStore((s) => s.setIsVisible);
   const activeGroupId = useEditorStore((s) => s.activeGroupId);
   const recentFiles = useRecentFilesStore((s) => s.entries);
+  const [screenshotOpen, setScreenshotOpen] = useState(false);
 
   const splitMode = useEditorStore((s) => s.splitMode);
   const activePane = useEditorStore((s) => s.activePane);
@@ -1138,10 +1139,7 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
           icon: ListTree,
           action: toggleOutline,
         },
-        { label: "Capture screenshot", icon: Camera, action: () => {
-          const trigger = document.querySelector("[data-screenshot-trigger]") as HTMLButtonElement | null;
-          trigger?.click();
-        }},
+        { label: "Capture screenshot", icon: Camera, action: () => setScreenshotOpen(true) },
       ],
     },
     {
@@ -1326,6 +1324,7 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
           </DropdownMenuContent>
         </DropdownMenu>
       ))}
+      <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
     </div>
   );
 }
