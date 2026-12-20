@@ -83,7 +83,8 @@ export function StatusBar() {
       ).filter((node) => (node.textContent ?? "").trim().length > 0);
       if (blocks.length > 0) return blocks.length;
     }
-    return analysisText.split(/\n\s*\n/).filter((paragraph) => paragraph.trim().length > 0).length || 1;
+    const source = rawContent.replace(/\\n/g, "\n").replace(/\r\n?/g, "\n").trim();
+    return source.split(/\n\s*\n/).filter((paragraph) => paragraph.trim().length > 0).length || 1;
   })();
   const sentenceMatches = analysisText.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [];
   const sentences = analysisText ? Math.max(1, sentenceMatches.filter((sentence) => sentence.trim()).length) : 0;
