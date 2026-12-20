@@ -34,11 +34,13 @@ export function StatusBar() {
   if (editor) {
     const { from } = editor.state.selection;
     const doc = editor.state.doc;
-    const text = doc.textContent;
-    const pos = from;
-    const beforeCursor = text.substring(0, pos);
-    currentLine = (beforeCursor.match(/\n/g) || []).length + 1;
-    currentCol = pos - beforeCursor.lastIndexOf("\n") - 1;
+    // ProseMirror positions include structural node boundaries. Convert block
+    // boundaries to newlines before calculating cursor line and column.
+    const beforeCursor = doc.textBetween(0, from, "\n");
+    const cursorLines = beforeCursor.split("\n");
+    currentLine = cursorLines.length;
+    currentCol = cursorLines[cursorLines.length - 1]?.length ?? 0;
+    const text = doc.textBetween(0, doc.content.size, "\n");
     wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     charCount = text.length;
     lineCount = (text.match(/\n/g) || []).length + 1;
@@ -72,7 +74,17 @@ export function StatusBar() {
   wordCount = analysisText ? analysisText.split(/\s+/).filter(Boolean).length : 0;
   charCount = analysisText.length;
   lineCount = Math.max(1, nonEmptyLines.length);
-  const paragraphs = nonEmptyLines.length;
+  const paragraphs = (() => {
+    if (!analysisText) return 0;
+    if (/<[a-z][\\s\\S]*>/i.test(rawContent)) {
+      const parsed = new DOMParser().parseFromString(rawContent, "text/html");
+      const blocks = Array.from(
+        parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote")
+      ).filter((node) => (node.textContent ?? "").trim().length > 0);
+      if (blocks.length > 0) return blocks.length;
+    }
+    return analysisText.split(/\\n\\s*\\n/).filter((paragraph) => paragraph.trim().length > 0).length || 1;
+  })();
   const sentenceMatches = analysisText.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [];
   const sentences = analysisText ? Math.max(1, sentenceMatches.filter((sentence) => sentence.trim()).length) : 0;
   const stopWords = new Set("a an the and or but if then else for nor on at to from by with of in out up down as is are was were be been being it its this that these those i you he she we they them his her our your their my me us not no do does did have has had can could will would should may might must about into over after before between through during".split(" "));
