@@ -20,9 +20,18 @@ export function TitleBar({ focusMode, onToggleFocusMode }: { focusMode: boolean;
   const { t } = useI18n();
   const [isMaximized, setIsMaximized] = useState(false);
   const [appWindow, setAppWindow] = useState<TauriWindow | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
   const resolvedMode = useThemeStore((s) => s.resolvedMode);
   const setThemeMode = useThemeStore((s) => s.setThemeMode);
   const toggleSettings = useSettingsStore((s) => s.toggle);
+
+  useEffect(() => {
+    const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+    const syncStandalone = () => setIsStandalone(standaloneQuery.matches);
+    syncStandalone();
+    standaloneQuery.addEventListener("change", syncStandalone);
+    return () => standaloneQuery.removeEventListener("change", syncStandalone);
+  }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -95,19 +104,23 @@ export function TitleBar({ focusMode, onToggleFocusMode }: { focusMode: boolean;
         <TitleBarButton label={t("titlebar.settings")} onClick={() => toggleSettings()}>
           <Settings size={14} />
         </TitleBarButton>
-        <div className="mx-1 self-center h-4 w-px bg-border/80" aria-hidden />
-        <TitleBarButton label={t("titlebar.minimize")} onClick={() => appWindow?.minimize()}>
-          <Minus size={14} />
-        </TitleBarButton>
-        <TitleBarButton
-          label={isMaximized ? t("titlebar.restore") : t("titlebar.maximize")}
-          onClick={() => appWindow?.toggleMaximize()}
-        >
-          {isMaximized ? <Copy size={12} /> : <Square size={12} />}
-        </TitleBarButton>
-        <TitleBarButton label={t("titlebar.close")} danger onClick={handleClose}>
-          <X size={14} />
-        </TitleBarButton>
+        {(appWindow || isStandalone) && (
+          <>
+            <div className="mx-1 self-center h-4 w-px bg-border/80" aria-hidden />
+            <TitleBarButton label={t("titlebar.minimize")} onClick={() => appWindow?.minimize()}>
+              <Minus size={14} />
+            </TitleBarButton>
+            <TitleBarButton
+              label={isMaximized ? t("titlebar.restore") : t("titlebar.maximize")}
+              onClick={() => appWindow?.toggleMaximize()}
+            >
+              {isMaximized ? <Copy size={12} /> : <Square size={12} />}
+            </TitleBarButton>
+            <TitleBarButton label={t("titlebar.close")} danger onClick={handleClose}>
+              <X size={14} />
+            </TitleBarButton>
+          </>
+        )}
       </div>
     </header>
   );
