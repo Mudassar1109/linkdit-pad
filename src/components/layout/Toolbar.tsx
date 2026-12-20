@@ -27,7 +27,7 @@ import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useSearchStore } from "@/store/useSearchStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
 import { useToastStore } from "@/store/useToastStore";
-import { useFontStore, ensureFontAvailable, URDU_FONT_CATALOG, GOOGLE_FONT_CATALOG, type FontEntry, type FontStatus } from "@/store/useFontStore";
+import { useFontStore, ensureFontAvailable, ensureFontPreviewAvailable, URDU_FONT_CATALOG, GOOGLE_FONT_CATALOG, type FontEntry, type FontStatus } from "@/store/useFontStore";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
 import { useVersionHistoryStore } from "@/store/useVersionHistoryStore";
 import { useBackupStore } from "@/store/useBackupStore";
@@ -223,7 +223,7 @@ function FontSelector() {
         if (!entry.isIntersecting) continue;
         const family = (entry.target as HTMLElement).dataset.fontPreview;
         if (family) {
-          void ensureFontAvailable(family, { webHostedOnly: true });
+          void ensureFontPreviewAvailable(family, family);
           observer.unobserve(entry.target);
         }
       }
@@ -395,6 +395,7 @@ function FontSelector() {
                         onToggleFav={() => toggleFavoriteFont(f.family)}
                         status={fontStatus[f.family]}
                         source={f.source}
+                        category={f.category}
                       />
                       {f.source === "imported" && (
                         <button
@@ -426,6 +427,7 @@ function FontSelector() {
                   onToggleFav={() => toggleFavoriteFont(f.family)}
                   status={fontStatus[f.family]}
                   source={f.source}
+                  category={f.category}
                 />
               ))}
             </div>
@@ -451,6 +453,7 @@ function FontItem({
   onToggleFav,
   status,
   source,
+  category,
 }: {
   family: string;
   isFav: boolean;
@@ -458,12 +461,17 @@ function FontItem({
   onToggleFav: () => void;
   status?: FontStatus;
   source: FontEntry["source"];
+  category: FontEntry["category"];
 }) {
   const { t } = useI18n();
   // Three states, not two: while the probe is still running we genuinely do not
   // know, and pretending the font is available would put a `font-family` on the
   // sample that silently falls back.
   const webHosted = source === "google";
+  const fallback =
+    category === "monospace" ? "monospace" :
+    category === "serif" ? "serif" :
+    category === "handwriting" ? "cursive" : "sans-serif";
   const checking = status === undefined && !webHosted;
   const unavailable = status === "unavailable" && !webHosted;
   // Curated web fonts are selectable immediately; they are fetched lazily on
@@ -477,6 +485,7 @@ function FontItem({
         disabled={!usable}
         title={unavailable ? t("toolbar.fontStatusMissing") : checking ? t("toolbar.detectingFonts") : family}
         data-font-preview={source === "google" ? family : undefined}
+        style={{ fontFamily: `"${family}", ${fallback}` }}
         className={`flex-1 min-w-0 flex flex-col items-start gap-0.5 rounded px-2 py-1 text-left transition-colors ${
           usable
             ? "hover:bg-muted cursor-pointer"
@@ -486,7 +495,6 @@ function FontItem({
         <span className="flex w-full items-center gap-2">
           <span
             className="truncate text-sm"
-            style={{ fontFamily: `"${family}", sans-serif` }}
           >
             {family}
           </span>
