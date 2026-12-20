@@ -129,12 +129,13 @@ function injectGoogleStylesheet(family: string): Promise<void> {
   }
 
   if (existing) {
+    const pendingLink = existing;
     return new Promise<void>((resolve) => {
       const finish = () => resolve();
-      existing.addEventListener("load", finish, { once: true });
-      existing.addEventListener("error", finish, { once: true });
+      pendingLink.addEventListener("load", finish, { once: true });
+      pendingLink.addEventListener("error", finish, { once: true });
       // Close the small race where the stylesheet finishes as listeners attach.
-      if (existing?.sheet || existing?.dataset.lpdFontState === "loaded") finish();
+      if (pendingLink.sheet || pendingLink.dataset.lpdFontState === "loaded") finish();
     });
   }
 
