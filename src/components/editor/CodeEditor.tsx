@@ -51,7 +51,7 @@ const codeLanguage = StreamLanguage.define({
 });
 
 export function CodeEditor({ content, direction, onChange, fileId, editable = true }: CodeEditorProps) {
-  const { fontSize, fontFamily, lineHeight } = useSettingsStore((s) => s.editor);
+  const { fontSize, lineHeight } = useSettingsStore((s) => s.editor);
   return (
     <div className="h-full w-full overflow-hidden" dir={direction}>
       <CodeMirror
