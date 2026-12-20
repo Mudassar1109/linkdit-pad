@@ -41,8 +41,7 @@ export function BackupRecoveryDialog() {
   const allCount = useMemo(() => groups.reduce((n, g) => n + g.list.length, 0), [groups]);
 
   const handleRestore = (b: BackupEntry) => {
-    restoreBackup(b.id);
-    close();
+    if (restoreBackup(b.id)) close();
   };
 
   return (
@@ -91,7 +90,7 @@ export function BackupRecoveryDialog() {
           </div>
           <div className="mt-2 flex justify-end">
             <button
-              onClick={runBackup}
+              onClick={() => runBackup(true)}
               className="flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs text-primary-foreground hover:opacity-90 transition-opacity"
             >
               <DatabaseBackup size={13} />
