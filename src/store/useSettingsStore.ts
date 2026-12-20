@@ -101,11 +101,17 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   appearance: loadPersisted(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE),
   editor: (() => {
     const stored = loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR);
-    // Upgrade users who still have the original default font. Preserve any
-    // font they deliberately selected in Settings or the font picker.
-    if (stored.fontFamily === "Segoe UI Variable Text") {
-      return { ...stored, fontFamily: "Kalam" };
-    }
+    // One-time migration: Kalam is TypoDocs' default writing face. Apply it
+    // once to existing installations, then respect any font the user selects.
+    const migrationKey = "typodocs-kalam-default-v1";
+    try {
+      if (!localStorage.getItem(migrationKey)) {
+        const migrated = { ...stored, fontFamily: "Kalam" };
+        persist(`${STORAGE_KEY}.editor`, migrated);
+        localStorage.setItem(migrationKey, "1");
+        return migrated;
+      }
+    } catch {}
     return stored;
   })(),
   shortcuts: DEFAULT_SHORTCUTS,
