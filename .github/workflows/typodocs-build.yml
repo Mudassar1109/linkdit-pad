@@ -13,11 +13,13 @@ on:
       - feature/typodocs-pro-entitlements
       - feature/typodocs-full-audit-profile
       - audit/typodocs-windows-validation
+      - fix/remove-theme-settings
   pull_request:
     branches:
       - master
       - feature/typodocs-full-audit-profile
       - audit/typodocs-windows-validation
+      - fix/remove-theme-settings
 
 jobs:
   web-build:
