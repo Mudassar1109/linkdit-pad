@@ -31,15 +31,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
   const { t } = useI18n();
   const [activeSection, setActiveSection] = useState("general");
   const { general, appearance, editor, setGeneral, setAppearance, setEditor } = useSettingsStore();
-  const themeMode = useThemeStore((s) => s.themeMode);
-  const themeId = useThemeStore((s) => s.themeId);
-  const accentId = useThemeStore((s) => s.accentId);
-  const setThemeMode = useThemeStore((s) => s.setThemeMode);
-  const setTheme = useThemeStore((s) => s.setTheme);
-  const setAccent = useThemeStore((s) => s.setAccent);
-  const layoutThemeId = useThemeStore((s) => s.layoutThemeId);
-  const setLayoutTheme = useThemeStore((s) => s.setLayoutTheme);
-  const hasVipThemes = useAuthStore((s) => s.entitlements.includes("themes.vip"));
+
 
   useEffect(() => {
     if (!isOpen) return;
