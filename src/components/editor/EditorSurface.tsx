@@ -107,6 +107,8 @@ function EditorPaneView({
             <TooltipTrigger asChild>
               <span
                 className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 ring-1 ring-inset ring-amber-500/25 transition-colors dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-300/25"
+                role="img"
+                tabIndex={0}
                 aria-label={t("editor.pane.locked")}
                 title={t("editor.pane.locked")}
               >
@@ -125,6 +127,8 @@ function EditorPaneView({
                     ? "bg-primary/15 text-primary shadow-glow-sm"
                     : "text-muted-foreground/40"
                 )}
+                role="img"
+                tabIndex={0}
                 aria-label={activePane === pane ? t("editor.pane.paneActive") : t("editor.pane.paneInactive")}
               >
                 <Unlock size={12} />
