@@ -54,8 +54,8 @@ function applyThemeToDom(themeId: ThemeId, accentId: AccentId, resolved: "light"
 export const useThemeStore = create<ThemeState>((set, get) => ({
   themeMode: load(MODE_KEY, MODES, "system"),
   themeId: load(THEME_KEY, THEMES, "arctic"),
-  accentId: load(ACCENT_KEY, ACCENTS, "blue"),
-  layoutThemeId: load(LAYOUT_THEME_KEY, LAYOUT_THEMES, "workspace"),
+  accentId: load(ACCENT_KEY, ACCENTS, "purple"),
+  layoutThemeId: load(LAYOUT_THEME_KEY, LAYOUT_THEMES, "creative-pro"),
   resolvedMode: resolveSystemPreference(),
 
   setThemeMode: (mode) => {
@@ -76,7 +76,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
 
   setLayoutTheme: (id) => {
-    const isVipTheme = ["obsidian-glass", "studio", "aurora-glass", "creative-pro"].includes(id);
+    const isVipTheme = ["obsidian-glass", "studio", "aurora-glass"].includes(id);
     if (isVipTheme && !useAuthStore.getState().entitlements.includes("themes.vip")) return;
     set({ layoutThemeId: id });
     try { localStorage.setItem(LAYOUT_THEME_KEY, id); } catch {}
@@ -98,7 +98,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     const auth = useAuthStore.getState();
     const hasVipThemes = auth.entitlements.includes("themes.vip");
     const shouldEnforceEntitlement = auth.status !== "loading";
-    const layoutThemeId = shouldEnforceEntitlement && !hasVipThemes && ["obsidian-glass", "studio", "aurora-glass", "creative-pro"].includes(storedLayoutTheme)
+    const layoutThemeId = shouldEnforceEntitlement && !hasVipThemes && ["obsidian-glass", "studio", "aurora-glass"].includes(storedLayoutTheme)
       ? "workspace"
       : storedLayoutTheme;
     if (layoutThemeId !== storedLayoutTheme) {
