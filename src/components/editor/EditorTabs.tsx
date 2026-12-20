@@ -175,6 +175,8 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
       {canScrollLeft && (
         <button
           onClick={() => scrollBy(-1)}
+          title={t("tabs.scrollTabsLeft")}
+          aria-label={t("tabs.scrollTabsLeft")}
           className="absolute bottom-0 left-0 z-10 h-[34px] w-6 flex items-center justify-center bg-gradient-to-r from-card/90 to-transparent text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft size={14} />
@@ -239,7 +241,7 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                       <span className="truncate max-w-[100px]">{tab.meta.title}</span>
                     )}
                     {isTabLocked(tabId) && (
-                      <Lock size={10} className="shrink-0 text-muted-foreground/70" aria-label={t("tabs.documentLocked")} />
+                      <Lock size={10} className="shrink-0 text-muted-foreground/70" aria-label={t("tabs.documentLocked")} title="Read-Only" />
                     )}
                     {tab.meta.isDirty && (
                       <span
@@ -282,6 +284,8 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
       {canScrollRight && (
         <button
           onClick={() => scrollBy(1)}
+          title={t("tabs.scrollTabsRight")}
+          aria-label={t("tabs.scrollTabsRight")}
           className="absolute bottom-0 right-10 z-10 h-[34px] w-6 flex items-center justify-center bg-gradient-to-l from-card/90 to-transparent text-muted-foreground hover:text-foreground"
         >
           <ChevronRight size={14} />
