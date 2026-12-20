@@ -1949,3 +1949,101 @@ html.dark .typodocs-pane-subbar > svg {
 .typodocs-app-shell[data-focus-mode="true"] .typodocs-status-scroll {
   opacity: 1;
 }
+
+
+/* Final readability pass: a centered 48rem writing measure inside the full canvas. */
+.typodocs-app-shell[data-focus-mode="true"] .editor-container .ProseMirror {
+  width: 100%;
+  max-width: 48rem;
+  min-height: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
+}
+.typodocs-app-shell[data-focus-mode="true"] .editor-canvas > textarea {
+  display: block;
+  width: 100%;
+  max-width: 48rem;
+  height: 100%;
+  min-height: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-editor-empty-overlay {
+  padding-block: 2.5rem;
+  padding-inline: 0;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-editor-empty-content {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding-inline: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* Toolbar: consistent logical group dividers, no wrapping, hidden native scrollbar. */
+.typodocs-toolbar-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+.typodocs-toolbar-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.typodocs-toolbar-scroll [role="separator"] {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 0.375rem;
+  border: 0;
+  border-radius: 0;
+  background: #E2E8F0 !important;
+}
+html.dark .typodocs-toolbar-scroll [role="separator"] {
+  background: rgba(51, 65, 85, 0.6) !important;
+}
+.typodocs-toolbar-scroll button:focus-visible,
+.typodocs-toolbar-scroll [role="button"]:focus-visible {
+  outline: 2px solid hsl(var(--primary) / 0.85);
+  outline-offset: 2px;
+}
+
+/* Hairline document sub-bar and a distinct, informative locked state. */
+.typodocs-pane-subbar {
+  border-bottom-width: 1px !important;
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-pane-subbar {
+  border-bottom: 1px solid var(--td-light-border, #E2E4E9) !important;
+}
+html.dark .typodocs-app-shell[data-focus-mode="true"] .typodocs-pane-subbar {
+  border-bottom-color: rgba(71, 85, 105, 0.6) !important;
+}
+
+/* Utility controls remain legible but visually secondary in both themes. */
+.typodocs-titlebar .typodocs-utility-button {
+  color: #4B5563;
+}
+.typodocs-titlebar .typodocs-utility-button:hover,
+.typodocs-titlebar .typodocs-utility-button:focus-visible {
+  color: #111827;
+}
+html.dark .typodocs-titlebar .typodocs-utility-button {
+  color: #AAB6C8;
+}
+html.dark .typodocs-titlebar .typodocs-utility-button:hover,
+html.dark .typodocs-titlebar .typodocs-utility-button:focus-visible {
+  color: #FFFFFF;
+}
+
+/* Focus rings stay visible for keyboard navigation without changing hover states. */
+.typodocs-titlebar button:focus-visible,
+.typodocs-pane-subbar button:focus-visible,
+.typodocs-pane-subbar select:focus-visible {
+  outline: 2px solid hsl(var(--primary) / 0.85);
+  outline-offset: 2px;
+}
