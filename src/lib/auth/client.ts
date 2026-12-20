@@ -19,24 +19,36 @@ export const authConfigReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
  * process hand-off. Session tokens remain in WebView localStorage.
  */
 const createDesktopAuthStorage = () => {
+  // Keep one Store handle for the whole Supabase client lifecycle. Loading a
+  // fresh Store instance for each get/set can race during OAuth callback
+  // hand-off and make the verifier appear missing.
+  let storePromise: Promise<Awaited<ReturnType<typeof import("@tauri-apps/plugin-store").load>>> | null = null;
   const getStore = async () => {
-    const { load } = await import("@tauri-apps/plugin-store");
-    return load("typodocs-auth.json", { autoSave: false });
+    if (!storePromise) {
+      const { load } = await import("@tauri-apps/plugin-store");
+      storePromise = load("typodocs-auth.json", { autoSave: true });
+    }
+    return storePromise;
   };
 
   const isPkceVerifier = (key: string) => key.endsWith("-code-verifier");
 
   return {
     getItem: async (key: string): Promise<string | null> => {
-      if (!isPkceVerifier(key)) {
-        return window.localStorage.getItem(key);
-      }
+      if (!isPkceVerifier(key)) return window.localStorage.getItem(key);
 
-      // The Tauri store is the single source of truth for the verifier so a
-      // stale WebView value can never override the verifier from this login.
+      // Read persistent Tauri storage first, then migrate a verifier written by
+      // an earlier build (or a WebView-only auth start) from localStorage.
       const store = await getStore();
-      const value = await store.get<string>(key);
-      return typeof value === "string" ? value : null;
+      const stored = await store.get<string>(key);
+      if (typeof stored === "string" && stored.length > 0) return stored;
+
+      const legacy = window.localStorage.getItem(key);
+      if (legacy) {
+        await store.set(key, legacy);
+        await store.save();
+      }
+      return legacy;
     },
 
     setItem: async (key: string, value: string): Promise<void> => {
@@ -45,6 +57,9 @@ const createDesktopAuthStorage = () => {
         return;
       }
 
+      // Dual-write during the transition so both the WebView and the native
+      // callback path can recover the same PKCE verifier.
+      window.localStorage.setItem(key, value);
       const store = await getStore();
       await store.set(key, value);
       await store.save();
@@ -56,6 +71,7 @@ const createDesktopAuthStorage = () => {
         return;
       }
 
+      window.localStorage.removeItem(key);
       const store = await getStore();
       await store.delete(key);
       await store.save();
