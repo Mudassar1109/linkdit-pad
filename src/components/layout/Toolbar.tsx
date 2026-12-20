@@ -118,6 +118,7 @@ function FontSelector() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [googleInput, setGoogleInput] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
   const fontListRef = useRef<HTMLDivElement>(null);
 
   const activeEditor = useEditorBridge((s) => s.editor);
@@ -213,6 +214,7 @@ function FontSelector() {
   // Preview only rows that enter the scroll viewport (plus a small buffer).
   // No Google Fonts request is made just because the picker opened.
   useEffect(() => {
+    if (!isOpen) return;
     const list = fontListRef.current;
     if (!list || typeof IntersectionObserver === "undefined") return;
 
@@ -231,7 +233,7 @@ function FontSelector() {
       observer.observe(row);
     });
     return () => observer.disconnect();
-  }, [previewFamilyKey, category, search]);
+  }, [isOpen, previewFamilyKey, category, search]);
 
   const handleSelectFont = async (
     family: string,
@@ -317,7 +319,7 @@ function FontSelector() {
   })();
 
   return (
-    <Popover>
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
           <span className="inline-flex">
