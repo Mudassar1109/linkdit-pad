@@ -24,20 +24,15 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: asset: https://asset.localhost https:"
+      "csp": "default-src 'self'; connect-src 'self' https://mxpxsafdaezzntogcqby.supabase.co wss://mxpxsafdaezzntogcqby.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: asset: https://asset.localhost https:"
     }
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "nsis",
-      "msi"
-    ],
+    "targets": ["nsis", "msi"],
     "fileAssociations": [
       {
-        "ext": [
-          "ldp"
-        ],
+        "ext": ["ldp"],
         "name": "TypoDocs Document",
         "description": "TypoDocs Document",
         "mimeType": "application/json",
@@ -61,9 +56,7 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "wix": {
-        "language": "en-US"
-      },
+      "wix": {"language": "en-US"},
       "nsis": {
         "installMode": "perMachine",
         "installerIcon": "icons/icon.ico",
@@ -73,12 +66,6 @@
     }
   },
   "plugins": {
-    "deep-link": {
-      "desktop": {
-        "schemes": [
-          "typodocs"
-        ]
-      }
-    }
+    "deep-link": {"desktop": {"schemes": ["typodocs"]}}
   }
 }
