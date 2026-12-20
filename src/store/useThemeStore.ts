@@ -38,6 +38,19 @@ function load<T extends string>(key: string, allowed: readonly T[], fallback: T)
   return fallback;
 }
 
+function loadLayoutTheme(): LayoutThemeId {
+  try {
+    const stored = localStorage.getItem(LAYOUT_THEME_KEY);
+    // Migrate existing installs from the old default workspace to the new Pro interface.
+    if (!stored || stored === "workspace") {
+      localStorage.setItem(LAYOUT_THEME_KEY, "creative-pro");
+      return "creative-pro";
+    }
+    if ((LAYOUT_THEMES as readonly string[]).includes(stored)) return stored as LayoutThemeId;
+  } catch {}
+  return "creative-pro";
+}
+
 function applyThemeToDom(themeId: ThemeId, accentId: AccentId, resolved: "light" | "dark") {
   const root = document.documentElement;
   root.classList.add("theme-transition");
@@ -55,7 +68,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   themeMode: load(MODE_KEY, MODES, "system"),
   themeId: load(THEME_KEY, THEMES, "arctic"),
   accentId: load(ACCENT_KEY, ACCENTS, "purple"),
-  layoutThemeId: load(LAYOUT_THEME_KEY, LAYOUT_THEMES, "creative-pro"),
+  layoutThemeId: loadLayoutTheme(),
   resolvedMode: resolveSystemPreference(),
 
   setThemeMode: (mode) => {
