@@ -74,7 +74,7 @@ export function StatusBar() {
         <span className="tabular-nums">{t("status.lines", { count: lineCount })}</span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+      <div className="typodocs-status-meta flex shrink-0 items-center gap-2.5 whitespace-nowrap">
         <span
           className={cn(
             "typodocs-autosave-pill flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition-colors duration-150",
@@ -143,7 +143,7 @@ export function StatusBar() {
           <select
             value={activeTab.mode}
             onChange={(e) => setMode(activeTab.meta.id, e.target.value as EditorMode)}
-            className="rounded-md bg-transparent px-1 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"
+            className="typodocs-status-mode rounded-md bg-transparent px-1.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"
           >
             {MODES.map((m) => (
               <option key={m.id} value={m.id}>{t(m.labelKey)}</option>
