@@ -700,6 +700,27 @@ input[type="range"] {
   }
 }
 
+/* Fixed TypoDocs Pro workspace shell. Theme selection has been removed. */
+html[data-layout-theme="creative-pro"] #root > div {
+  background: linear-gradient(140deg,#eee9fb,#faf8ff 48%,#e8e5f8);
+}
+html[data-layout-theme="creative-pro"].dark #root > div {
+  background: radial-gradient(ellipse at 0% 0%,rgba(124,77,210,.22),transparent 40%), #15111f;
+}
+html[data-layout-theme="creative-pro"] .typodocs-workspace > aside {
+  margin: 8px 0 8px 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(65,39,120,.15);
+}
+html[data-layout-theme="creative-pro"] .typodocs-workspace > main {
+  margin: 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 34px rgba(65,39,120,.09);
+}
+
 /* TypoDocs Pro — default premium editor chrome (navigation + ribbon toolbar). */
 html[data-layout-theme="creative-pro"] .typodocs-titlebar {
   background: linear-gradient(105deg, #100d1d 0%, #17122a 58%, #100f20 100%);
