@@ -2110,3 +2110,56 @@ html:not(.dark) .typodocs-pane-subbar span[role="img"] svg {
 }
 .typodocs-markdown-preview pre code { background: transparent; padding: 0; }
 .typodocs-markdown-preview hr { margin: 1.25rem 0; border-color: hsl(var(--border)); }
+
+/* TypoDocs CodeMirror and Markdown preview surfaces. */
+.typodocs-code-editor,
+.typodocs-code-editor .cm-editor {
+  height: 100%;
+  min-height: 0;
+}
+.typodocs-code-editor .cm-scroller {
+  overflow: auto;
+}
+.typodocs-markdown-preview {
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.typodocs-markdown-preview h1,
+.typodocs-markdown-preview h2,
+.typodocs-markdown-preview h3,
+.typodocs-markdown-preview h4 {
+  margin: 1.25em 0 0.55em;
+  color: hsl(var(--foreground));
+  font-weight: 650;
+  line-height: 1.25;
+}
+.typodocs-markdown-preview h1 { font-size: 1.9rem; }
+.typodocs-markdown-preview h2 { font-size: 1.5rem; }
+.typodocs-markdown-preview h3 { font-size: 1.2rem; }
+.typodocs-markdown-preview p { margin: 0.8em 0; }
+.typodocs-markdown-preview ul,
+.typodocs-markdown-preview ol { margin: 0.8em 0; padding-left: 1.5rem; }
+.typodocs-markdown-preview ul { list-style: disc; }
+.typodocs-markdown-preview ol { list-style: decimal; }
+.typodocs-markdown-preview blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid hsl(var(--primary) / 0.45);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: hsl(var(--muted-foreground));
+}
+.typodocs-markdown-preview pre {
+  overflow-x: auto;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.65rem;
+  background: hsl(var(--muted) / 0.55);
+  padding: 1rem;
+}
+.typodocs-markdown-preview code {
+  border-radius: 0.25rem;
+  background: hsl(var(--muted) / 0.7);
+  padding: 0.12rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.typodocs-markdown-preview pre code { background: transparent; padding: 0; }
+.typodocs-markdown-preview hr { margin: 1.25rem 0; border-color: hsl(var(--border)); }
