@@ -55,16 +55,16 @@ export function StatusBar() {
 
   const rawContent = editor?.getHTML() ?? activeTab?.content ?? "";
   const analysisText = rawContent
-    .replace(/<\\/?(?:p|div|h[1-6]|li|blockquote|br)[^>]*>/gi, "\\n")
+    .replace(/<\/?(?:p|div|h[1-6]|li|blockquote|br)[^>]*>/gi, "\n")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&amp;|&lt;|&gt;/g, " ")
-    .replace(/[#*_~`>\\[\\]()]/g, " ");
-  wordCount = analysisText.trim() ? analysisText.trim().split(/\\s+/).length : 0;
+    .replace(/[#*_~`>\[\]()]/g, " ");
+  wordCount = analysisText.trim() ? analysisText.trim().split(/\s+/).length : 0;
   charCount = analysisText.length;
-  lineCount = (analysisText.match(/\\n/g) ?? []).length + 1;
-  const markupParagraphs = (rawContent.match(/<(?:p|h[1-6]|li|blockquote)\\b/gi) ?? []).length;
-  const paragraphs = markupParagraphs || analysisText.split(/\\n\\s*\\n/).filter((part) => part.trim()).length;
-  const sentences = (analysisText.match(/[.!?]+(?=\\s|$)/g) ?? []).length;
+  lineCount = (analysisText.match(/\n/g) ?? []).length + 1;
+  const markupParagraphs = (rawContent.match(/<(?:p|h[1-6]|li|blockquote)\b/gi) ?? []).length;
+  const paragraphs = markupParagraphs || analysisText.split(/\n\s*\n/).filter((part) => part.trim()).length;
+  const sentences = (analysisText.match(/[.!?]+(?=\s|$)/g) ?? []).length;
   const stopWords = new Set("a an the and or but if then else for nor on at to from by with of in out up down as is are was were be been being it its this that these those i you he she we they them his her our your their my me us not no do does did have has had can could will would should may might must about into over after before between through during".split(" "));
   const keywordCounts = new Map<string, number>();
   const tokens = analysisText.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) ?? [];
