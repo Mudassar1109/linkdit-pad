@@ -206,7 +206,7 @@ export const useBackupStore = create<BackupState>((set, get) => ({
       const { appDataDir } = await import("@tauri-apps/api/path");
       const { readTextFile } = await import("@tauri-apps/plugin-fs");
       const dir = await appDataDir();
-      const separator = dir.endsWith("/") || dir.endsWith("\\\\") ? "" : "/";
+      const separator = dir.endsWith("/") || dir.endsWith("\\") ? "" : "/";
       const backupPath = dir + separator + "backups/typodocs-backups.json";
       const raw = await readTextFile(backupPath);
       const parsed = JSON.parse(raw) as { backups?: unknown };
