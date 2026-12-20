@@ -64,6 +64,9 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
         // Save the requested tab, not whichever tab happened to be focused.
         const groupId = tab.groupId;
         setActiveTab(groupId, tabId);
+        // Let the editor bridge bind to the newly focused tab before reading
+        // its live rich-text buffer.
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
         const outcome = await saveFocusedDocument();
         if (outcome.status !== "saved" && outcome.status !== "not-dirty") return;
       }
