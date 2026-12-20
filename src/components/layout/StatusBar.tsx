@@ -54,30 +54,21 @@ export function StatusBar() {
   }
 
   const rawContent = activeTab?.mode === "rich" ? editor?.getHTML() ?? activeTab.content : activeTab?.content ?? editor?.getHTML() ?? "";
-  const analysisText = rawContent
-    .replace(/\\n/g, "\n")
-    .replace(/<br\s*\/?\s*>/gi, "\n")
-    .replace(/<\/(?:p|div|h[1-6]|li|blockquote)>/gi, "\n")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&quot;/gi, '"')
-    .replace(/\r\n?/g, "\n")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n[ \t]+/g, "\n")
-    .replace(/\n{2,}/g, "\n")
-    .trim();
-  const nonEmptyLines = analysisText ? analysisText.split("\n").filter((line) => line.trim()) : [];
-  wordCount = analysisText ? analysisText.split(/\s+/).filter(Boolean).length : 0;
-  charCount = analysisText.length;
-  lineCount = Math.max(1, nonEmptyLines.length);
+  const analysisText = (() => {
+    const source = rawContent.replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+    if (/<[a-z][\s\S]*>/i.test(source)) {
+      const parsed = new DOMParser().parseFromString(source, "text/html");
+      return (parsed.body.textContent ?? "").replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+    }
+    return source.replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
+  })();
+  const nonEmptyLines = analysisText ? analysisText.split("\n").filter((line) => line.trim().length > 0) : [];
+  const wordCount = analysisText ? analysisText.split(/\s+/).filter(Boolean).length : 0;
+  const charCount = analysisText.length;
+  const lineCount = Math.max(1, nonEmptyLines.length);
   const paragraphs = nonEmptyLines.length;
-  const sentences = analysisText
-    ? (analysisText.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter((sentence) => sentence.trim()).length
-    : 0;
+  const sentenceMatches = analysisText.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [];
+  const sentences = analysisText ? Math.max(1, sentenceMatches.filter((sentence) => sentence.trim()).length) : 0;
   const stopWords = new Set("a an the and or but if then else for nor on at to from by with of in out up down as is are was were be been being it its this that these those i you he she we they them his her our your their my me us not no do does did have has had can could will would should may might must about into over after before between through during".split(" "));
   const keywordCounts = new Map<string, number>();
   const tokens = analysisText.toLowerCase().match(/[\p{L}][\p{L}\p{N}-]{2,}/gu) ?? [];
