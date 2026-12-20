@@ -54,11 +54,29 @@ const categories = ["CVs","Letters","Personal","Work","Sales","Education"];
 
 function documentHtml(t: Template) {
   const accent = t.accent;
+  if (t.kind === "proposal") {
+    return `<h1><span style="color:${accent}">Project proposal</span></h1>
+      <p><strong>[Your Name / Organization]</strong> &nbsp;·&nbsp; [Date]</p>
+      <hr/>
+      <h2><span style="color:${accent}">Overview</span></h2>
+      <p>[Introduce the project, the opportunity and the value it will deliver.]</p>
+      <h2><span style="color:${accent}">Objectives</span></h2>
+      <ul><li>[Primary objective]</li><li>[Measurable outcome]</li><li>[Expected business impact]</li></ul>
+      <h2><span style="color:${accent}">Background</span></h2>
+      <p>[Explain the current situation, challenge or need that led to this proposal.]</p>
+      <h2><span style="color:${accent}">Plan and approach</span></h2>
+      <p>[Describe the proposed solution and how the work will be delivered.]</p>
+      <ol><li>[Phase one]</li><li>[Phase two]</li><li>[Phase three]</li></ol>
+      <h2><span style="color:${accent}">Timeline</span></h2>
+      <table><tbody><tr><th>Phase</th><th>Deliverable</th><th>Target date</th></tr><tr><td>[Phase 1]</td><td>[Deliverable]</td><td>[Date]</td></tr><tr><td>[Phase 2]</td><td>[Deliverable]</td><td>[Date]</td></tr></tbody></table>
+      <h2><span style="color:${accent}">Budget and next steps</span></h2>
+      <p>[Add estimated costs, required resources and the next step for approval.]</p>`;
+  }
   const sections = t.kind === "resume" ? ["Professional Summary","Experience","Education","Skills","Contact"]
     : t.kind === "letter" ? ["Dear [Recipient],","I am writing to share the following details.","Please let me know if you have any questions.","Sincerely, [Your Name]"]
     : t.kind === "notes" ? ["Meeting overview","Agenda","Key discussion points","Action items","Next steps"]
     : ["Overview","Objectives","Background","Plan and approach","Timeline","Budget and next steps"];
-  return `<h1 style="color:${accent}">${t.title}</h1><p><strong>[Your Name / Organization]</strong> · [Date]</p><hr/>${sections.map((s,i)=>i===0&&t.kind==="letter"?`<p>${s}</p>`:`<h2>${s}</h2><p>[Replace this placeholder with your content.]</p>`).join("")}`;
+  return `<h1><span style="color:${accent}">${t.title}</span></h1><p><strong>[Your Name / Organization]</strong> · [Date]</p><hr/>${sections.map((s,i)=>i===0&&t.kind==="letter"?`<p>${s}</p>`:`<h2><span style="color:${accent}">${s}</span></h2><p>[Replace this placeholder with your content.]</p>`).join("")}`;
 }
 
 function Preview({t}:{t:Template}) {
@@ -78,7 +96,7 @@ function Preview({t}:{t:Template}) {
     </> : t.kind === "proposal" || t.kind === "brochure" || t.kind === "newsletter" ? <>
       <div className="mb-[8px] flex items-center justify-between"><div className="h-[4px] w-[34%] rounded" style={{background:t.accent}}/><div className="text-[5px] font-semibold tracking-[.12em] text-slate-400">TYPODOCS</div></div>
       <div className="relative mb-[9px] flex h-[76px] flex-col justify-end overflow-hidden p-[8px]" style={{background:"linear-gradient(135deg, "+t.accent+"22, "+t.accent+"66)"}}><div className="absolute right-[-12px] top-[-18px] h-[76px] w-[76px] rotate-45 border-[12px] border-white/50"/><div className="relative text-[10px] font-bold leading-tight text-slate-800">{t.title}</div><div className="relative mt-[3px] text-[6px] text-slate-600">A clear plan for better work</div></div>
-      {t.kind === "newsletter" ? <div className="grid grid-cols-2 gap-[8px]"><div>{heading("Featured story")}{lines(6,1)}</div><div>{heading("In this issue")}{lines(6,3)}</div></div> : <>{heading("Overview")}{lines(3,1)}<div className="mt-[8px] grid grid-cols-2 gap-[8px]"><div>{heading("Objectives")}{lines(4,2)}</div><div>{heading("Our approach")}{lines(4,4)}</div></div><div className="mt-auto h-[4px] w-full rounded" style={{background:t.accent}}/></>}
+      {t.kind === "newsletter" ? <div className="grid grid-cols-2 gap-[8px]"><div>{heading("Featured story")}{lines(6,1)}</div><div>{heading("In this issue")}{lines(6,3)}</div></div> : <>{heading("Overview")}{lines(3,1)}<div className="mt-[8px] grid grid-cols-2 gap-[8px]"><div>{heading("Objectives")}{lines(4,2)}</div><div>{heading("Background")}{lines(4,4)}</div></div><div className="mt-[8px] grid grid-cols-2 gap-[8px]"><div>{heading("Plan and approach")}{lines(3,1)}</div><div>{heading("Timeline")}{lines(3,3)}</div></div><div className="mt-auto h-[4px] w-full rounded" style={{background:t.accent}}/></>}
     </> : t.kind === "notes" ? <>
       <div className="mb-[9px] border-b pb-[7px]" style={{borderColor:t.accent}}><div className="text-[10px] font-bold text-slate-800">{t.title}</div><div className="mt-[3px] text-[6px] text-slate-400">DATE · PROJECT · ATTENDEES</div></div>
       {heading("Meeting overview")}{lines(3,1)}<div className="mt-[8px]">{heading("Agenda")}{["01  First discussion point","02  Project updates","03  Next steps"].map(x=><div key={x} className="mb-[5px] text-[6px] text-slate-600">{x}</div>)}</div><div className="mt-[8px]">{heading("Action items")}{lines(4,3)}</div><div className="mt-auto rounded-sm p-[6px]" style={{background:t.accent+"18"}}><div className="text-[6px] font-semibold" style={{color:t.accent}}>FOLLOW-UP</div>{lines(2,2)}</div>
