@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup } from "lucide-react";
+import { X, Monitor, Type, Edit3, Keyboard, DatabaseBackup } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettingsStore } from "@/store/useSettingsStore";
@@ -16,7 +16,6 @@ interface SettingsDialogProps {
 
 const SECTIONS = [
   { id: "general", labelKey: "settings.nav.general", icon: Monitor },
-  { id: "appearance", labelKey: "settings.nav.appearance", icon: Palette },
   { id: "fonts", labelKey: "settings.nav.fonts", icon: Type },
   { id: "editor", labelKey: "settings.nav.editor", icon: Edit3 },
   { id: "backup", labelKey: "settings.nav.backup", icon: DatabaseBackup },
@@ -30,7 +29,7 @@ const SECTIONS = [
 export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
   const { t } = useI18n();
   const [activeSection, setActiveSection] = useState("general");
-  const { general, appearance, editor, setGeneral, setAppearance, setEditor } = useSettingsStore();
+  const { general, editor, setGeneral, setEditor } = useSettingsStore();
 
 
   useEffect(() => {
@@ -125,27 +124,6 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                           <option value="restore">{t("settings.general.restoreLastSession")}</option>
                           <option value="blank">{t("settings.general.blank")}</option>
                         </select>
-                      </SettingsRow>
-                    </SettingsSection>
-                  </div>
-                )}
-
-                {activeSection === "appearance" && (
-                  <div className="space-y-4">
-                    <SettingsSection title={t("settings.appearance.window")}>
-                      <SettingsRow label={t("settings.appearance.cornerRadius")} description={t("settings.appearance.cornerRadiusDesc")}>
-                        <input type="range" min="4" max="24" value={appearance.cornerRadius} onChange={(e) => setAppearance({ cornerRadius: parseInt(e.target.value) })} className="w-24" />
-                      </SettingsRow>
-                      <SettingsRow label={t("settings.appearance.animationSpeed")} description={t("settings.appearance.animationSpeedDesc")}>
-                        <select className="rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground" value={appearance.animationSpeed} onChange={(e) => setAppearance({ animationSpeed: e.target.value as "off" | "reduced" | "normal" | "fast" })}>
-                          <option value="off">{t("settings.appearance.off")}</option>
-                          <option value="reduced">{t("settings.appearance.reduced")}</option>
-                          <option value="normal">{t("settings.appearance.normal")}</option>
-                          <option value="fast">{t("settings.appearance.fast")}</option>
-                        </select>
-                      </SettingsRow>
-                      <SettingsRow label={t("settings.appearance.statusBar")} description={t("settings.appearance.showStatusBarDesc")}>
-                        <Switch checked={appearance.showStatusBar} onCheckedChange={(c) => setAppearance({ showStatusBar: c })} />
                       </SettingsRow>
                     </SettingsSection>
                   </div>
