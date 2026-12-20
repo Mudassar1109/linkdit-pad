@@ -32,7 +32,7 @@ const DEFAULT_SHORTCUTS: ShortcutConfig[] = [
 
 const DEFAULT_EDITOR: EditorSettings = {
   fontSize: 16,
-  fontFamily: "Segoe UI Variable Text",
+  fontFamily: "Kalam",
   lineHeight: 1.7,
   letterSpacing: 0,
   tabSize: 4,
@@ -99,7 +99,15 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   isOpen: false,
   general: loadPersisted(`${STORAGE_KEY}.general`, DEFAULT_GENERAL),
   appearance: loadPersisted(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE),
-  editor: loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR),
+  editor: (() => {
+    const stored = loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR);
+    // Upgrade users who still have the original default font. Preserve any
+    // font they deliberately selected in Settings or the font picker.
+    if (stored.fontFamily === "Segoe UI Variable Text") {
+      return { ...stored, fontFamily: "Kalam" };
+    }
+    return stored;
+  })(),
   shortcuts: DEFAULT_SHORTCUTS,
 
   setGeneral: (general) =>
