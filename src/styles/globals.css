@@ -2047,3 +2047,8 @@ html.dark .typodocs-titlebar .typodocs-utility-button:focus-visible {
   outline: 2px solid hsl(var(--primary) / 0.85);
   outline-offset: 2px;
 }
+
+/* Light-theme separator override wins over the legacy global ribbon divider. */
+html:not(.dark) .typodocs-toolbar-scroll [role="separator"] {
+  background: #E2E8F0 !important;
+}
