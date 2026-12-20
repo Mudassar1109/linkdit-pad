@@ -217,9 +217,13 @@ export const useBackupStore = create<BackupState>((set, get) => ({
             .slice(0, MAX_BACKUPS_PER_TAB);
         }
       }
-      if (recovered > 0) {
-        set({ backups: merged });
+      const latestBackupAt = Object.values(merged)
+        .flat()
+        .reduce((latest, entry) => Math.max(latest, Date.parse(entry.createdAt)), get().lastBackupAt ?? 0);
+      if (recovered > 0 || latestBackupAt > (get().lastBackupAt ?? 0)) {
+        set({ backups: merged, lastBackupAt: latestBackupAt || null });
         persistBackups(merged);
+        persistSettings(get().settings, latestBackupAt || null);
       }
     } catch {
       // A missing or unreadable disk backup is normal on first launch.
