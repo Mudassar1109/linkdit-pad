@@ -331,6 +331,62 @@ export const URDU_FONT_CATALOG: FontEntry[] = [
   { family: "Noto Nastaliq Urdu", category: "urdu", source: "bundled" },
 ];
 
+
+/**
+ * Curated Google Fonts catalog. Entries are metadata only: no font stylesheet
+ * is requested until a row enters the visible preview area or the user selects
+ * that family. This keeps the initial application payload and network requests
+ * small while still offering a broad, searchable font library.
+ */
+function googleFontEntries(
+  families: string[],
+  category: FontEntry["category"]
+): FontEntry[] {
+  return families.map((family) => ({ family, category, source: "google" }));
+}
+
+export const GOOGLE_FONT_CATALOG: FontEntry[] = [
+  ...googleFontEntries([
+    "Inter", "Roboto", "Poppins", "Montserrat", "Open Sans", "Lato",
+    "Plus Jakarta Sans", "DM Sans", "Nunito", "Work Sans", "Rubik",
+    "Outfit", "Raleway", "Manrope", "Urbanist", "Quicksand", "Mulish",
+    "Karla", "Barlow", "Jost", "Syne", "Space Grotesk", "Figtree", "Sora",
+    "Noto Sans", "Source Sans 3", "Ubuntu", "Oswald", "Archivo",
+    "Public Sans", "IBM Plex Sans", "Exo 2", "Lexend", "Cabin",
+    "Assistant", "Heebo", "Onest",
+  ], "sans-serif"),
+  ...googleFontEntries([
+    "Playfair Display", "Merriweather", "Lora", "PT Serif",
+    "Libre Baskerville", "Cormorant Garamond", "EB Garamond",
+    "Crimson Text", "Bitter", "Spectral", "Fraunces", "Source Serif 4",
+    "Cinzel", "Domine", "DM Serif Display", "Bodoni Moda", "Alegreya",
+    "Vollkorn", "Arvo", "Cardo", "Literata", "Newsreader",
+  ], "serif"),
+  ...googleFontEntries([
+    "Gulzar", "Mirza", "Lateef", "Scheherazade New", "Amiri",
+    "Aref Ruqaa", "Markazi Text",
+  ], "urdu"),
+  ...googleFontEntries([
+    "Cairo", "Tajawal", "Almarai", "Readex Pro", "IBM Plex Sans Arabic",
+    "Noto Kufi Arabic", "Noto Naskh Arabic", "Alexandria", "Changa",
+    "El Messiri", "Reem Kufi", "Mada", "Harmattan",
+  ], "arabic"),
+  ...googleFontEntries([
+    "Caveat", "Dancing Script", "Pacifico", "Great Vibes", "Satisfy",
+    "Kalam", "Sacramento", "Shadows Into Light", "Indie Flower",
+    "Patrick Hand", "Permanent Marker", "Kaushan Script", "Allura",
+    "Courgette", "Lobster", "Marck Script", "Yellowtail", "Tangerine",
+    "Cookie", "Caveat Brush", "Bad Script", "Handlee",
+    "Architects Daughter",
+  ], "handwriting"),
+  ...googleFontEntries([
+    "Fira Code", "JetBrains Mono", "Source Code Pro", "IBM Plex Mono",
+    "Roboto Mono", "Space Mono", "Inconsolata", "Ubuntu Mono",
+    "Courier Prime", "Anonymous Pro", "Azeret Mono", "DM Mono",
+    "Share Tech Mono", "Geist Mono",
+  ], "monospace"),
+];
+
 /** The families this application ships a font file for. */
 export const BUNDLED_FONTS: FontEntry[] = URDU_FONT_CATALOG.filter(
   (f) => f.source === "bundled"
@@ -766,4 +822,6 @@ function getFallbackFonts(): FontEntry[] {
  * user's explicit "Load Google Font" box still works — it just calls
  * `ensureFontAvailable` with `webHostedOnly` left off.
  */
-const WEB_HOSTED_FONTS = new Set<string>();
+const WEB_HOSTED_FONTS = new Set(
+  GOOGLE_FONT_CATALOG.map((font) => font.family)
+);
