@@ -475,13 +475,6 @@ function FontItem({
             </span>
           )}
         </span>
-        <span
-          className="block w-full truncate text-[13px] leading-snug text-muted-foreground"
-          style={{ fontFamily: `"${family}", sans-serif` }}
-          aria-hidden="true"
-        >
-          Aa Bb Cc 123 — The quick brown fox
-        </span>
         {unavailable && (
           <span className="block w-full truncate text-xs italic leading-snug text-muted-foreground/70">
             {t("toolbar.fontStatusImportHint")}
