@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Monitor, Type, Edit3, Keyboard, DatabaseBackup } from "lucide-react";
+import { X, Monitor, Type, Edit3, Keyboard, DatabaseBackup, Info } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useBackupStore } from "@/store/useBackupStore";
+import { useAboutStore } from "@/store/useAboutStore";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { LANGUAGES } from "@/i18n/languages";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ const SECTIONS = [
   { id: "editor", labelKey: "settings.nav.editor", icon: Edit3 },
   { id: "backup", labelKey: "settings.nav.backup", icon: DatabaseBackup },
   { id: "shortcuts", labelKey: "settings.nav.shortcuts", icon: Keyboard },
+  { id: "about", labelKey: "sidebar.about", icon: Info },
 ];
 
 
@@ -169,6 +171,24 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                 )}
 
                 {activeSection === "backup" && <BackupSettingsSection />}
+
+                {activeSection === "about" && (
+                  <div className="space-y-4">
+                    <SettingsSection title="About TypoDocs" description="Application information, version details and product resources.">
+                      <div className="flex items-center gap-3 rounded-lg border border-border bg-background/50 p-4">
+                        <img src="/icons/icon-512.png" alt="TypoDocs" className="h-12 w-12 rounded-xl object-contain" />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-foreground">TypoDocs</p>
+                          <p className="text-xs text-muted-foreground">Professional Markdown &amp; Text Editor</p>
+                          <p className="mt-1 text-xs text-primary">Version 0.1.3</p>
+                        </div>
+                      </div>
+                      <SettingsRow label="About TypoDocs" description="Read about the app, features, privacy, security and licensing.">
+                        <button onClick={() => useAboutStore.getState().open()} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90">View details</button>
+                      </SettingsRow>
+                    </SettingsSection>
+                  </div>
+                )}
 
                 {activeSection === "shortcuts" && (
                   <div className="space-y-4">
