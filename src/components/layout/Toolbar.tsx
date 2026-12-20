@@ -1203,11 +1203,11 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
   ];
 
   return (
-    <div className="flex h-9 items-center gap-0.5 px-1.5">
+    <div className="flex h-8 items-center gap-0.5 px-1">
       {menus.map((menu) => (
         <DropdownMenu key={menu.label}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground">
+            <Button variant="ghost" className="h-6 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground">
               {menu.label}
             </Button>
           </DropdownMenuTrigger>
@@ -1351,7 +1351,7 @@ function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpe
   );
 }
 
-function ToolbarActions() {
+function ToolbarActions({ onOpenProperties, onOpenProTools }: { onOpenProperties: () => void; onOpenProTools: () => void }) {
   const { t } = useI18n();
   const editor = useEditorBridge((s) => s.editor);
   useEditorBridge((s) => s.version);
@@ -1419,6 +1419,9 @@ function ToolbarActions() {
       <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
       </div>
+      <div className="shrink-0 border-l border-border/50 pl-1">
+        <MenuBar onOpenProperties={onOpenProperties} onOpenProTools={onOpenProTools} />
+      </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
     </>
   );
@@ -1434,9 +1437,8 @@ export function Toolbar() {
       transition={{ duration: 0.15 }}
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
-      <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
       <div className="border-t border-border/40">
-        <ToolbarActions />
+        <ToolbarActions onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
       </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
       <ProToolsDialog open={proToolsOpen} onClose={() => setProToolsOpen(false)} />
