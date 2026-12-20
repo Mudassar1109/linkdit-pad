@@ -35,16 +35,19 @@ export function TitleBar({ focusMode, onToggleFocusMode }: { focusMode: boolean;
 
   useEffect(() => {
     let disposed = false;
-    import("@tauri-apps/api/window")
-      .then(({ getCurrentWindow }) => {
-        if (disposed) return;
-        const win = getCurrentWindow();
-        setAppWindow(win);
-        win.isMaximized().then(setIsMaximized);
-        const unlisten = win.onResized(() => win.isMaximized().then(setIsMaximized));
-        return () => {
-          unlisten.then((f) => f());
-        };
+    import("@tauri-apps/api/core")
+      .then(({ isTauri }) => {
+        if (disposed || !isTauri()) return;
+        return import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
+          if (disposed) return;
+          const win = getCurrentWindow();
+          setAppWindow(win);
+          win.isMaximized().then(setIsMaximized);
+          const unlisten = win.onResized(() => win.isMaximized().then(setIsMaximized));
+          return () => {
+            unlisten.then((f) => f());
+          };
+        });
       })
       .catch(() => {
         // Running outside Tauri (browser dev mode) — no-op.
