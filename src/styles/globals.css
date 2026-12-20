@@ -99,6 +99,10 @@
   @apply border-border;
 }
 
+html {
+  font-size: 93.75%; /* Compact workspace scale, equivalent to a subtle 90–95% UI zoom. */
+}
+
 html,
 body,
 #root {
