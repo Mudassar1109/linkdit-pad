@@ -1,13 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
-import { Minus, Square, X, Copy, Sun, Moon, Settings } from "lucide-react";
+import { Minus, Square, X, Copy, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
-import { useThemeStore } from "@/store/useThemeStore";
 import { saveFile } from "./Toolbar";
 import { markCleanExit } from "@/lib/sessionStore";
-import appLogo from "../../../src-tauri/icons/icon-32.png";
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
 import { useI18n } from "@/store/useI18nStore";
 
@@ -20,8 +18,6 @@ export function TitleBar() {
   const { t } = useI18n();
   const [isMaximized, setIsMaximized] = useState(false);
   const [appWindow, setAppWindow] = useState<TauriWindow | null>(null);
-  const resolvedMode = useThemeStore((s) => s.resolvedMode);
-  const setThemeMode = useThemeStore((s) => s.setThemeMode);
   const toggleSettings = useSettingsStore((s) => s.toggle);
 
   useEffect(() => {
@@ -71,13 +67,6 @@ export function TitleBar() {
       className="typodocs-titlebar flex h-11 select-none items-center justify-between glass-surface border-b border-border/80"
     >
       <div data-tauri-drag-region className="flex items-center gap-3 px-3.5">
-        <img
-          src={appLogo}
-          alt=""
-          aria-hidden
-          draggable={false}
-          className="h-[21px] w-[21px] rounded-md object-contain shadow-sm ring-1 ring-border/50"
-        />
         <span className="text-[13px] font-bold tracking-[-0.02em] text-foreground">{t("titlebar.appName")}</span>
         <span className="hidden h-3 w-px bg-border/80 md:block" aria-hidden />
         <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground md:block">
@@ -86,9 +75,6 @@ export function TitleBar() {
       </div>
 
       <div className="flex h-full">
-        <TitleBarButton label={t("titlebar.toggleTheme")} onClick={() => setThemeMode(resolvedMode === "dark" ? "light" : "dark")}>
-          {resolvedMode === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-        </TitleBarButton>
         <TitleBarButton label={t("titlebar.settings")} onClick={() => toggleSettings()}>
           <Settings size={14} />
         </TitleBarButton>
