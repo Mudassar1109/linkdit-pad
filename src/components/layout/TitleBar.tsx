@@ -8,6 +8,7 @@ import { saveFile } from "./Toolbar";
 import { markCleanExit } from "@/lib/sessionStore";
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
 import { useI18n } from "@/store/useI18nStore";
+import appLogo from "../../../src-tauri/icons/icon-32.png";
 
 /**
  * Frameless custom title bar. Talks to the Tauri window API when running
@@ -64,9 +65,10 @@ export function TitleBar() {
   return (
     <header
       data-tauri-drag-region
-      className="typodocs-titlebar flex h-11 select-none items-center justify-between glass-surface border-b border-border/80"
+      className="typodocs-titlebar flex h-12 shrink-0 select-none items-center justify-between border-b border-border/80 bg-surface"
     >
       <div data-tauri-drag-region className="flex items-center gap-3 px-3.5">
+        <img src={appLogo} alt="" aria-hidden draggable={false} className="h-7 w-7 shrink-0 rounded-md object-contain" />
         <span className="text-[13px] font-bold tracking-[-0.02em] text-foreground">{t("titlebar.appName")}</span>
         <span className="hidden h-3 w-px bg-border/80 md:block" aria-hidden />
         <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground md:block">
