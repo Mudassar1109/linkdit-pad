@@ -1138,6 +1138,10 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
           icon: ListTree,
           action: toggleOutline,
         },
+        { label: "Capture screenshot", icon: Camera, action: () => {
+          const trigger = document.querySelector("[data-screenshot-trigger]") as HTMLButtonElement | null;
+          trigger?.click();
+        }},
       ],
     },
     {
@@ -1159,6 +1163,7 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
           const picker = document.querySelector('[data-emoji-trigger]') as HTMLButtonElement;
           if (picker) picker.click();
         }},
+        { label: "Add bookmark", icon: BookmarkPlus, action: addBookmarkAtCursor },
       ],
     },
     {
@@ -1181,6 +1186,37 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
         { separator: true },
         { label: t("menu.blockquote"), icon: Quote, action: withEditor((e) => e.chain().focus().toggleBlockquote().run()) },
         { label: t("menu.codeBlock"), icon: Code, action: withEditor((e) => e.chain().focus().toggleCodeBlock().run()) },
+        { separator: true },
+        { label: "Font family…", action: () => {
+          const family = prompt("Enter font family (for example: Kalam, Aptos, Arial):");
+          if (family?.trim()) {
+            const name = family.trim();
+            const editor = useEditorBridge.getState().editor;
+            if (editor) editor.chain().focus().setFontFamily(name).run();
+            else useSettingsStore.getState().setEditor({ fontFamily: name });
+            void ensureFontAvailable(name, { webHostedOnly: true });
+            useFontStore.getState().addRecentFont(name);
+          }
+        }},
+        { label: "Font size…", action: () => {
+          const value = prompt("Enter font size in points (for example: 12):", "12");
+          const size = Number(value);
+          if (Number.isFinite(size) && size >= 6 && size <= 200) {
+            useEditorBridge.getState().editor?.chain().focus().setFontSize(size + "pt").run();
+          }
+        }},
+        { separator: true },
+        { label: "Align left", icon: AlignLeft, action: withEditor((e) => e.chain().focus().setTextAlign("left").run()) },
+        { label: "Align center", icon: AlignCenter, action: withEditor((e) => e.chain().focus().setTextAlign("center").run()) },
+        { label: "Align right", icon: AlignRight, action: withEditor((e) => e.chain().focus().setTextAlign("right").run()) },
+        { label: "Justify", icon: AlignJustify, action: withEditor((e) => e.chain().focus().setTextAlign("justify").run()) },
+        { separator: true },
+        { label: "Bulleted list", icon: List, action: withEditor((e) => e.chain().focus().toggleBulletList().run()) },
+        { label: "Numbered list", icon: ListOrdered, action: withEditor((e) => e.chain().focus().toggleOrderedList().run()) },
+        { label: "Checklist", icon: ListChecks, action: withEditor((e) => e.chain().focus().toggleTaskList().run()) },
+        { label: "Increase indent", icon: Indent, action: withEditor((e) => e.chain().focus().sinkListItem("listItem").run()) },
+        { label: "Decrease indent", icon: Outdent, action: withEditor((e) => e.chain().focus().liftListItem("listItem").run()) },
+        { label: "Highlight", icon: Highlighter, action: withEditor((e) => e.chain().focus().toggleHighlight().run()) },
       ],
     },
     {
@@ -1574,9 +1610,6 @@ export function Toolbar() {
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
       <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
-      <div className="border-t border-border/40">
-        <ToolbarActions />
-      </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
       <ProToolsDialog open={proToolsOpen} onClose={() => setProToolsOpen(false)} />
     </motion.div>
