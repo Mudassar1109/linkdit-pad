@@ -1,4 +1,4 @@
-import { FileText, Plus, Search } from "lucide-react";
+import { FileText, Plus, Search, ChevronDown, ChevronUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
 
@@ -60,35 +60,53 @@ function documentHtml(t: Template) {
     : ["Overview","Objectives","Background","Plan and approach","Timeline","Budget and next steps"];
   return `<h1 style="color:${accent}">${t.title}</h1><p><strong>[Your Name / Organization]</strong> · [Date]</p><hr/>${sections.map((s,i)=>i===0&&t.kind==="letter"?`<p>${s}</p>`:`<h2>${s}</h2><p>[Replace this placeholder with your content.]</p>`).join("")}`;
 }
+
 function Preview({t}:{t:Template}) {
-  return <div className="mx-auto h-[164px] w-full max-w-[116px] overflow-hidden rounded-[3px] border border-slate-200 bg-white p-3 shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-md">
-    <div className="mb-2 h-1 w-1/2 rounded-full" style={{background:t.accent}}/>
-    <div className="mb-2 text-[6px] font-bold text-slate-800">{t.title}</div>
-    <div className="mb-2 h-px bg-slate-200"/>
-    {Array.from({length:8}).map((_,i)=><div key={i} className="mb-[5px] h-[2px] rounded-full bg-slate-200" style={{width:`${i%3===1?62:i%3===2?82:100}%`}}/> )}
-    <div className="mt-3 h-4 w-5 rounded-sm opacity-25" style={{background:t.accent}}/>
+  const line = (width:string, key:number) => <div key={key} className="mb-[5px] h-[3px] rounded-full bg-slate-200" style={{width}}/>;
+  return <div className="mx-auto flex h-[190px] w-full max-w-[148px] flex-col overflow-hidden rounded-[5px] border border-slate-200 bg-white p-3 shadow-sm transition duration-200 group-hover:-translate-y-1 group-hover:shadow-md">
+    {t.kind === "resume" ? <>
+      <div className="mb-2 flex gap-2"><div className="h-7 w-7 shrink-0 rounded-full" style={{background:t.accent+"22"}}/><div className="min-w-0 flex-1"><div className="mb-1 h-[5px] w-3/4 rounded" style={{background:t.accent}}/>{line("55%",1)}{line("80%",2)}</div></div>
+      <div className="grid flex-1 grid-cols-[1.25fr_.75fr] gap-2"><div>{["PROFILE","EXPERIENCE","EDUCATION"].map((s,i)=><div key={s} className="mb-2"><div className="mb-1 text-[5px] font-bold tracking-wide" style={{color:t.accent}}>{s}</div>{line("100%",i*2)}{line("82%",i*2+1)}</div>)}</div><div className="border-l border-slate-100 pl-2"><div className="mb-1 text-[5px] font-bold" style={{color:t.accent}}>SKILLS</div>{[1,2,3,4,5].map(i=>line(i%2?"90%":"70%",i))}</div></div>
+    </> : t.kind === "letter" ? <>
+      <div className="mb-3 flex items-start justify-between"><div><div className="mb-1 h-[5px] w-14 rounded" style={{background:t.accent}}/>{line("48%",1)}</div><div className="h-5 w-5 rounded-sm" style={{background:t.accent+"22"}}/></div>
+      <div className="mb-2 h-[2px] w-full" style={{background:t.accent+"66"}}/>{line("45%",2)}{line("65%",3)}<div className="mt-2">{[4,5,6,7,8,9].map(i=>line(i%3===0?"78%":"100%",i))}</div><div className="mt-auto h-[4px] w-12 rounded" style={{background:t.accent}}/>
+    </> : t.kind === "notes" ? <>
+      <div className="mb-2 h-8 rounded-sm p-2" style={{background:t.accent+"18"}}><div className="h-[5px] w-2/3 rounded" style={{background:t.accent}}/></div>
+      {["AGENDA","DISCUSSION","ACTION ITEMS"].map((s,i)=><div key={s} className="mb-2"><div className="mb-1 text-[5px] font-bold" style={{color:t.accent}}>{s}</div>{line("100%",i*2)}{line("74%",i*2+1)}</div>)}
+    </> : t.kind === "brochure" || t.kind === "newsletter" ? <>
+      <div className="mb-2 h-12 rounded-sm p-2" style={{background:t.accent+"22"}}><div className="mb-1 h-2 w-3/4 rounded" style={{background:t.accent}}/><div className="h-[3px] w-1/2 rounded bg-slate-300"/></div>
+      <div className="grid grid-cols-2 gap-2">{[1,2].map(i=><div key={i}>{line("100%",i)}{line("90%",i+2)}{line("75%",i+4)}</div>)}</div><div className="mt-auto h-1 w-full rounded" style={{background:t.accent}}/>
+    </> : t.kind === "quote" || t.kind === "agreement" ? <>
+      <div className="mb-3 flex justify-between"><div className="h-5 w-12 rounded-sm" style={{background:t.accent+"22"}}/><div className="h-4 w-8 rounded-sm bg-slate-100"/></div>
+      {line("50%",1)}{line("100%",2)}{line("85%",3)}<div className="mt-3 border-t border-slate-200 pt-2">{[1,2,3].map(i=><div key={i} className="mb-2 flex justify-between">{line("48%",i)}{line("22%",i+3)}</div>)}</div>
+    </> : <>
+      <div className="mb-2 text-[7px] font-bold" style={{color:t.accent}}>{t.title.toUpperCase()}</div><div className="mb-2 h-7 rounded-sm" style={{background:t.accent+"20"}}/>
+      {["INTRODUCTION","OVERVIEW","MAIN POINTS","CONCLUSION"].map((s,i)=><div key={s} className="mb-2"><div className="mb-1 text-[5px] font-bold text-slate-600">{s}</div>{line("100%",i*2)}{line("78%",i*2+1)}</div>)}
+    </>}
   </div>;
 }
 
 export function StartScreen({onCreate,onOpen}:{onCreate:(title:string,content:string)=>void;onOpen:(id:string)=>void}) {
   const [query,setQuery]=useState("");
+  const [expanded,setExpanded]=useState<string[]>([]);
   const recent=useRecentFilesStore(s=>s.entries);
   const filtered=useMemo(()=>templates.filter(t=>`${t.title} ${t.style} ${t.category}`.toLowerCase().includes(query.toLowerCase())),[query]);
   const createBlank=()=>onCreate("Untitled","");
   const create=(t:Template)=>onCreate(t.title,documentHtml(t));
-  return <div className="h-full overflow-y-auto bg-[#f3f5f8] text-slate-800"><div className="mx-auto max-w-[1320px] px-8 py-7">
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[11px] font-semibold uppercase tracking-[.18em] text-slate-500">TypoDocs workspace</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Start a new document</h1><p className="mt-1 text-sm text-slate-500">Choose a template or start with a blank page.</p></div><label className="flex h-10 w-full max-w-[290px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 shadow-sm"><Search size={15} className="text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search templates" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/></label></div>
-    <section className="mb-9"><h2 className="mb-4 text-sm font-semibold">Recently used templates</h2><div className="flex flex-wrap gap-5">
-      <button onClick={createBlank} className="group w-[132px] text-left"><div className="flex h-[164px] items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-md"><Plus size={42} className="text-sky-500" strokeWidth={1.5}/></div><span className="mt-2 block text-sm font-medium">Blank document</span></button>
-      {templates.slice(0,4).map((t,i)=><button key={i} onClick={()=>create(t)} className="group w-[132px] text-left"><Preview t={t}/><span className="mt-2 block text-sm font-medium">{t.title}</span><span className="block text-xs text-slate-500">{t.style}</span></button>)}
+  const toggleCategory=(category:string)=>setExpanded(current=>current.includes(category)?current.filter(x=>x!==category):[...current,category]);
+  return <div className="h-full overflow-y-auto bg-[#f3f5f8] text-slate-800"><div className="mx-auto max-w-[1480px] px-7 py-5">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500">TypoDocs workspace</p><h1 className="mt-1 text-[26px] font-semibold tracking-tight">Start a new document</h1><p className="mt-1 text-sm text-slate-500">Choose a template or start with a blank page.</p></div><label className="flex h-10 w-full max-w-[310px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 shadow-sm focus-within:border-slate-400"><Search size={16} className="text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search templates" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/></label></div>
+    <section className="mb-6"><h2 className="mb-3 text-sm font-semibold">Recently used templates</h2><div className="flex flex-wrap gap-5">
+      <button onClick={createBlank} className="group w-[148px] text-left"><div className="flex h-[190px] items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-md"><Plus size={42} className="text-sky-500" strokeWidth={1.5}/></div><span className="mt-2 block text-sm font-medium">Blank document</span></button>
+      {templates.slice(0,4).map((t,i)=><button key={i} onClick={()=>create(t)} className="group w-[148px] text-left"><Preview t={t}/><span className="mt-2 block text-sm font-medium">{t.title}</span><span className="block text-xs text-slate-500">{t.style}</span></button>)}
     </div></section>
-    <section className="mb-9"><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">Recent documents</h2><span className="text-xs text-slate-500">{recent.length} documents</span></div>
-      {recent.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{recent.slice(0,5).map(d=><button key={d.id} onClick={()=>onOpen(d.id)} className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-left shadow-sm hover:shadow-md"><FileText size={22} className="shrink-0 text-slate-400"/><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.title}</span><span className="block text-[11px] text-slate-500">{new Date(d.lastOpenedAt).toLocaleDateString()}</span></span></button>)}</div> : <div className="rounded-lg border border-dashed border-slate-300 bg-white/70 px-4 py-5 text-sm text-slate-500">Your recent documents will appear here.</div>}
+    <section className="mb-7"><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Recent documents</h2><span className="text-xs text-slate-500">{recent.length} documents</span></div>
+      {recent.length ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{recent.slice(0,4).map(d=><button key={d.id} onClick={()=>onOpen(d.id)} className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md"><FileText size={22} className="shrink-0 text-slate-400"/><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.title}</span><span className="block text-[11px] text-slate-500">{new Date(d.lastOpenedAt).toLocaleDateString()}</span></span></button>)}</div> : <div className="rounded-lg border border-dashed border-slate-300 bg-white/70 px-4 py-4 text-sm text-slate-500">Your recent documents will appear here.</div>}
     </section>
-    {categories.map(category=><section key={category} className="mb-9"><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold">{category}</h2><span className="text-xs text-slate-400">{filtered.filter(t=>t.category===category).length} templates</span></div><div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {filtered.filter(t=>t.category===category).map((t,i)=><button key={`${t.title}-${t.style}-${i}`} onClick={()=>create(t)} className="group min-w-0 text-left"><Preview t={t}/><span className="mt-2 block truncate text-xs font-medium">{t.title}</span><span className="block truncate text-[11px] text-slate-500">{t.style}</span></button>)}
-    </div></section>)}
-    {!filtered.length&&<div className="py-16 text-center text-sm text-slate-500">No templates match your search.</div>}
-    <div className="border-t border-slate-200 pt-5 text-xs text-slate-400">TypoDocs document templates</div>
+    {categories.map(category=>{const items=filtered.filter(t=>t.category===category);const showAll=query.length>0||expanded.includes(category);return items.length>0?<section key={category} className="mb-7"><div className="mb-3 flex items-center justify-between"><div className="flex items-baseline gap-3"><h2 className="text-sm font-semibold">{category}</h2><span className="text-xs text-slate-400">{items.length} templates</span></div>{items.length>4&&!query&&<button onClick={()=>toggleCategory(category)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-900">{showAll?"Show less":"View all templates"}{showAll?<ChevronUp size={14}/>:<ChevronDown size={14}/>}</button>}</div><div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      {(showAll?items:items.slice(0,4)).map((t,i)=><button key={`${t.title}-${t.style}-${i}`} onClick={()=>create(t)} className="group min-w-0 text-left"><Preview t={t}/><span className="mt-2 block truncate text-sm font-medium">{t.title}</span><span className="block truncate text-xs text-slate-500">{t.style}</span></button>)}
+    </div></section>:null;})}
+    {!filtered.length&&<div className="py-12 text-center text-sm text-slate-500">No templates match your search.</div>}
+    <div className="border-t border-slate-200 pt-4 text-xs text-slate-400">TypoDocs document templates</div>
   </div></div>;
 }
