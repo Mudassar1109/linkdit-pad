@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import {
   Home, FileText, Layers, Grid2X2, Search, Plus, FolderOpen, Upload,
-  Clock3, ArrowRight, BriefcaseBusiness, Mail, ClipboardList
+  Clock3, ArrowRight, BriefcaseBusiness, Mail, ClipboardList, Bookmark, Trash2, Settings, UserRound
 } from "lucide-react";
 import { openFile } from "@/components/layout/Toolbar";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useRecentFilesStore } from "@/store/useRecentFilesStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
 
 const starterTemplates = [
