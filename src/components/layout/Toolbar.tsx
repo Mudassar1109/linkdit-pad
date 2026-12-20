@@ -384,7 +384,7 @@ function FontSelector() {
             <div ref={fontListRef} className="max-h-56 overflow-y-auto space-y-1">
               {Object.entries(categorizedFonts).map(([cat, fonts]) => (
                 <div key={cat}>
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-1 py-0.5 sticky top-0 bg-popover">
+                  <div className="font-sans text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-1 py-0.5 sticky top-0 bg-popover">
                     {cat}
                   </div>
                   {fonts.map((f) => (
