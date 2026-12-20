@@ -29,20 +29,8 @@ export function useAutoSave() {
   const savingRef = useRef(false);
   const lastErrorTabRef = useRef<string | null>(null);
 
-  // Retire the legacy localStorage-only autosave drafts. They were written under
-  // "autosave:<path>" keys that nothing ever read; the feature now writes to disk.
-  useEffect(() => {
-    try {
-      const stale: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("autosave:")) stale.push(key);
-      }
-      for (const key of stale) localStorage.removeItem(key);
-    } catch {
-      /* ignore storage access errors */
-    }
-  }, []);
+  // Legacy autosave drafts are intentionally preserved. Never purge local
+  // recovery data automatically; users may still need it to recover old work.
 
   useEffect(() => {
     const clearPending = () => {
