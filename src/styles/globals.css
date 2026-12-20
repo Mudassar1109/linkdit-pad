@@ -1646,3 +1646,30 @@ html[data-layout-theme="creative-pro"] .bg-toolbar button:focus-visible {
   .typodocs-workspace > aside nav,
   .typodocs-workspace > aside > div { transition: none; }
 }
+
+
+/* Keep the premium ribbon styling when Focus Mode hides the menu row. */
+html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon {
+  border-color: rgba(183, 148, 255, .12);
+  background: linear-gradient(180deg, rgba(30, 24, 49, .94), rgba(18, 15, 32, .98));
+}
+html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon button {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #c6bdd9;
+  transition: color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon button:hover {
+  color: #fff;
+  background: rgba(139, 92, 246, .19);
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .12);
+}
+html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon button[data-state="on"] {
+  color: #fff;
+  background: linear-gradient(145deg, #8051df, #6336bd);
+  box-shadow: 0 4px 14px rgba(109, 66, 190, .28), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+html[data-layout-theme="creative-pro"] .typodocs-formatting-ribbon [role="separator"] {
+  background: rgba(183, 148, 255, .22);
+}
