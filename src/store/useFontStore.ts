@@ -1283,8 +1283,11 @@ export const useFontStore = create<FontState>((set, get) => ({
     const verdicts: Record<string, FontStatus> = {};
     for (const name of pending) {
       if (WEB_HOSTED_FONTS.has(name)) {
-        // Registers the family and the "available" status on success.
-        await ensureFontAvailable(name, { webHostedOnly: true });
+        // Google catalogue entries are known, valid web-hosted families.
+        // Do not download 170+ font files just to enable the picker: previews
+        // are loaded in small CSS batches, and the selected face is fetched
+        // and verified by handleSelectFont before it is committed.
+        verdicts[name] = "available";
         continue;
       }
       verdicts[name] = isFontAvailable(name) ? "available" : "unavailable";
