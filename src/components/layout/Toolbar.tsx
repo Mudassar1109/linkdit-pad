@@ -1204,7 +1204,7 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
   ];
 
   return (
-    <div className="flex h-9 items-center gap-0.5 px-1.5">
+    <div className="typodocs-menu-bar flex h-9 items-center gap-0.5 px-1.5">
       {menus.map((menu) => (
         <DropdownMenu key={menu.label}>
           <DropdownMenuTrigger asChild>
