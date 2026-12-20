@@ -2052,3 +2052,8 @@ html.dark .typodocs-titlebar .typodocs-utility-button:focus-visible {
 html:not(.dark) .typodocs-toolbar-scroll [role="separator"] {
   background: #E2E8F0 !important;
 }
+
+/* Preserve semantic amber/indigo indicator colors above the generic light sub-bar icon tone. */
+html:not(.dark) .typodocs-pane-subbar span[role="img"] svg {
+  color: inherit !important;
+}
