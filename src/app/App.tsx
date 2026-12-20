@@ -225,9 +225,9 @@ export default function App() {
     if (session && Object.keys(session.tabs).length > 0) {
       restoreSession(session);
       clearSession();
-    } else {
-      openTab({ content: "" });
     }
+    // A fresh launch stays on the Home Workspace until the user chooses
+    // Blank Document, a template, or opens an existing file.
   }, [restoreSession, openTab]);
 
   const handleRestoreSession = () => {
