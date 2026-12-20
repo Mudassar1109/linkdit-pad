@@ -1379,6 +1379,18 @@ function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpe
   );
 }
 
+function RibbonGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex h-[76px] min-w-fit flex-col justify-between border-r border-border/60 px-2 py-1 last:border-r-0">
+      <div className="flex flex-1 items-center justify-center gap-1.5">{children}</div>
+      <div className="pt-1 text-center text-[10px] font-medium tracking-wide text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+const RIBBON_TABS = ["Home", "Insert", "Layout", "References", "Review", "View"] as const;
+type RibbonTab = typeof RIBBON_TABS[number];
+
 function ToolbarActions() {
   const { t } = useI18n();
   const editor = useEditorBridge((s) => s.editor);
@@ -1386,66 +1398,160 @@ function ToolbarActions() {
   const openTab = useEditorStore((s) => s.openTab);
   const toggleSearch = useSearchStore((s) => s.setIsVisible);
   const [screenshotOpen, setScreenshotOpen] = useState(false);
-
+  const [activeTab, setActiveTab] = useState<RibbonTab>("Home");
   const b = (name: string, attrs?: Record<string, string | boolean>) => editor?.isActive(name, attrs) ?? false;
+
+  const openImage = () => {
+    const url = prompt(t("toolbar.insert.enterImageUrl"));
+    if (url) withEditor((e) => e.chain().focus().setImage({ src: url }).run())();
+  };
+  const insertLink = () => {
+    const url = prompt(t("toolbar.insert.enterUrl"));
+    if (url) withEditor((e) => e.chain().focus().setLink({ href: url }).run())();
+  };
+  const showSearch = (replace = false) => {
+    useSearchStore.getState().setShowReplace(replace);
+    toggleSearch(true);
+  };
 
   return (
     <>
-      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1">
-      <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
-      <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
-      <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" isActive={false} onClick={withEditor((e) => e.chain().focus().undo().run())} />
-      <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" isActive={false} onClick={withEditor((e) => e.chain().focus().redo().run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={Scissors} label={t("menu.cut")} shortcut="Ctrl+X" onClick={() => {
-        const ed = useEditorBridge.getState().editor;
-        if (ed) {
-          const { from, to } = ed.state.selection;
-          navigator.clipboard.writeText(ed.state.doc.textBetween(from, to));
-          ed.chain().focus().deleteSelection().run();
-        }
-      }} />
-      <ToolbarButton icon={Copy} label={t("menu.copy")} shortcut="Ctrl+C" onClick={() => {
-        const ed = useEditorBridge.getState().editor;
-        if (ed) {
-          const { from, to } = ed.state.selection;
-          navigator.clipboard.writeText(ed.state.doc.textBetween(from, to));
-        }
-      }} />
-      <ToolbarButton icon={Clipboard} label={t("menu.paste")} shortcut="Ctrl+V" onClick={() => navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); })} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={Bold} label={t("menu.bold")} shortcut="Ctrl+B" isActive={b("bold")} onClick={withEditor((e) => e.chain().focus().toggleBold().run())} />
-      <ToolbarButton icon={Italic} label={t("menu.italic")} shortcut="Ctrl+I" isActive={b("italic")} onClick={withEditor((e) => e.chain().focus().toggleItalic().run())} />
-      <ToolbarButton icon={Underline} label={t("menu.underline")} shortcut="Ctrl+U" isActive={b("underline")} onClick={withEditor((e) => e.chain().focus().toggleUnderline().run())} />
-      <ToolbarButton icon={Strikethrough} label={t("menu.strikethrough")} isActive={b("strike")} onClick={withEditor((e) => e.chain().focus().toggleStrike().run())} />
-      <ToolbarButton icon={Highlighter} label={t("toolbar.highlight")} isActive={b("highlight")} onClick={withEditor((e) => e.chain().focus().toggleHighlight().run())} />
-      <TextColorButton />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <FontSelector />
-      <FontSizeSelector />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
-      <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
-      <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
-      <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} isActive={b("textAlign", { textAlign: "justify" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("justify").run())} />
-      <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
-      <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={List} label={t("toolbar.bulletList")} isActive={b("bulletList")} onClick={withEditor((e) => e.chain().focus().toggleBulletList().run())} />
-      <ToolbarButton icon={ListOrdered} label={t("toolbar.numberList")} isActive={b("orderedList")} onClick={withEditor((e) => e.chain().focus().toggleOrderedList().run())} />
-      <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <TableMenu />
-      <EmojiPicker />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => toggleSearch(true)} />
-      <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => toggleSearch(true)} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} shortcut="Ctrl+Shift+K" onClick={addBookmarkAtCursor} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
-      <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
+      <div className="flex h-9 items-end gap-1 overflow-x-auto border-b border-border/60 bg-toolbar/80 px-3">
+        {RIBBON_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            aria-selected={activeTab === tab}
+            className={`relative h-8 rounded-t-md px-3 text-xs font-medium transition-colors hover:bg-muted/70 ${activeTab === tab ? "bg-background text-primary shadow-[inset_0_2px_0_hsl(var(--primary))]" : "text-muted-foreground"}`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex min-h-[88px] items-stretch overflow-x-auto bg-background/70 px-1.5 py-1">
+        {activeTab === "Home" && (
+          <>
+            <RibbonGroup label="Clipboard">
+              <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
+              <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
+              <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
+              <ToolbarButton icon={Scissors} label={t("menu.cut")} shortcut="Ctrl+X" onClick={() => {
+                const ed = useEditorBridge.getState().editor;
+                if (ed) { const { from, to } = ed.state.selection; void navigator.clipboard.writeText(ed.state.doc.textBetween(from, to)); ed.chain().focus().deleteSelection().run(); }
+              }} />
+              <ToolbarButton icon={Copy} label={t("menu.copy")} shortcut="Ctrl+C" onClick={() => {
+                const ed = useEditorBridge.getState().editor;
+                if (ed) { const { from, to } = ed.state.selection; void navigator.clipboard.writeText(ed.state.doc.textBetween(from, to)); }
+              }} />
+              <ToolbarButton icon={Clipboard} label={t("menu.paste")} shortcut="Ctrl+V" onClick={() => {
+                void navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); });
+              }} />
+              <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" onClick={withEditor((e) => e.chain().focus().undo().run())} />
+              <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" onClick={withEditor((e) => e.chain().focus().redo().run())} />
+            </RibbonGroup>
+            <RibbonGroup label="Font">
+              <FontSelector />
+              <FontSizeSelector />
+              <ToolbarButton icon={Bold} label={t("menu.bold")} shortcut="Ctrl+B" isActive={b("bold")} onClick={withEditor((e) => e.chain().focus().toggleBold().run())} />
+              <ToolbarButton icon={Italic} label={t("menu.italic")} shortcut="Ctrl+I" isActive={b("italic")} onClick={withEditor((e) => e.chain().focus().toggleItalic().run())} />
+              <ToolbarButton icon={Underline} label={t("menu.underline")} shortcut="Ctrl+U" isActive={b("underline")} onClick={withEditor((e) => e.chain().focus().toggleUnderline().run())} />
+              <ToolbarButton icon={Strikethrough} label={t("menu.strikethrough")} isActive={b("strike")} onClick={withEditor((e) => e.chain().focus().toggleStrike().run())} />
+              <ToolbarButton icon={Highlighter} label={t("toolbar.highlight")} isActive={b("highlight")} onClick={withEditor((e) => e.chain().focus().toggleHighlight().run())} />
+              <TextColorButton />
+            </RibbonGroup>
+            <RibbonGroup label="Paragraph">
+              <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
+              <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
+              <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
+              <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} isActive={b("textAlign", { textAlign: "justify" })} onClick={withEditor((e) => e.chain().focus().setTextAlign("justify").run())} />
+              <ToolbarButton icon={List} label={t("toolbar.bulletList")} isActive={b("bulletList")} onClick={withEditor((e) => e.chain().focus().toggleBulletList().run())} />
+              <ToolbarButton icon={ListOrdered} label={t("toolbar.numberList")} isActive={b("orderedList")} onClick={withEditor((e) => e.chain().focus().toggleOrderedList().run())} />
+              <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
+              <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
+              <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
+            </RibbonGroup>
+            <RibbonGroup label="Editing">
+              <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => showSearch(false)} />
+              <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => showSearch(true)} />
+            </RibbonGroup>
+          </>
+        )}
+
+        {activeTab === "Insert" && (
+          <>
+            <RibbonGroup label="Tables & Symbols">
+              <TableMenu />
+              <EmojiPicker />
+              <ToolbarButton icon={Minus} label={t("menu.horizontalRule")} onClick={withEditor((e) => e.chain().focus().setHorizontalRule().run())} />
+            </RibbonGroup>
+            <RibbonGroup label="Illustrations">
+              <ToolbarButton icon={Image} label={t("menu.image")} onClick={openImage} />
+              <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
+            </RibbonGroup>
+            <RibbonGroup label="Links">
+              <ToolbarButton icon={Link} label={t("menu.link")} onClick={insertLink} />
+              <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} onClick={addBookmarkAtCursor} />
+            </RibbonGroup>
+          </>
+        )}
+
+        {activeTab === "Layout" && (
+          <>
+            <RibbonGroup label="Text alignment">
+              <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} onClick={withEditor((e) => e.chain().focus().setTextAlign("left").run())} />
+              <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} onClick={withEditor((e) => e.chain().focus().setTextAlign("center").run())} />
+              <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} onClick={withEditor((e) => e.chain().focus().setTextAlign("right").run())} />
+              <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} onClick={withEditor((e) => e.chain().focus().setTextAlign("justify").run())} />
+            </RibbonGroup>
+            <RibbonGroup label="Indentation">
+              <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
+              <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
+            </RibbonGroup>
+          </>
+        )}
+
+        {activeTab === "References" && (
+          <>
+            <RibbonGroup label="Document references">
+              <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} shortcut="Ctrl+Shift+K" onClick={addBookmarkAtCursor} />
+              <ToolbarButton icon={ListTree} label={t("menu.documentOutline")} onClick={() => useOutlineStore.getState().toggle()} />
+            </RibbonGroup>
+          </>
+        )}
+
+        {activeTab === "Review" && (
+          <>
+            <RibbonGroup label="Proofing & search">
+              <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => showSearch(false)} />
+              <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => showSearch(true)} />
+              <ToolbarButton icon={CaseSensitive} label="Toggle spell check" isActive={useSettingsStore.getState().editor.spellCheck} onClick={() => {
+                const current = useSettingsStore.getState().editor.spellCheck;
+                useSettingsStore.getState().setEditor({ spellCheck: !current });
+              }} />
+            </RibbonGroup>
+            <RibbonGroup label="Document protection">
+              <ToolbarButton icon={LockKeyhole} label={t("menu.lockDocument")} onClick={() => useLockStore.getState().openDialog("lock")} />
+              <ToolbarButton icon={LockKeyholeOpen} label={t("menu.unlockDocument")} onClick={() => useLockStore.getState().openDialog("unlock")} />
+            </RibbonGroup>
+          </>
+        )}
+
+        {activeTab === "View" && (
+          <>
+            <RibbonGroup label="Workspace">
+              <ToolbarButton icon={SquareSplitVertical} label={t("menu.splitRight")} onClick={() => useEditorStore.getState().splitEditor("right")} />
+              <ToolbarButton icon={SquareSplitHorizontal} label={t("menu.splitDown")} onClick={() => useEditorStore.getState().splitEditor("down")} />
+              <ToolbarButton icon={X} label={t("menu.closeSplit")} onClick={() => useEditorStore.getState().closeSplit()} />
+              <ToolbarButton icon={ListTree} label={t("menu.documentOutline")} onClick={() => useOutlineStore.getState().toggle()} />
+            </RibbonGroup>
+            <RibbonGroup label="Document tools">
+              <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
+              <ToolbarButton icon={FileText} label={t("menu.documentProperties")} onClick={() => useCommandPaletteStore.getState().open()} />
+            </RibbonGroup>
+          </>
+        )}
       </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
     </>
