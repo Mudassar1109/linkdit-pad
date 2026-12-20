@@ -111,7 +111,7 @@ const GOOGLE_FONTS_LIST = [
   "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Inter",
   "Noto Sans", "Noto Serif", "Playfair Display", "Source Sans Pro",
   "Nunito", "Raleway", "Ubuntu", "Oswald", "Merriweather",
-  "Noto Nastaliq Urdu", "Noto Kufi Arabic", "Noto Naskh Arabic",
+  "Noto Nastaliq Urdu", "Noto Kufi Arabic", "Noto Naskh Arabic", "Kalam",
   "Cairo", "Readex Pro", "Amiri", "Scheherazade New",
 ];
 
@@ -282,7 +282,7 @@ function FontSelector() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8 font-mono text-xs" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
-          <CaseSensitive size={16} />
+          <span className="text-[13px] font-semibold tracking-tight leading-none">Aa</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-2">
@@ -473,7 +473,7 @@ function FontSizeSelector() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8 text-xs font-bold" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
-          <Type size={16} />
+          <span className="text-[15px] font-semibold leading-none">T</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-28 p-1">
