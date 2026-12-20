@@ -1203,11 +1203,11 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
   ];
 
   return (
-    <div className="flex h-9 items-center gap-0.5 px-1.5">
+    <div className="typodocs-ribbon-tabs flex min-h-10 items-end gap-1 overflow-x-auto px-3 pt-1">
       {menus.map((menu) => (
         <DropdownMenu key={menu.label}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground">
+            <Button variant="ghost" className="h-9 shrink-0 rounded-t-md rounded-b-none border-b-2 border-transparent px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:border-primary/40 hover:bg-muted/50 hover:text-foreground data-[state=open]:border-primary data-[state=open]:bg-background data-[state=open]:text-foreground">
               {menu.label}
             </Button>
           </DropdownMenuTrigger>
@@ -1363,7 +1363,7 @@ function ToolbarActions() {
 
   return (
     <>
-      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1">
+      <div className="typodocs-ribbon-actions flex min-h-[76px] items-center gap-1 overflow-x-auto px-3 py-2">
       <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
       <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
       <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
@@ -1432,10 +1432,10 @@ export function Toolbar() {
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15 }}
-      className="flex flex-col border-b border-border/80 bg-toolbar"
+      className="typodocs-ribbon flex shrink-0 flex-col border-b border-border bg-toolbar shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
     >
       <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
-      <div className="border-t border-border/40">
+      <div className="border-t border-border/70 bg-surface/80">
         <ToolbarActions />
       </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
