@@ -221,9 +221,10 @@ function FontSelector() {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const family = (entry.target as HTMLElement).dataset.fontPreview;
+        const row = entry.target as HTMLElement;
+        const family = row.dataset.fontPreview;
         if (family) {
-          void ensureFontPreviewAvailable(family, family);
+          void ensureFontPreviewAvailable(family, row.dataset.previewText || family);
           observer.unobserve(entry.target);
         }
       }
@@ -485,6 +486,7 @@ function FontItem({
         disabled={!usable}
         title={unavailable ? t("toolbar.fontStatusMissing") : checking ? t("toolbar.detectingFonts") : family}
         data-font-preview={source === "google" ? family : undefined}
+        data-preview-text={source === "google" ? (category === "urdu" ? family + " اردو" : category === "arabic" ? family + " مرحبا" : family) : undefined}
         style={{ fontFamily: `"${family}", ${fallback}` }}
         className={`flex-1 min-w-0 flex flex-col items-start gap-0.5 rounded px-2 py-1 text-left transition-colors ${
           usable
@@ -498,6 +500,11 @@ function FontItem({
           >
             {family}
           </span>
+          {(category === "urdu" || category === "arabic") && (
+            <span className="shrink-0 text-sm leading-5" dir="rtl" lang={category === "urdu" ? "ur" : "ar"}>
+              {category === "urdu" ? "اردو" : "مرحبا"}
+            </span>
+          )}
             {source === "bundled" && (
             <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary font-sans">
               {t("toolbar.fontStatusBundled")}
