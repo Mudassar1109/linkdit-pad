@@ -1610,3 +1610,17 @@ html[data-layout-theme="creative-pro"] .bg-toolbar button:focus-visible {
   outline: 2px solid rgba(167,139,250,.8);
   outline-offset: 2px;
 }
+
+
+/* TypoDocs professional ribbon refinement */
+.typodocs-titlebar { -webkit-app-region: drag; }
+.typodocs-titlebar button { -webkit-app-region: no-drag; }
+.typodocs-ribbon-tabs { scrollbar-width: none; }
+.typodocs-ribbon-tabs::-webkit-scrollbar { display: none; }
+.typodocs-ribbon-actions { scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
+.typodocs-ribbon-actions > * { flex-shrink: 0; }
+.typodocs-ribbon-actions button { border-radius: 6px; }
+@media (max-width: 900px) {
+  .typodocs-ribbon-actions { min-height: 64px; }
+  .typodocs-ribbon-tabs { min-height: 38px; }
+}
