@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAboutStore } from "@/store/useAboutStore";
+import appLogo from "../../../src-tauri/icons/icon-32.png";
 import { useI18n } from "@/store/useI18nStore";
 import {
   APP_VERSION,
@@ -93,6 +94,7 @@ export function AboutDialog() {
                   aria-hidden
                 />
                 <div className="relative flex items-center gap-4 p-6">
+                  <img src={appLogo} alt="TypoDocs" draggable={false} className="h-14 w-14 shrink-0 rounded-xl object-contain ring-1 ring-border/70" />
                   <div className="min-w-0 flex-1">
                     <h2 className="text-2xl font-bold tracking-tight text-foreground">
                       {t("titlebar.appName")}
