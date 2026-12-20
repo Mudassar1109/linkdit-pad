@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { useActiveTab, useEditorStore } from "@/store/useEditorStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
-import { useSettingsStore } from "@/store/useSettingsStore";
 import { useAutosaveStore } from "@/store/useAutosaveStore";
 import { useI18n } from "@/store/useI18nStore";
 import { cn } from "@/lib/utils";
@@ -18,7 +17,6 @@ export function StatusBar() {
   const { t } = useI18n();
   const activeTab = useActiveTab();
   const setMode = useEditorStore((s) => s.setMode);
-  const showStatusBar = useSettingsStore((s) => s.appearance.showStatusBar);
   const autoSaveEnabled = useSettingsStore((s) => s.editor.autoSave);
   const autosaveStatus = useAutosaveStore((s) => s.status);
   const autosaveError = useAutosaveStore((s) => s.error);
@@ -53,7 +51,6 @@ export function StatusBar() {
     lineCount = (content.match(/\n/g) || []).length + 1;
   }
 
-  if (!showStatusBar) return null;
 
   return (
     <motion.div
