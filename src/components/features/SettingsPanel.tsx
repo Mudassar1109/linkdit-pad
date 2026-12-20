@@ -479,7 +479,7 @@ function BackupSettingsSection() {
           description={lastBackupAt ? new Date(lastBackupAt).toLocaleString() : t("settings.backup.noBackupYet")}
         >
           <button
-            onClick={runBackup}
+            onClick={() => runBackup(true)}
             className="flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <DatabaseBackup size={14} />
