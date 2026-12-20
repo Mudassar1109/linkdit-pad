@@ -536,8 +536,8 @@ export const useFontStore = create<FontState>((set, get) => ({
     const verdicts: Record<string, FontStatus> = {};
     for (const name of pending) {
       if (WEB_HOSTED_FONTS.has(name)) {
-        // Registers the family and the "available" status on success.
-        await ensureFontAvailable(name, { webHostedOnly: true });
+        // Google Fonts are loaded only when their picker row enters the
+        // viewport, or when the user explicitly selects that family.
         continue;
       }
       verdicts[name] = isFontAvailable(name) ? "available" : "unavailable";
