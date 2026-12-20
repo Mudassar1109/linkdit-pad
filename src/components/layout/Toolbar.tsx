@@ -1381,7 +1381,7 @@ function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpe
 
 function RibbonGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex h-[76px] min-w-fit flex-col justify-between border-r border-border/60 px-2 py-1 last:border-r-0">
+    <div className="typodocs-ribbon-group flex h-[80px] min-w-fit flex-col justify-between border-r border-border/70 px-2.5 py-1 last:border-r-0">
       <div className="flex flex-1 items-center justify-center gap-1.5">{children}</div>
       <div className="pt-1 text-center text-[10px] font-medium tracking-wide text-muted-foreground">{label}</div>
     </div>
@@ -1416,21 +1416,21 @@ function ToolbarActions() {
 
   return (
     <>
-      <div className="flex h-9 items-end gap-1 overflow-x-auto border-b border-border/60 bg-toolbar/80 px-3">
+      <div className="typodocs-ribbon-tabs flex min-h-10 shrink-0 items-end gap-1 overflow-x-auto border-b border-border/70 bg-toolbar px-3 pt-1">
         {RIBBON_TABS.map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
             aria-selected={activeTab === tab}
-            className={`relative h-8 rounded-t-md px-3 text-xs font-medium transition-colors hover:bg-muted/70 ${activeTab === tab ? "bg-background text-primary shadow-[inset_0_2px_0_hsl(var(--primary))]" : "text-muted-foreground"}`}
+            className={`typodocs-ribbon-tab relative h-9 shrink-0 rounded-t-md border-b-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-muted/70 ${activeTab === tab ? "border-primary bg-background text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
             {tab}
           </button>
         ))}
       </div>
 
-      <div className="flex min-h-[88px] items-stretch overflow-x-auto bg-background/70 px-1.5 py-1">
+      <div className="typodocs-ribbon-content flex min-h-[94px] shrink-0 items-stretch overflow-x-auto bg-background px-2 py-1.5">
         {activeTab === "Home" && (
           <>
             <RibbonGroup label="Clipboard">
