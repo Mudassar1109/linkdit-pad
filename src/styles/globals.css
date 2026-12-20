@@ -1800,12 +1800,14 @@ html:not(.dark) .typodocs-status-scroll {
   border-top: 1px solid var(--td-light-border) !important;
   color: #4B5563 !important;
 }
-html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saved"] {
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saved"],
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="idle"] {
   background: #DCFCE7 !important;
   border-color: #BBF7D0 !important;
   color: #15803D !important;
 }
-html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saved"] > span:first-child {
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saved"] > span:first-child,
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="idle"] > span:first-child {
   background: #15803D !important;
 }
 

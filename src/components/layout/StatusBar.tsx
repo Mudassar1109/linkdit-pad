@@ -86,6 +86,7 @@ export function StatusBar() {
                   ? "border-danger/40 bg-danger/10 text-danger"
                   : "border-success/40 bg-success/10 text-success"
           )}
+          data-status={autosaveStatus}
           title={
             autosaveStatus === "error" && autosaveError
               ? t("status.autoSaveFailedHelp", { error: autosaveError })

@@ -148,6 +148,7 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
   }, [commitRename, cancelRename]);
 
   useEffect(() => {
+    if (focusMode) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "F2") return;
       const target = e.target as HTMLElement | null;
@@ -162,7 +163,7 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [renamingId, startRename]);
+  }, [focusMode, renamingId, startRename]);
 
   // Focus Mode removes the tab strip to give the document the full vertical canvas.
   if (focusMode || !group) return null;
