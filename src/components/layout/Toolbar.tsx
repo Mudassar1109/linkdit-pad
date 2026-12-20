@@ -75,7 +75,9 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
             onClick();
           }}
           data-state={isActive ? "on" : "off"}
-          className="h-[34px] w-[34px] shrink-0 rounded-lg text-foreground transition-all duration-150 hover:bg-primary/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
+          aria-label={label}
+          title={shortcut ? `${label} (${shortcut})` : label}
+          className="h-[34px] w-[34px] shrink-0 rounded-lg text-foreground transition-all duration-150 hover:bg-primary/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
         >
           <Icon size={17} strokeWidth={2.1} />
         </Button>
@@ -282,7 +284,7 @@ function FontSelector() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 font-mono text-xs" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 font-mono text-xs focus-visible:ring-2 focus-visible:ring-primary/70" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
           <CaseSensitive size={16} />
         </Button>
       </PopoverTrigger>
@@ -473,7 +475,7 @@ function FontSizeSelector() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-xs font-bold" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-xs font-bold focus-visible:ring-2 focus-visible:ring-primary/70" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
           <Type size={16} />
         </Button>
       </PopoverTrigger>
@@ -503,7 +505,7 @@ function EmojiPicker() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
+        <Button variant="ghost" size="icon" aria-label="Insert emoji" title="Insert emoji" className="h-8 w-8 focus-visible:ring-2 focus-visible:ring-primary/70">
           <Smile size={16} />
         </Button>
       </PopoverTrigger>
@@ -572,7 +574,7 @@ function TextColorButton() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" data-state={isActive ? "on" : "off"} className="h-[30px] w-[30px] rounded-lg data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm">
+        <Button variant="ghost" size="icon" data-state={isActive ? "on" : "off"} aria-label={t("toolbar.textColor")} title={t("toolbar.textColor")} className="h-[30px] w-[30px] rounded-lg focus-visible:ring-2 focus-visible:ring-primary/70 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm">
           <Palette size={16} />
         </Button>
       </PopoverTrigger>
@@ -596,7 +598,7 @@ function TableMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
+        <Button variant="ghost" size="icon" aria-label={t("toolbar.table.insert3x3")} title={t("toolbar.table.insert3x3")} className="h-8 w-8 focus-visible:ring-2 focus-visible:ring-primary/70">
           <Table size={16} />
         </Button>
       </DropdownMenuTrigger>
@@ -1204,11 +1206,11 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
   ];
 
   return (
-    <div className="typodocs-menu-bar flex h-9 items-center gap-0.5 px-1.5">
+    <div className="typodocs-menu-bar flex h-9 items-center gap-0.5 px-1.5" role="menubar" aria-label="Application menu">
       {menus.map((menu) => (
         <DropdownMenu key={menu.label}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground">
+            <Button variant="ghost" className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70">
               {menu.label}
             </Button>
           </DropdownMenuTrigger>
@@ -1364,11 +1366,11 @@ function ToolbarActions() {
 
   return (
     <>
-      <div className="typodocs-toolbar-scroll flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden whitespace-nowrap px-2 py-1 [&>*]:shrink-0">
+      <div className="typodocs-toolbar-scroll flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden whitespace-nowrap px-2 py-1 [&>*]:shrink-0" role="toolbar" aria-label="Formatting toolbar">
       <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
       <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
       <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
+      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" isActive={false} onClick={withEditor((e) => e.chain().focus().undo().run())} />
       <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" isActive={false} onClick={withEditor((e) => e.chain().focus().redo().run())} />
       <Separator orientation="vertical" className="mx-1.5 h-5 rounded-full bg-border/60" />
