@@ -179,16 +179,14 @@ function FontSelector() {
       });
     }
     if (category === "google") {
-      return GOOGLE_FONTS_LIST.filter((f) =>
-        !search || f.toLowerCase().includes(search.toLowerCase())
-      ).map((family) =>
-        // A family we already ship keeps its bundled badge instead of claiming
-        // it still needs a Google Fonts round trip.
-        allFonts.find((f) => f.family === family) ?? {
-          family,
-          category: "sans-serif" as FontEntry["category"],
-          source: "google" as FontEntry["source"],
-        }
+      return GOOGLE_FONT_CATALOG.filter((font) =>
+        !search || font.family.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+    if (category === "english") {
+      return allFonts.filter((font) =>
+        font.category !== "urdu" && font.category !== "arabic" && font.category !== "other" &&
+        (!search || font.family.toLowerCase().includes(search.toLowerCase()))
       );
     }
     return allFonts.filter((f) => {
@@ -333,7 +331,7 @@ function FontSelector() {
                         isFav={isFavorite(f.family)}
                         onSelect={() => handleSelectFont(f.family)}
                         onToggleFav={() => toggleFavoriteFont(f.family)}
-                        status={fontStatus[f.family]}
+                        status={f.source === "google" ? "available" : fontStatus[f.family]}
                         source={f.source}
                       />
                       {f.source === "imported" && (
