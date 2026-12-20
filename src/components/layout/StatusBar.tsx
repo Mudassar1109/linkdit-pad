@@ -108,7 +108,7 @@ export function StatusBar() {
         <span className="w-px h-3.5 bg-border/60" />
         <span className="tabular-nums" title={keywordSummary ? `Top keywords · ${keywordSummary}` : "Top keywords"}>{readingMinutes} min read</span>
         <span className="tabular-nums">{paragraphs} paragraphs</span>
-        <span className="tabular-nums">{sentences} sentences</span>\n        <span className="w-px h-3.5 bg-border/60" />\n        <span className="tabular-nums" title={keywordSummary ? `Top keywords · ${keywordSummary}` : "Top keywords"}>{readingMinutes} min read</span>\n        <span className="tabular-nums">{paragraphs} paragraphs</span>\n        <span className="tabular-nums">{sentences} sentences</span>
+        <span className="tabular-nums">{sentences} sentences</span>
       </div>
 
       <div className="typodocs-status-meta flex shrink-0 items-center gap-2.5 whitespace-nowrap">
