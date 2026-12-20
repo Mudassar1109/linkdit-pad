@@ -86,32 +86,35 @@ function persistBackups(map: Record<string, BackupEntry[]>): void {
   } catch {}
 }
 
+let diskBackupWriteQueue: Promise<void> = Promise.resolve();
+
 async function writeDiskBackup(
   backups: Record<string, BackupEntry[]>,
   settings: BackupSettings
 ): Promise<void> {
-  try {
-    if (!("__TAURI_INTERNALS__" in window)) return;
-    const { appDataDir } = await import("@tauri-apps/api/path");
-    const { mkdir, writeTextFile } = await import("@tauri-apps/plugin-fs");
-    const dir = await appDataDir();
-    const separator = dir.endsWith("/") || dir.endsWith("\\") ? "" : "/";
-    const backupsDir = `${dir}${separator}backups`;
+  const write = async () => {
     try {
-      await mkdir(backupsDir, { recursive: true });
-    } catch (error) {
-      // Continue to the write attempt; an existing directory is expected.
-      if (!(error instanceof Error) || !/exist|already/i.test(error.message)) throw error;
+      if (!("__TAURI_INTERNALS__" in window)) return;
+      const { appDataDir } = await import("@tauri-apps/api/path");
+      const { mkdir, writeTextFile } = await import("@tauri-apps/plugin-fs");
+      const dir = await appDataDir();
+      const separator = dir.endsWith("/") || dir.endsWith("\\") ? "" : "/";
+      const backupsDir = `${dir}${separator}backups`;
+      try {
+        await mkdir(backupsDir, { recursive: true });
+      } catch (error) {
+        if (!(error instanceof Error) || !/exist|already/i.test(error.message)) throw error;
+      }
+      await writeTextFile(
+        `${backupsDir}/typodocs-backups.json`,
+        JSON.stringify({ createdAt: new Date().toISOString(), settings, backups })
+      );
+    } catch {
+      // Local browser storage remains available if disk backup cannot be written.
     }
-    await writeTextFile(
-      `${backupsDir}/typodocs-backups.json`,
-      JSON.stringify({
-        createdAt: new Date().toISOString(),
-        settings,
-        backups,
-      })
-    );
-  } catch {}
+  };
+  diskBackupWriteQueue = diskBackupWriteQueue.then(write, write);
+  await diskBackupWriteQueue;
 }
 
 interface BackupState {
