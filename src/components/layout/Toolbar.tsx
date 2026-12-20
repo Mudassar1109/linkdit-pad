@@ -74,9 +74,9 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
             onClick();
           }}
           data-state={isActive ? "on" : "off"}
-          className="h-[30px] w-[30px] rounded-lg transition-all duration-150 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
+          className="h-[34px] w-[34px] shrink-0 rounded-lg text-foreground/85 transition-all duration-150 hover:bg-primary/12 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
         >
-          <Icon size={16} />
+          <Icon size={17} strokeWidth={2.1} />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom">
@@ -1363,7 +1363,7 @@ function ToolbarActions() {
 
   return (
     <>
-      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1">
+      <div className="typodocs-toolbar-scroll flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden whitespace-nowrap px-2 py-1 [&>*]:shrink-0">
       <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
       <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
       <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
@@ -1424,7 +1424,7 @@ function ToolbarActions() {
   );
 }
 
-export function Toolbar() {
+export function Toolbar({ hideMenuBar = false }: { hideMenuBar?: boolean }) {
   const [propertiesOpen, setPropertiesOpen] = useState(false);
   const [proToolsOpen, setProToolsOpen] = useState(false);
   return (
@@ -1434,7 +1434,7 @@ export function Toolbar() {
       transition={{ duration: 0.15 }}
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
-      <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
+      {!hideMenuBar && <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />}
       <div className="border-t border-border/40">
         <ToolbarActions />
       </div>
