@@ -70,6 +70,22 @@ function persistSettings(settings: BackupSettings, lastBackupAt: number | null):
   } catch {}
 }
 
+function parseBackupMap(value: unknown): Record<string, BackupEntry[]> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result: Record<string, BackupEntry[]> = {};
+  for (const [tabId, entries] of Object.entries(value)) {
+    if (!Array.isArray(entries)) continue;
+    result[tabId] = entries.filter((entry): entry is BackupEntry => {
+      if (!entry || typeof entry !== "object") return false;
+      const item = entry as Partial<BackupEntry>;
+      return typeof item.id === "string" && typeof item.tabId === "string" &&
+        typeof item.title === "string" && typeof item.content === "string" &&
+        typeof item.mode === "string" && typeof item.createdAt === "string";
+    });
+  }
+  return result;
+}
+
 function persistBackups(map: Record<string, BackupEntry[]>): void {
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(map));
@@ -112,8 +128,9 @@ interface BackupState {
   open: () => void;
   close: () => void;
   setSettings: (partial: Partial<BackupSettings>) => void;
-  runBackup: () => void;
-  restoreBackup: (backupId: string) => void;
+  runBackup: (force?: boolean) => void;
+  recoverDiskBackup: () => Promise<void>;
+  restoreBackup: (backupId: string) => boolean;
   deleteBackup: (backupId: string) => void;
   getTabBackups: (tabId: string) => BackupEntry[];
 }
@@ -142,8 +159,8 @@ export const useBackupStore = create<BackupState>((set, get) => ({
       return { settings: next };
     }),
 
-  runBackup: () => {
-    if (!get().settings.enabled) return;
+  runBackup: (force = false) => {
+    if (!force && !get().settings.enabled) return;
     useEditorStore.getState().commitFocusedPaneToTab();
     const { tabs } = useEditorStore.getState();
     const now = new Date().toISOString();
@@ -183,24 +200,56 @@ export const useBackupStore = create<BackupState>((set, get) => ({
     }
   },
 
+  recoverDiskBackup: async () => {
+    try {
+      if (!("__TAURI_INTERNALS__" in window)) return;
+      const { appDataDir } = await import("@tauri-apps/api/path");
+      const { readTextFile } = await import("@tauri-apps/plugin-fs");
+      const dir = await appDataDir();
+      const separator = dir.endsWith("/") || dir.endsWith("\\\\") ? "" : "/";
+      const backupPath = dir + separator + "backups/typodocs-backups.json";
+      const raw = await readTextFile(backupPath);
+      const parsed = JSON.parse(raw) as { backups?: unknown };
+      const diskBackups = parseBackupMap(parsed.backups);
+      const merged: Record<string, BackupEntry[]> = { ...get().backups };
+      let recovered = 0;
+      for (const [tabId, diskEntries] of Object.entries(diskBackups)) {
+        const known = new Set((merged[tabId] ?? []).map((entry) => entry.id));
+        const additions = diskEntries.filter((entry) => !known.has(entry.id));
+        recovered += additions.length;
+        if (additions.length > 0) {
+          merged[tabId] = [...(merged[tabId] ?? []), ...additions]
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+            .slice(0, MAX_BACKUPS_PER_TAB);
+        }
+      }
+      if (recovered > 0) {
+        set({ backups: merged });
+        persistBackups(merged);
+      }
+    } catch {
+      // A missing or unreadable disk backup is normal on first launch.
+    }
+  },
+
   restoreBackup: (backupId) => {
     const entry = Object.values(get().backups)
       .flat()
       .find((b) => b.id === backupId);
-    if (!entry) return;
+    if (!entry) return false;
     const { tabs, openTab, renameTab, updateContent } = useEditorStore.getState();
     if (tabs[entry.tabId]) {
       if (useLockStore.getState().isLocked(entry.tabId)) {
         useToastStore.getState().show("error", useI18nStore.getState().t("menu.lockedReadOnly"));
-        return;
+        return false;
       }
       updateContent(entry.tabId, entry.content);
-      useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.restored"));
     } else {
       const tabId = openTab({ content: entry.content, mode: entry.mode as EditorTab["mode"] });
       renameTab(tabId, entry.title);
-      useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.restored"));
     }
+    useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.restored"));
+    return true;
   },
 
   deleteBackup: (backupId) => {
