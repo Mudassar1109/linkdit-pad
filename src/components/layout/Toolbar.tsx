@@ -117,6 +117,7 @@ function FontSelector() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [googleInput, setGoogleInput] = useState("");
+  const [selectedFont, setSelectedFont] = useState("Aptos (Body)");
 
   const systemFonts = useFontStore((s) => s.systemFonts);
 
@@ -229,6 +230,7 @@ function FontSelector() {
   }, [category, search, displayFonts.length]);
 
   const handleSelectFont = (family: string) => {
+    setSelectedFont(family);
     // Never apply a mark that no font file backs: the editor would store
     // `font-family: "X"` and the browser would paint a different font, which
     // reads as "the font button is broken". Say plainly that the file is
@@ -303,8 +305,9 @@ function FontSelector() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 font-mono text-xs" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
-          <ALargeSmall size={17} />
+        <Button variant="outline" size="sm" className="h-8 w-[150px] justify-between gap-2 px-2 font-normal" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
+          <span className="truncate">{selectedFont}</span>
+          <ChevronDown size={13} className="shrink-0 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-2">
@@ -497,11 +500,13 @@ const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 42, 48
 
 function FontSizeSelector() {
   const { t } = useI18n();
+  const [selectedSize, setSelectedSize] = useState(12);
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-xs font-bold" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
-          <Type size={16} />
+        <Button variant="outline" size="sm" className="h-8 w-[64px] justify-between gap-1 px-2 font-normal" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
+          <span>{selectedSize}</span>
+          <ChevronDown size={13} className="shrink-0 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-28 p-1">
@@ -512,6 +517,7 @@ function FontSizeSelector() {
               onClick={() => {
                 const editor = useEditorBridge.getState().editor;
                 if (editor) editor.chain().focus().setFontSize(`${size}px`).run();
+                setSelectedSize(size);
               }}
               className="flex w-full items-center justify-center rounded px-2 py-1 text-sm hover:bg-muted"
             >
