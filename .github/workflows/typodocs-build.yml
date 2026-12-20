@@ -16,6 +16,7 @@ on:
       - feature/phase-1-core-parity
       - feature/typodocs-google-font-library
       - fix/typodocs-deep-audit-preserve-fonts
+      - fix/typodocs-isolated-paragraph-list-formatting
   pull_request:
     branches:
       - master
