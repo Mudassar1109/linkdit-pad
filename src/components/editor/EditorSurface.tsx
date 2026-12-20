@@ -87,7 +87,7 @@ function EditorPaneView({
       role="group"
       aria-label={`${paneName} - ${tab.meta.title}`}
     >
-      <div className="typodocs-pane-subbar flex h-9 shrink-0 items-center gap-2 border-b border-border/70 bg-surface/70 px-3">
+      <div className="typodocs-pane-subbar flex h-9 shrink-0 items-center gap-2 border-b border-[#E2E4E9] bg-surface/70 px-3 dark:border-slate-700/60">
         <FolderOpen size={12} className="shrink-0 text-muted-foreground/70" />
         <select
           value={tab.meta.id}
@@ -106,8 +106,9 @@ function EditorPaneView({
           <Tooltip>
             <TooltipTrigger asChild>
               <span
-                className="flex h-5 w-5 items-center justify-center text-muted-foreground"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 ring-1 ring-inset ring-amber-500/25 transition-colors dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-300/25"
                 aria-label={t("editor.pane.locked")}
+                title={t("editor.pane.locked")}
               >
                 <Lock size={12} />
               </span>
@@ -157,8 +158,8 @@ function EditorPaneView({
           />
         )}
         {paneIsEmpty && !hintDismissed && !locked && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-start justify-start px-8 py-10 text-left sm:px-12 sm:py-12">
-            <div className="relative flex flex-col items-start">
+          <div className="typodocs-editor-empty-overlay pointer-events-none absolute inset-0 flex flex-col items-start justify-start px-8 py-10 text-left sm:px-12 sm:py-12">
+            <div className="typodocs-editor-empty-content relative flex flex-col items-start">
               <div
                 className="absolute -inset-16 -z-10 rounded-full opacity-40 blur-3xl"
                 style={{
