@@ -113,24 +113,45 @@ function googleFontsHref(family: string): string {
 
 function injectGoogleStylesheet(family: string): Promise<void> {
   const selector = `link[data-lpd-font="${CSS.escape(family)}"]`;
-  const existing = document.head.querySelector(selector) as
+  let existing = document.head.querySelector(selector) as
     | HTMLLinkElement
     | null;
+
+  if (existing?.sheet || existing?.dataset.lpdFontState === "loaded") {
+    return Promise.resolve();
+  }
+
+  // A previous request may have failed after its error event was dispatched.
+  // Remove that stale link so a later preview/selection can retry cleanly.
+  if (existing?.dataset.lpdFontState === "error") {
+    existing.remove();
+    existing = null;
+  }
+
   if (existing) {
-    // A stylesheet still parsing has no fonts registered yet, so wait for it.
-    if (existing.sheet) return Promise.resolve();
     return new Promise<void>((resolve) => {
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => resolve(), { once: true });
+      const finish = () => resolve();
+      existing.addEventListener("load", finish, { once: true });
+      existing.addEventListener("error", finish, { once: true });
+      // Close the small race where the stylesheet finishes as listeners attach.
+      if (existing?.sheet || existing?.dataset.lpdFontState === "loaded") finish();
     });
   }
+
   const link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = googleFontsHref(family);
   link.dataset.lpdFont = family;
+  link.dataset.lpdFontState = "loading";
   const loaded = new Promise<void>((resolve) => {
-    link.addEventListener("load", () => resolve(), { once: true });
-    link.addEventListener("error", () => resolve(), { once: true });
+    link.addEventListener("load", () => {
+      link.dataset.lpdFontState = "loaded";
+      resolve();
+    }, { once: true });
+    link.addEventListener("error", () => {
+      link.dataset.lpdFontState = "error";
+      resolve();
+    }, { once: true });
   });
   document.head.appendChild(link);
   return loaded;
