@@ -1946,6 +1946,6 @@ html:not(.dark) .typodocs-menu-bar button[data-state="open"] {
 html.dark .typodocs-pane-subbar > svg {
   color: #AAB6C8 !important;
 }
-html.dark .typodocs-app-shell[data-focus-mode="true"] .typodocs-status-scroll {
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-status-scroll {
   opacity: 1;
 }
