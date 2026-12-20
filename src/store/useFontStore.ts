@@ -241,8 +241,14 @@ export async function ensureFontAvailable(
   if (!name) return false;
   // A bundled family is already local; never spend a network round trip on it.
   if (BUNDLED_FAMILY_SET.has(name)) return loadBundledFont(name);
-  if (isFontAvailable(name)) return true;
-  if (options.webHostedOnly && !WEB_HOSTED_FONTS.has(name)) return false;
+
+  // A preview stylesheet contains only the glyphs in the font's display name.
+  // Known Google families must therefore receive the full stylesheet even if
+  // the subset preview already makes the family appear available to the probe.
+  if (!WEB_HOSTED_FONTS.has(name)) {
+    if (options.webHostedOnly) return false;
+    if (isFontAvailable(name)) return true;
+  }
 
   const inFlight = pendingLoads.get(name);
   if (inFlight) return inFlight;
