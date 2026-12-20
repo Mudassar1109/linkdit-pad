@@ -68,6 +68,10 @@ export default function App() {
   const settingsOpen = useSettingsStore((s) => s.isOpen);
   const closeSettings = useSettingsStore((s) => s.close);
   const sidebarVisible = useEditorStore((s) => s.sidebarVisible);
+  const hasActiveDocument = useEditorStore((s) => {
+    const activeId = s.groups[s.activeGroupId]?.activeTabId;
+    return Boolean(activeId && s.tabs[activeId]);
+  });
   const toggleSidebar = useEditorStore((s) => s.toggleSidebar);
   const outlineOpen = useOutlineStore((s) => s.isOpen);
 
@@ -425,7 +429,7 @@ export default function App() {
         <Toolbar />
         <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
-            {sidebarVisible && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
+            {sidebarVisible && hasActiveDocument && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
           </AnimatePresence>
           <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
             <EditorTabs />
