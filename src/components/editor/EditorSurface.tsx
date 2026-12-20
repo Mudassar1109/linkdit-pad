@@ -145,9 +145,9 @@ function EditorPaneView({
 
       <div className="relative flex-1 min-h-0 editor-canvas">
         {tab.mode === "code" ? (
-          <CodeEditor content={paneContent} direction={tab.meta.direction} onChange={onChange} fileId={tab.meta.id} editable={!locked}/>
+          <CodeEditor key={tab.meta.id} content={paneContent} direction={tab.meta.direction} onChange={onChange} fileId={tab.meta.id} editable={!locked}/>
         ) : tab.mode === "markdown" ? (
-          <MarkdownEditor content={paneContent} direction={tab.meta.direction} onChange={onChange} fileId={tab.meta.id} editable={!locked}/>
+          <MarkdownEditor key={tab.meta.id} content={paneContent} direction={tab.meta.direction} onChange={onChange} fileId={tab.meta.id} editable={!locked}/>
         ) : isRich ? (
           <RichTextEditor
             content={paneContent}
