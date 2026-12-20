@@ -404,7 +404,11 @@ export default function App() {
       if (ctrl && e.shiftKey && e.key === "K") { e.preventDefault(); addBookmarkAtCursor(); return; }
       if (ctrl && e.key === "f") { e.preventDefault(); toggleSearch(true); return; }
       if (ctrl && e.key === "h") { e.preventDefault(); toggleSearch(true); return; }
-      if (e.key === "Escape") {\n        if (focusMode) { e.preventDefault(); setFocusMode(false); return; }\n        toggleCommandPalette();\n        return;\n      }
+      if (e.key === "Escape") {
+        if (focusMode) { e.preventDefault(); setFocusMode(false); return; }
+        toggleCommandPalette();
+        return;
+      }
       if (ctrl && e.key === ",") { e.preventDefault(); useSettingsStore.getState().toggle(); return; }
     };
     window.addEventListener("keydown", handler);
