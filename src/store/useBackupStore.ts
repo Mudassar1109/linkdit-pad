@@ -254,16 +254,15 @@ export const useBackupStore = create<BackupState>((set, get) => ({
   },
 
   deleteBackup: (backupId) => {
-    set((s) => {
-      const next: Record<string, BackupEntry[]> = {};
-      for (const [tabId, list] of Object.entries(s.backups)) {
-        const filtered = list.filter((b) => b.id !== backupId);
-        if (filtered.length > 0) next[tabId] = filtered;
-      }
-      persistBackups(next);
-      void writeDiskBackup(next, s.settings);
-      return { backups: next };
-    });
+    const state = get();
+    const next: Record<string, BackupEntry[]> = {};
+    for (const [tabId, list] of Object.entries(state.backups)) {
+      const filtered = list.filter((b) => b.id !== backupId);
+      if (filtered.length > 0) next[tabId] = filtered;
+    }
+    persistBackups(next);
+    set({ backups: next });
+    void writeDiskBackup(next, state.settings);
   },
 
   getTabBackups: (tabId) => get().backups[tabId] ?? [],
