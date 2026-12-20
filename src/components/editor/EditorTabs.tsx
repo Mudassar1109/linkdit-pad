@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useLockStore } from "@/store/useLockStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
-import { saveFile } from "@/components/layout/Toolbar";
+import { saveFocusedDocument } from "@/lib/saveDocument";
 import { moveTabToTrash } from "@/lib/trash";
 import { useI18n } from "@/store/useI18nStore";
 import {
@@ -51,20 +51,25 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
     el.scrollBy({ left: dir * 150, behavior: "smooth" });
   }, []);
 
-  const handleClose = useCallback(async (e: React.MouseEvent, tabId: string) => {
-    e.stopPropagation();
+  const handleClose = useCallback(async (tabId: string) => {
     const tab = tabs[tabId];
-    if (tab?.meta.isDirty) {
+    if (!tab) return;
+    if (tab.meta.isDirty) {
       const action = await useConfirmStore.getState().show(
-        t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title })
+        t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title }),
+        tabId
       );
       if (action === "cancel") return;
       if (action === "save") {
-        await saveFile();
+        // Save the requested tab, not whichever tab happened to be focused.
+        const groupId = tab.groupId;
+        setActiveTab(groupId, tabId);
+        const outcome = await saveFocusedDocument();
+        if (outcome.status !== "saved" && outcome.status !== "not-dirty") return;
       }
     }
     closeTab(tabId);
-  }, [closeTab, tabs, t]);
+  }, [closeTab, tabs, t, setActiveTab]);
 
   const handleDuplicate = useCallback((tabId: string) => {
     const tab = tabs[tabId];
@@ -241,7 +246,7 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                       <span className="truncate max-w-[100px]">{tab.meta.title}</span>
                     )}
                     {isTabLocked(tabId) && (
-                      <Lock size={10} className="shrink-0 text-muted-foreground/70" aria-label={t("tabs.documentLocked")} title="Read-Only" />
+                      <Lock size={10} className="shrink-0 text-muted-foreground/70" aria-label={t("tabs.documentLocked")} title={t("tabs.documentLocked")} />
                     )}
                     {tab.meta.isDirty && (
                       <span
@@ -253,7 +258,7 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                     )}
                     <button
                       aria-label={t("tabs.closeTabTitle", { title: tab.meta.title })}
-                      onClick={(e) => handleClose(e, tabId)}
+                      onClick={(e) => { e.stopPropagation(); void handleClose(tabId); }}
                       className={cn(
                         "ml-auto shrink-0 rounded-md p-0.5 text-muted-foreground/50 transition-colors",
                         "hover:bg-danger/15 hover:text-danger",
@@ -265,7 +270,7 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                   </motion.div>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
-                  <ContextMenuItem onClick={() => closeTab(tabId)}>{t("tabs.closeTab")}</ContextMenuItem>
+                  <ContextMenuItem onClick={() => { void handleClose(tabId); }}>{t("tabs.closeTab")}</ContextMenuItem>
                   <ContextMenuItem onClick={() => handleCloseOthers(tabId)}>{t("tabs.closeOthers")}</ContextMenuItem>
                   <ContextMenuItem onClick={handleCloseAll}>{t("tabs.closeAll")}</ContextMenuItem>
                   <ContextMenuSeparator />
