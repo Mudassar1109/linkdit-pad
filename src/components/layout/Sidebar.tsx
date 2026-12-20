@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Home, Clock, Bookmark, Search, Trash2,
-  Command, Settings, Info, ChevronLeft, ChevronRight,
+  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,15 @@ import { Separator } from "@/components/ui/separator";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useAboutStore } from "@/store/useAboutStore";
+import { useAuthStore } from "@/store/useAuthStore";
+import { getAvatarUrl, getDisplayName } from "@/lib/auth/client";
 import { useI18n } from "@/store/useI18nStore";
 import { RecentDocuments } from "@/components/documents/RecentDocuments";
 import { BookmarksPanel } from "@/components/bookmarks/BookmarksPanel";
 import { SearchPanel } from "@/components/search/SearchPanel";
 import { TrashPanel } from "@/components/trash/TrashPanel";
+
+interface SidebarProps { onOpenProfile: () => void; }
 
 interface SidebarNavItem {
   id: string;
@@ -54,6 +58,12 @@ const SYS_NAV: SidebarNavItem[] = [
     icon: Info,
     action: () => useAboutStore.getState().open(),
   },
+  {
+    id: "profile",
+    labelKey: "sidebar.profile",
+    icon: UserRound,
+
+  },
 ];
 
 const MIN_WIDTH = 430;
@@ -74,7 +84,10 @@ function NavItemButton({
 }) {
   const Icon = item.icon;
   const { t } = useI18n();
-  const label = t(item.labelKey);
+  const authUser = useAuthStore((state) => state.user);
+  const profileAvatar = item.id === "profile" && authUser ? getAvatarUrl(authUser) : null;
+  const profileInitial = authUser ? getDisplayName(authUser).slice(0, 1).toUpperCase() : "";
+  const label = item.id === "profile" && authUser ? getDisplayName(authUser) : t(item.labelKey);
   const tooltip = item.tooltipKey ? t(item.tooltipKey) : label;
   if (collapsed) {
     return (
@@ -85,13 +98,13 @@ function NavItemButton({
             onClick={onSelect}
             data-active={isActive}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-primary/15 text-primary shadow-glow-sm"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
           >
-            <Icon size={16} />
+            {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <Icon size={16} />}
           </button>
         </TooltipTrigger>
         <TooltipContent side="right">{tooltip}</TooltipContent>
@@ -114,14 +127,14 @@ function NavItemButton({
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
-          <Icon
+          {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <Icon
             size={16}
             className={cn(
               "shrink-0 transition-colors duration-150",
               isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground"
             )}
-          />
-          <span className="truncate">{label}</span>
+          />}
+          <span className="truncate">{item.id === "profile" && authUser ? "Profile" : label}</span>
           {isActive && (
             <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-glow-sm" aria-hidden />
           )}
@@ -132,7 +145,7 @@ function NavItemButton({
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ onOpenProfile }: SidebarProps) {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState("recent");
   const [leftCollapsed, setLeftCollapsed] = useState(true);
@@ -167,6 +180,7 @@ export function Sidebar() {
 
   const handleSelect = useCallback(
     (item: SidebarNavItem) => {
+      if (item.id === "profile") { onOpenProfile(); return; }
       if (item.action) {
         item.action();
         return;
@@ -235,6 +249,13 @@ export function Sidebar() {
     >
       {!leftCollapsed ? (
         <nav className="flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
+          <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-border px-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-bold tracking-tight text-foreground">TypoDocs</p>
+              <p className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Writing workspace</p>
+            </div>
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,.12)]" title="Workspace ready" />
+          </div>
           <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {t("sidebar.navigation")}

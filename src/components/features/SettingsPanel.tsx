@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup, Sun, Moon, Check } from "lucide-react";
+import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup, Sun, Moon, Check, Lock } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useBackupStore } from "@/store/useBackupStore";
 import { useThemeStore } from "@/store/useThemeStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { LANGUAGES } from "@/i18n/languages";
 import { THEMES, ACCENTS, getAccentById } from "@/features/theme/themes";
+import type { LayoutThemeId } from "@/types/theme";
 import { cn } from "@/lib/utils";
 
 interface SettingsDialogProps {
@@ -24,6 +26,15 @@ const SECTIONS = [
   { id: "editor", labelKey: "settings.nav.editor", icon: Edit3 },
   { id: "backup", labelKey: "settings.nav.backup", icon: DatabaseBackup },
   { id: "shortcuts", labelKey: "settings.nav.shortcuts", icon: Keyboard },
+];
+
+const LAYOUT_THEMES: { id: LayoutThemeId; name: string; description: string; pro: boolean; variant: string }[] = [
+  { id: "workspace", name: "Modern Workspace", description: "A focused, minimal writing desk with a quiet neutral canvas and crisp document hierarchy.", pro: false, variant: "workspace" },
+  { id: "cloud", name: "Cloud Workspace", description: "A spacious library-inspired workspace with a distinctive blue navigation rail and floating file panels.", pro: false, variant: "cloud" },
+  { id: "obsidian-glass", name: "Obsidian Glass", description: "A dark luxury interface with layered glass, violet edge lighting and floating surfaces.", pro: true, variant: "obsidian" },
+  { id: "studio", name: "Studio Dashboard", description: "A structured production studio with compact geometry, strong panel separation and teal accents.", pro: true, variant: "studio" },
+  { id: "aurora-glass", name: "Aurora Glass", description: "An atmospheric glass workspace with soft cyan-violet gradients and translucent layers.", pro: true, variant: "aurora" },
+  { id: "creative-pro", name: "TypoDocs Pro", description: "The new default interface: refined violet navigation, a premium ribbon toolbar and a focused editor workspace.", pro: false, variant: "creative" },
 ];
 
 const THEME_MODES = [
@@ -42,6 +53,9 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
   const setThemeMode = useThemeStore((s) => s.setThemeMode);
   const setTheme = useThemeStore((s) => s.setTheme);
   const setAccent = useThemeStore((s) => s.setAccent);
+  const layoutThemeId = useThemeStore((s) => s.layoutThemeId);
+  const setLayoutTheme = useThemeStore((s) => s.setLayoutTheme);
+  const hasVipThemes = useAuthStore((s) => s.entitlements.includes("themes.vip"));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -219,6 +233,50 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
 
                 {activeSection === "themes" && (
                   <div className="space-y-5">
+                    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-accent/10 p-4">
+                      <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl" />
+                      <div className="relative flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">TypoDocs Workspace Collection</p>
+                          <h3 className="mt-1 text-base font-semibold text-foreground">Make your workspace feel like yours</h3>
+                          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">Free designs offer two distinct everyday workflows. VIP designs add more expressive surfaces, depth and premium visual details—with light and dark mode support.</p>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-primary/25 bg-background/70 px-2.5 py-1 text-[10px] font-bold tracking-wider text-primary">VIP COLLECTION</span>
+                      </div>
+                    </div>
+                    <SettingsSection title="Workspace design" description="Each design changes the workspace shell, navigation treatment, spacing, surfaces and visual hierarchy—not only the accent color.">
+                      <div className="grid grid-cols-2 gap-3">
+                        {LAYOUT_THEMES.map((layout) => {
+                          const selected = layoutThemeId === layout.id;
+                          const locked = layout.pro && !hasVipThemes;
+                          return (
+                            <button
+                              key={layout.id}
+                              onClick={() => locked ? useAuthStore.getState().openAccount() : setLayoutTheme(layout.id)}
+                              aria-pressed={selected}
+                              className={cn("group relative overflow-hidden rounded-xl border-2 p-2 text-left transition-all", selected ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/50")}
+                            >
+                              <div className={cn("layout-theme-preview relative h-[104px] overflow-hidden rounded-lg border border-border/70", "preview-" + layout.variant)}>
+                                <div className="preview-topbar" />
+                                <div className="preview-sidebar"><i /><i /><i /></div>
+                                <div className="preview-content">
+                                  <div className="preview-card preview-card-main"><b /><i /><i /><i /></div>
+                                  <div className="preview-card preview-card-small"><b /><i /><i /></div>
+                                  <div className="preview-card preview-card-small"><b /><i /><i /></div>
+                                </div>
+                              </div>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold">{layout.name}</span>
+                                {locked ? <Lock size={14} className="text-muted-foreground" /> : selected ? <Check size={15} className="text-primary" /> : null}
+                              </div>
+                              <p className="mt-1 min-h-9 text-xs leading-relaxed text-muted-foreground">{layout.description}</p>
+                              <span className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold", layout.pro ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>{layout.pro ? "VIP DESIGN" : "FREE DESIGN"}</span>
+                              {locked && <span className="absolute right-3 top-3 rounded-full bg-background/90 px-2 py-1 text-[10px] font-semibold shadow">Unlock VIP</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </SettingsSection>
                     <SettingsSection title={t("settings.themes.mode")} description={t("settings.themes.modeDesc")}>
                       <div className="grid grid-cols-3 gap-2">
                         {THEME_MODES.map((mode) => (
@@ -236,7 +294,7 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
                         ))}
                       </div>
                     </SettingsSection>
-                    <SettingsSection title={t("settings.themes.palette")} description={t("settings.themes.paletteDesc")}>
+                    <SettingsSection title="Color palette" description="Fine-tune colors independently from your workspace design.">
                       <div className="grid grid-cols-2 gap-2">
                         {THEMES.map((theme) => {
                           const isDark = theme.previewMode === "dark";

@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-capability",
   "description": "Capabilities granted to the main LinkDit Pad window.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-close",
@@ -12,18 +14,48 @@
     "fs:scope-appdata-recursive",
     {
       "identifier": "fs:allow-read-text-file",
-      "allow": [{ "path": "**" }, { "path": "**/*" }]
+      "allow": [
+        {
+          "path": "**"
+        },
+        {
+          "path": "**/*"
+        }
+      ]
     },
     {
       "identifier": "fs:allow-write-text-file",
-      "allow": [{ "path": "**" }, { "path": "**/*" }]
+      "allow": [
+        {
+          "path": "**"
+        },
+        {
+          "path": "**/*"
+        }
+      ]
     },
     {
       "identifier": "fs:allow-write-file",
-      "allow": [{ "path": "**" }, { "path": "**/*" }]
+      "allow": [
+        {
+          "path": "**"
+        },
+        {
+          "path": "**/*"
+        }
+      ]
     },
     "dialog:allow-open",
     "dialog:allow-save",
-    "store:default"
+    "store:default",
+    "deep-link:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://**"
+        }
+      ]
+    }
   ]
 }

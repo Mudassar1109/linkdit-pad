@@ -199,6 +199,7 @@ const hi: TranslationDict = {
   },
 
   sidebar: {
+    profile: "प्रोफ़ाइल",
     navigation: "नेविगेशन",
     documents: "दस्तावेज़",
     home: "होम",

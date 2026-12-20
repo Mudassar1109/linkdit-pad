@@ -199,6 +199,7 @@ const ko: TranslationDict = {
   },
 
   sidebar: {
+    profile: "프로필",
     navigation: "탐색",
     documents: "문서",
     home: "홈",

@@ -209,6 +209,7 @@ const en: TranslationDict = {
     tools: "Tools",
     settings: "Settings",
     about: "About",
+    profile: "Profile",
     collapseLeft: "Collapse left sidebar",
     collapseLeftTooltip: "Collapse Left Sidebar",
     expandLeft: "Expand left sidebar",

@@ -199,6 +199,7 @@ const ur: TranslationDict = {
   },
 
   sidebar: {
+    profile: "پروفائل",
     navigation: "نیویگیشن",
     documents: "دستاویزات",
     home: "ہوم",

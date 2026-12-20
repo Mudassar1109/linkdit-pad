@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ChevronUp, ChevronDown, Replace } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,23 +6,25 @@ import { Toggle } from "@/components/ui/toggle";
 import { useSearchStore } from "@/store/useSearchStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { useI18n } from "@/store/useI18nStore";
+import { useLockStore } from "@/store/useLockStore";
+import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 
 export function SearchReplace() {
   const { t } = useI18n();
   const {
     query, replaceText, isRegex, caseSensitive, wholeWord,
-    isVisible, results, currentIndex,
+    isVisible, showReplace, results, currentIndex,
     setQuery, setReplaceText, setIsRegex, setCaseSensitive,
-    setWholeWord, setIsVisible, setCurrentIndex
+    setWholeWord, setIsVisible, setShowReplace, setCurrentIndex
   } = useSearchStore();
   const editor = useEditorBridge((s) => s.editor);
-  const [showReplace, setShowReplace] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "f") {
         e.preventDefault();
         setIsVisible(true);
+        setShowReplace(false);
       }
       if ((e.ctrlKey || e.metaKey) && e.key === "h") {
         e.preventDefault();
@@ -36,7 +38,7 @@ export function SearchReplace() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isVisible, setIsVisible]);
+  }, [isVisible, setIsVisible, setShowReplace]);
 
   const performSearch = useCallback((text: string) => {
     if (!text.trim() || !editor) {
@@ -79,6 +81,8 @@ export function SearchReplace() {
   }, [query, performSearch]);
 
   const replaceCurrent = useCallback(() => {
+    const tabId = getFocusedPaneTabId(useEditorStore.getState());
+    if (tabId && useLockStore.getState().isLocked(tabId)) return;
     if (!editor || results.length === 0) return;
     const text = editor.state.doc.textContent;
     const result = results[currentIndex];
@@ -94,6 +98,8 @@ export function SearchReplace() {
   }, [editor, results, currentIndex, replaceText, query, performSearch]);
 
   const replaceAll = useCallback(() => {
+    const tabId = getFocusedPaneTabId(useEditorStore.getState());
+    if (tabId && useLockStore.getState().isLocked(tabId)) return;
     if (!editor || results.length === 0) return;
     const fullText = editor.state.doc.textContent;
     let flags = "g";

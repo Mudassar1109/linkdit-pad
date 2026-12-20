@@ -199,6 +199,7 @@ const de: TranslationDict = {
   },
 
   sidebar: {
+    profile: "Profil",
     navigation: "Navigation",
     documents: "Dokumente",
     home: "Start",

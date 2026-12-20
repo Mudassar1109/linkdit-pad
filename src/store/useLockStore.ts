@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { hashPassword, verifyPassword } from "@/lib/passwordHash";
+import { useEditorStore } from "@/store/useEditorStore";
+import type { PersistedState } from "@/store/useEditorStore";
 
 export interface LockRecord {
   salt: string;
@@ -40,6 +42,8 @@ interface LockState {
   lock: (tabId: string, title: string, password: string) => Promise<boolean>;
   unlock: (tabId: string, password: string) => Promise<"ok" | "incorrect" | "not-protected">;
   rejectLock: (tabId: string) => void;
+  syncEditorProtection: () => void;
+  syncTabProtection: (state: PersistedState) => void;
   isProtected: (tabId: string) => boolean;
   isLocked: (tabId: string) => boolean;
 }
@@ -50,12 +54,26 @@ export const useLockStore = create<LockState>((set, get) => ({
   dialog: null,
   openDialog: (mode) => set({ dialog: mode }),
   closeDialog: () => set({ dialog: null }),
+  syncEditorProtection: () => {
+    const { locks, unlockedIds } = get();
+    const editor = useEditorStore.getState();
+    for (const tabId of Object.keys(editor.tabs)) {
+      editor.setProtected(tabId, !!locks[tabId] && !unlockedIds.includes(tabId));
+    }
+  },
+  syncTabProtection: (state) => {
+    const { locks, unlockedIds } = get();
+    for (const tabId of Object.keys(state.tabs)) {
+      useEditorStore.getState().setProtected(tabId, !!locks[tabId] && !unlockedIds.includes(tabId));
+    }
+  },
 
   lock: async (tabId, title, password) => {
     if (password.length === 0) return false;
     const existing = get().locks[tabId];
     if (existing) {
       set((s) => ({ unlockedIds: s.unlockedIds.filter((id) => id !== tabId) }));
+      useEditorStore.getState().setProtected(tabId, true);
       persist(get().locks);
       return true;
     }
@@ -70,6 +88,7 @@ export const useLockStore = create<LockState>((set, get) => ({
       persist(next);
       return { locks: next };
     });
+    useEditorStore.getState().setProtected(tabId, true);
     return true;
   },
 
@@ -81,6 +100,7 @@ export const useLockStore = create<LockState>((set, get) => ({
     set((s) => ({
       unlockedIds: s.unlockedIds.includes(tabId) ? s.unlockedIds : [...s.unlockedIds, tabId],
     }));
+    useEditorStore.getState().setProtected(tabId, false);
     return "ok";
   },
 
@@ -88,6 +108,7 @@ export const useLockStore = create<LockState>((set, get) => ({
     set((s) => ({
       unlockedIds: s.unlockedIds.filter((id) => id !== tabId),
     }));
+    useEditorStore.getState().setProtected(tabId, true);
   },
 
   isProtected: (tabId) => !!get().locks[tabId],

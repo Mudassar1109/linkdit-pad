@@ -18,6 +18,20 @@ use tauri::{Emitter, Manager};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            // Windows starts a second process for a custom URL. The
+            // single-instance plugin forwards its argv here, so explicitly
+            // hand OAuth URLs to the already-running frontend as well.
+            if let Some(url) = commands::extract_auth_callback(&argv) {
+                if let Ok(mut pending) = commands::PENDING_AUTH_CALLBACK.lock() {
+                    *pending = Some(url.clone());
+                }
+                let _ = app.emit("typodocs://oauth-callback", url);
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.set_focus();
+                }
+                return;
+            }
+
             if let Some(path) = commands::extract_open_path(&argv) {
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path.clone());
@@ -31,10 +45,29 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             db::init(app.handle()).map_err(|e| e.to_string())?;
 
+            // In Windows development builds, the OS does not automatically
+            // associate custom URL schemes with the unpackaged dev executable.
+            // Register the configured typodocs:// scheme so OAuth can return
+            // from the system browser to this running desktop app.
+            #[cfg(all(debug_assertions, windows))]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                app.deep_link().register_all().map_err(|e| e.to_string())?;
+                let registered = app.deep_link().is_registered("typodocs").map_err(|e| e.to_string())?;
+                eprintln!("TypoDocs deep-link registration: {registered}");
+            }
+
             let args = std::env::args().collect::<Vec<_>>();
+            if let Some(url) = commands::extract_auth_callback(&args) {
+                if let Ok(mut pending) = commands::PENDING_AUTH_CALLBACK.lock() {
+                    *pending = Some(url);
+                }
+            }
             if let Some(path) = commands::extract_open_path(&args) {
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path);
@@ -49,6 +82,7 @@ pub fn run() {
             commands::list_recent_files,
             commands::app_version,
             commands::take_pending_open_path,
+            commands::take_pending_auth_callback,
             print::list_printers,
             print::printer_capabilities,
             print::open_printer_properties,

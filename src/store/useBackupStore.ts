@@ -3,6 +3,7 @@ import { generateId } from "@/lib/utils";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useI18nStore } from "@/store/useI18nStore";
+import { useLockStore } from "@/store/useLockStore";
 import type { EditorTab } from "@/types/editor";
 
 export interface BackupSettings {
@@ -84,12 +85,16 @@ async function writeDiskBackup(
     const { appDataDir } = await import("@tauri-apps/api/path");
     const { mkdir, writeTextFile } = await import("@tauri-apps/plugin-fs");
     const dir = await appDataDir();
-    const backupsDir = `${dir}backups`;
+    const separator = dir.endsWith("/") || dir.endsWith("\\") ? "" : "/";
+    const backupsDir = `${dir}${separator}backups`;
     try {
       await mkdir(backupsDir, { recursive: true });
-    } catch {}
+    } catch (error) {
+      // Continue to the write attempt; an existing directory is expected.
+      if (!(error instanceof Error) || !/exist|already/i.test(error.message)) throw error;
+    }
     await writeTextFile(
-      `${backupsDir}/linkdit-backups.json`,
+      `${backupsDir}/typodocs-backups.json`,
       JSON.stringify({
         createdAt: new Date().toISOString(),
         settings,
@@ -138,6 +143,7 @@ export const useBackupStore = create<BackupState>((set, get) => ({
     }),
 
   runBackup: () => {
+    if (!get().settings.enabled) return;
     useEditorStore.getState().commitFocusedPaneToTab();
     const { tabs } = useEditorStore.getState();
     const now = new Date().toISOString();
@@ -184,6 +190,10 @@ export const useBackupStore = create<BackupState>((set, get) => ({
     if (!entry) return;
     const { tabs, openTab, renameTab, updateContent } = useEditorStore.getState();
     if (tabs[entry.tabId]) {
+      if (useLockStore.getState().isLocked(entry.tabId)) {
+        useToastStore.getState().show("error", useI18nStore.getState().t("menu.lockedReadOnly"));
+        return;
+      }
       updateContent(entry.tabId, entry.content);
       useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.restored"));
     } else {

@@ -199,6 +199,7 @@ const vi: TranslationDict = {
   },
 
   sidebar: {
+    profile: "Hồ sơ",
     navigation: "Điều hướng",
     documents: "Tài liệu",
     home: "Trang chủ",

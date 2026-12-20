@@ -2,6 +2,8 @@ export type ThemeMode = "light" | "dark" | "system";
 
 export type ThemeId = "midnight" | "obsidian" | "slate" | "arctic" | "paper" | "forest";
 
+export type LayoutThemeId = "workspace" | "cloud" | "obsidian-glass" | "studio" | "aurora-glass" | "creative-pro";
+
 export type AccentId = "blue" | "purple" | "cyan" | "green" | "orange" | "pink";
 
 export interface AccentColor {

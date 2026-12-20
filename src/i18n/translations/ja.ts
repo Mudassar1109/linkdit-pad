@@ -199,6 +199,7 @@ const ja: TranslationDict = {
   },
 
   sidebar: {
+    profile: "プロフィール",
     navigation: "ナビゲーション",
     documents: "ドキュメント",
     home: "ホーム",

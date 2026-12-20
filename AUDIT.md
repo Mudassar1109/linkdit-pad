@@ -1,3 +1,41 @@
+# TypoDocs audit update — 7 December 2026
+
+This update supersedes conflicting findings in the historical audit sections below. The report was carried forward from an earlier code state; several findings have since been fixed.
+
+## Current release and integration findings
+
+### Verified in source
+- **Desktop Google OAuth is present**: the app requests a Supabase PKCE authorization URL, opens it in the system browser, receives typodocs://auth-callback, forwards callbacks through Tauri's single-instance handler, and exchanges the authorization code in the running WebView.
+- **PKCE verifier persistence is hardened**: the verifier is stored in the persistent Tauri Store plugin; the normal Supabase session remains in WebView localStorage. The main window capability includes store:default.
+- **Desktop entitlement reads now use public.entitlement_snapshot()**, the same server-authoritative RPC used by the website billing page. This avoids trusting client-side subscription rows and ensures verified status, paid-through expiry, and trial expiry are enforced by the database.
+- **Auto Save now writes through the shared file-save pipeline** after the configured idle delay, only for existing file paths. Untitled documents are not silently written to arbitrary locations.
+- **Command Palette Save/Open now route through the regular save and loader/open paths**, including the .ldp format.
+- **The live Supabase project contains** entitlement_snapshot(), subscriptions, plan_entitlements, and entitlement_grants. The live plan catalogue currently contains Free and Pro; Business is not yet present in the live database.
+- **The Windows build pipeline is configured for NSIS and MSI installers**, and uploads both as a workflow artifact.
+
+### CI status
+- Commit 5317814f: web build, TypeScript/Vite build, i18n check, Rust unit tests (2/2), Windows Tauri release build, NSIS/MSI packaging, and artifact upload all passed.
+- Final Windows artifact ID: 16088310238. It contains TypoDocs_0.1.2_x64-setup.exe and TypoDocs_0.1.2_x64_en-US.msi. This artifact includes the publishable-key fallback, persistent PKCE verifier storage, shared entitlement RPC, and focus/visibility-based entitlement refresh.
+- The ESLint step is currently non-blocking because the existing codebase has substantial baseline lint debt (58 errors and 12 warnings in the captured run). This is technical debt, not a clean lint pass.
+- Website release-branch verification passed on the isolated audit branch: TypeScript check, 71/71 backend migration/policy tests, and production build/prerender. A stale removed-Compare route type error was fixed on that branch.
+- Newer Business-plan audit branch verification passed: TypeScript check, production build, zero production dependency vulnerabilities, and 84/84 backend migration/policy tests. Migration 0016 also ensures revoked/expired subscriptions disappear from the current account snapshot, not merely lose their entitlements. Verified dependency updates are committed on that audit branch.
+- The newer Business/admin website branch has a separate audit branch with migration 0016 to make Business grants visible through entitlement_snapshot and to revoke access on expiry. Its first regression run exposed a test assertion against a Pro key not seeded by that branch's migration set; the assertion was corrected to use print.pdf.advanced. The latest CI run is still pending.
+- Supabase security advisors report no health lints, but do report 5 mutable-search-path helper functions, 13 SECURITY DEFINER functions callable by anon (some intended public endpoints, some internal helpers to review), 45 callable by authenticated (admin RPCs must retain their internal permission checks), and leaked-password protection disabled. Performance advisories include 15 unindexed foreign keys and 7 RLS initplan warnings.
+- The live plan catalogue contains Free and Pro only. The Business plan migration is not deployed to the live Supabase project.
+
+### Remaining release gates
+1. Latest Windows CI must pass after the publishable-key, callback-test, and entitlement-RPC changes; then regenerate and archive the installers from that exact commit.
+2. Google OAuth must be exercised end-to-end in an installed Windows build. Source and CI builds cannot prove the Windows protocol registration, Supabase redirect allow-list, external browser handoff, and session exchange all work together. The Supabase redirect allow-list could not be inspected through the available project tools. Before live OAuth testing, confirm Supabase Auth → URL Configuration → Redirect URLs includes the exact callback URI typodocs://auth-callback.
+3. Verify one real test account on the website and desktop: sign in, inspect the same account, confirm Free/Pro access is identical, and confirm expiry/revocation removes Pro features on the next entitlement refresh.
+4. Install/uninstall and .ldp file association need a manual Windows smoke test (double-click, second-instance open, drag-drop).
+5. Website release branch verification is complete on the isolated audit branch. Business-plan entitlement correction and dependency remediation remain under CI on a separate isolated branch. Do not deploy until that branch passes and the desktop manual release gates are complete.
+6. Enable Supabase leaked-password protection before public account launch, and review the advisor findings for SECURITY DEFINER execute grants and mutable search paths. Do not make production database changes as part of this audit.
+
+## Historical findings to re-check
+The earlier sections below are retained as audit history. Older statements that Auto Save only wrote to localStorage, Command Palette Save/Open were broken, or authentication had been removed do not describe the current audit branch. Authentication is intentionally present again for shared website/desktop accounts and Google OAuth.
+
+---
+
 # LinkDit Pad — Complete Functional Audit
 
 **Version audited:** 0.1.1 · **Repo:** `D:\linkditpad\linkdit-pad\linkdit-pad` · **HEAD:** `37a5d20 Remove LinkDit Pad desktop authentication`

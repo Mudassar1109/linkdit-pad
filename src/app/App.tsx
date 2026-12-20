@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { AnimatePresence } from "framer-motion";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { Toolbar, openFile, saveFile, saveFileAs } from "@/components/layout/Toolbar";
@@ -15,6 +17,11 @@ import { CommandPalette } from "@/components/features/CommandPalette";
 import { SearchReplace } from "@/components/features/SearchReplace";
 import { SettingsPanel } from "@/components/features/SettingsPanel";
 import { AboutDialog } from "@/components/features/AboutDialog";
+import { AccountDialog } from "@/components/features/AccountDialog";
+import { ProfilePage } from "@/components/features/ProfilePage";
+import { supabase, getOAuthCallbackUrl } from "@/lib/auth/client";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useLockStore } from "@/store/useLockStore";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -45,12 +52,15 @@ import {
   clearCrashRecovery,
   clearAllRecoveryData,
   hasRecoveryData,
+  markCleanExit,
   isCleanExit,
   clearCleanExit,
 } from "@/lib/sessionStore";
 
 export default function App() {
   const applyResolvedMode = useThemeStore((s) => s.applyResolvedMode);
+  const authStatus = useAuthStore((s) => s.status);
+  const authEntitlements = useAuthStore((s) => s.entitlements);
   const openTab = useEditorStore((s) => s.openTab);
   const restoreSession = useEditorStore((s) => s.restoreSession);
   const toggleCommandPalette = useCommandPaletteStore((s) => s.toggle);
@@ -61,6 +71,7 @@ export default function App() {
   const toggleSidebar = useEditorStore((s) => s.toggleSidebar);
   const outlineOpen = useOutlineStore((s) => s.isOpen);
 
+  const [profilePageOpen, setProfilePageOpen] = useState(false);
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
   const [recoveryDocumentCount, setRecoveryDocumentCount] = useState(0);
   const initRef = useRef(false);
@@ -71,7 +82,108 @@ export default function App() {
   useAutoBackup();
 
   useEffect(() => {
-    applyResolvedMode();
+    if (!supabase) return;
+    let active = true;
+    let unlistenDeepLink: (() => void) | undefined;
+    let unlistenOAuthEvent: (() => void) | undefined;
+    const processedCodes = new Set<string>();
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) useAuthStore.getState().setSession(data.session);
+    });
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      useAuthStore.getState().setSession(session);
+    });
+
+    const handleDeepLink = async (rawUrl: string) => {
+      const code = getOAuthCallbackUrl(rawUrl);
+      if (!code || !supabase || processedCodes.has(code)) return;
+      processedCodes.add(code);
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        useAuthStore.getState().setError(error.message);
+        processedCodes.delete(code);
+      } else {
+        useAuthStore.getState().closeAccount();
+      }
+    };
+
+    const initializeDeepLinks = async () => {
+      // Listen to the explicit single-instance handoff first. On Windows the
+      // OS starts a second process for custom schemes; Rust forwards its URL
+      // to this running process using this event and a pending-value command.
+      unlistenOAuthEvent = await listen<string>("typodocs://oauth-callback", (event) => {
+        void handleDeepLink(event.payload).catch((error: unknown) => {
+          useAuthStore.getState().setError(
+            error instanceof Error ? error.message : "Google sign-in callback failed."
+          );
+        });
+      });
+
+      const deepLinkPlugin = await import("@tauri-apps/plugin-deep-link");
+      unlistenDeepLink = await deepLinkPlugin.onOpenUrl((urls) => {
+        for (const url of urls) {
+          void handleDeepLink(url).catch((error: unknown) => {
+            useAuthStore.getState().setError(
+              error instanceof Error ? error.message : "Google sign-in callback failed."
+            );
+          });
+        }
+      });
+
+      const pendingUrl = await invoke<string | null>("take_pending_auth_callback");
+      if (pendingUrl) await handleDeepLink(pendingUrl);
+
+      const initialUrls = await deepLinkPlugin.getCurrent();
+      if (initialUrls) {
+        for (const url of initialUrls) await handleDeepLink(url);
+      }
+    };
+
+    void initializeDeepLinks().catch((error: unknown) => {
+      useAuthStore.getState().setError(
+        error instanceof Error ? error.message : "Could not initialize the desktop sign-in callback."
+      );
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+      unlistenDeepLink?.();
+      unlistenOAuthEvent?.();
+    };
+  }, []);
+
+  // Refresh plan access when the user returns to TypoDocs after upgrading,
+  // cancelling, or changing an account on the website in the system browser.
+  useEffect(() => {
+    const refreshAccess = () => {
+      if (document.visibilityState !== "visible") return;
+      void useAuthStore.getState().refreshEntitlements().catch((error: unknown) => {
+        useAuthStore.getState().setError(
+          error instanceof Error ? error.message : "Could not refresh account access."
+        );
+      });
+    };
+    window.addEventListener("focus", refreshAccess);
+    document.addEventListener("visibilitychange", refreshAccess);
+    window.addEventListener("online", refreshAccess);
+    return () => {
+      window.removeEventListener("focus", refreshAccess);
+      document.removeEventListener("visibilitychange", refreshAccess);
+      window.removeEventListener("online", refreshAccess);
+    };
+  }, []);
+
+  useEffect(() => {
+    useLockStore.getState().syncEditorProtection();
+  }, [authStatus]);
+
+  useEffect(() => {
+    if (authStatus !== "loading") applyResolvedMode();
+  }, [authStatus, authEntitlements, applyResolvedMode]);
+
+  useEffect(() => {
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => applyResolvedMode();
     mql.addEventListener("change", handler);
@@ -296,6 +408,7 @@ export default function App() {
       saveSession(tabs, groups, activeGroupId, sidebarVisible, { splitMode, secondaryTabId, activePane });
       saveCrashRecovery(tabs);
       const hasDirty = Object.values(tabs).some((t) => t.meta.isDirty);
+      if (!hasDirty) markCleanExit();
       if (hasDirty) {
         e.preventDefault();
         e.returnValue = "";
@@ -310,9 +423,9 @@ export default function App() {
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
         <TitleBar />
         <Toolbar />
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
-            {sidebarVisible && <Sidebar />}
+            {sidebarVisible && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
           </AnimatePresence>
           <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
             <EditorTabs />
@@ -331,6 +444,8 @@ export default function App() {
         <CommandPalette />
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />
+        <AccountDialog />
+        {profilePageOpen && <ProfilePage onClose={() => setProfilePageOpen(false)} onSignIn={() => useAuthStore.getState().openAccount()} />}
         <AboutDialog />
         <ConfirmDialog />
         <VersionHistoryDialog />

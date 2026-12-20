@@ -43,7 +43,9 @@ import { getLoader } from "@/lib/loaders";
 import { saveFocusedDocument } from "@/lib/saveDocument";
 import { openPrintDialog } from "@/lib/print";
 import { ScreenshotDialog } from "@/components/features/ScreenshotDialog";
+import { ProToolsDialog } from "@/components/features/ProToolsDialog";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatDate } from "@/i18n";
 
 const i18n = () => useI18nStore.getState().t;
@@ -63,7 +65,14 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
         <Button
           variant="ghost"
           size="icon"
-          onClick={onClick}
+          onClick={() => {
+            const tabId = getFocusedPaneTabId(useEditorStore.getState());
+            if (tabId && useLockStore.getState().isLocked(tabId)) {
+              useToastStore.getState().show("error", useI18nStore.getState().t("menu.lockedReadOnly"));
+              return;
+            }
+            onClick();
+          }}
           data-state={isActive ? "on" : "off"}
           className="h-[30px] w-[30px] rounded-lg transition-all duration-150 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
         >
@@ -697,7 +706,9 @@ export async function saveFile() {
   }
   // Disk write failed in the Tauri layer. Preserve the dirty state so the
   // failure is visible and retryable, and offer a browser download of the
-  // identical serialized bytes as data-loss protection.
+  // identical serialized bytes as data-loss protection. A lock rejection has no
+  // exportable output and must never be turned into an empty download.
+  if (!outcome.output) return;
   downloadFile(outcome.output, outcome.title, outcome.format);
   useToastStore.getState().show("warning", i18n()("toast.couldNotSaveToDisk", { message: outcome.message }));
 }
@@ -708,8 +719,13 @@ export async function saveFileAs() {
   const state = useEditorStore.getState();
   const focusedTabId = getFocusedPaneTabId(state);
   const activeTab = state.tabs[focusedTabId ?? ""];
-  if (!editor || !activeTab) return;
-  const content = activeTab.mode === "rich" ? editor.getHTML() : activeTab.content;
+  if (!activeTab) return;
+  if (useLockStore.getState().isLocked(activeTab.meta.id)) {
+    useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
+    return;
+  }
+  if (activeTab.mode === "rich" && !editor) return;
+  const content = activeTab.mode === "rich" ? editor!.getHTML() : activeTab.content;
 
   try {
     const { save: showSave } = await import("@tauri-apps/plugin-dialog");
@@ -729,7 +745,8 @@ export async function saveFileAs() {
     const format = getFormatFromPath(activeTab.meta.filePath ?? `${activeTab.meta.title}.ldp`);
     const output = prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format);
     downloadFile(output, activeTab.meta.title, format);
-    state.markSaved(activeTab.meta.id, activeTab.meta.filePath);
+    // A browser download is a fallback copy, not a successful Save As to the selected path.
+    // Keep the document dirty so the user can retry saving to disk later.
     useToastStore.getState().show("warning", i18n()("toast.savedAsDownload"));
   }
 }
@@ -757,7 +774,42 @@ function downloadFile(content: string, title: string, format: import("@/lib/file
   URL.revokeObjectURL(url);
 }
 
-function MenuBar() {
+
+async function exportDocument(format: import("@/lib/fileFormats").DocumentFormat) {
+  useEditorStore.getState().commitFocusedPaneToTab();
+  const state = useEditorStore.getState();
+  const tabId = getFocusedPaneTabId(state);
+  const tab = tabId ? state.tabs[tabId] : null;
+  if (!tab) {
+    useToastStore.getState().show("warning", "Open a document before exporting.");
+    return;
+  }
+  if (useLockStore.getState().isLocked(tab.meta.id)) {
+    useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
+    return;
+  }
+  const editor = useEditorBridge.getState().editor;
+  const content = tab.mode === "rich" && editor ? editor.getHTML() : tab.content;
+  const output = prepareContentForSave(content, tab.mode, tab.meta.title, format);
+  const extension = getFormatExtension(format);
+  try {
+    const { save: showSave } = await import("@tauri-apps/plugin-dialog");
+    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+    const filePath = await showSave({
+      filters: [{ name: format.toUpperCase(), extensions: [extension] }],
+      defaultPath: tab.meta.title + "." + extension,
+    });
+    if (!filePath) return;
+    await writeTextFile(filePath as string, output);
+    const fileName = (filePath as string).split("\\").pop()?.split("/").pop() ?? tab.meta.title;
+    useToastStore.getState().show("success", "Exported " + fileName);
+  } catch {
+    downloadFile(output, tab.meta.title, format);
+    useToastStore.getState().show("info", "Downloaded " + tab.meta.title + "." + extension);
+  }
+}
+
+function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () => void; onOpenProTools: () => void }) {
   const { t } = useI18n();
   const openTab = useEditorStore((s) => s.openTab);
   const closeTab = useEditorStore((s) => s.closeTab);
@@ -781,6 +833,15 @@ function MenuBar() {
 
   const focusedTabId =
     splitMode !== "none" && activePane === "secondary" ? secondaryTabId : groupActiveTabId;
+  const focusedIsDocumentLocked = focusedTabId ? useLockStore.getState().isLocked(focusedTabId) : false;
+  const runEditorAction = (action: () => void) => () => {
+    const id = getFocusedPaneTabId(useEditorStore.getState());
+    if (id && useLockStore.getState().isLocked(id)) {
+      useToastStore.getState().show("error", t("menu.lockedReadOnly"));
+      return;
+    }
+    action();
+  };
   const focusedProtected = focusedTabId ? !!lockLocks[focusedTabId] : false;
   const focusedIsLocked = focusedTabId
     ? lockLocks[focusedTabId]
@@ -851,12 +912,22 @@ function MenuBar() {
   }, [activeGroupId, closeTab]);
 
   const handleExportPdf = useCallback(() => {
+    const id = getFocusedPaneTabId(useEditorStore.getState());
+    if (id && useLockStore.getState().isLocked(id)) {
+      useToastStore.getState().show("error", t("menu.lockedReadOnly"));
+      return;
+    }
     openPrintDialog();
-  }, []);
+  }, [t]);
 
   const handlePrint = useCallback(() => {
+    const id = getFocusedPaneTabId(useEditorStore.getState());
+    if (id && useLockStore.getState().isLocked(id)) {
+      useToastStore.getState().show("error", t("menu.lockedReadOnly"));
+      return;
+    }
     openPrintDialog();
-  }, []);
+  }, [t]);
 
   const handleOpenRecent = useCallback((entry: { id: string; path: string | null; title: string }) => {
     if (entry.path) {
@@ -872,17 +943,15 @@ function MenuBar() {
     }
   }, [activeGroupId, openTab]);
 
-  const handleProperties = useCallback(() => {
-    // DocumentPropertiesDialog manages its own state
-  }, []);
+  const handleProperties = useCallback(() => onOpenProperties(), [onOpenProperties]);
 
-  const handleImport = useCallback(async (format: "md" | "txt") => {
+  const handleImport = useCallback(async (format: "md" | "txt" | "html" | "rtf") => {
     try {
       const { open: showOpen } = await import("@tauri-apps/plugin-dialog");
       const { readTextFile } = await import("@tauri-apps/plugin-fs");
       const file = await showOpen({
         multiple: false,
-        filters: [{ name: format === "md" ? "Markdown (*.md)" : "Plain Text (*.txt)", extensions: [format] }]
+        filters: [{ name: format === "md" ? "Markdown (*.md)" : format === "txt" ? "Plain Text (*.txt)" : format.toUpperCase() + " (*." + format + ")", extensions: [format] }]
       });
       if (file) {
         const raw = await readTextFile(file as string);
@@ -905,7 +974,7 @@ function MenuBar() {
     } catch {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = format === "md" ? ".md" : ".txt";
+      input.accept = "." + format;
       input.onchange = async (e) => {
         const file2 = (e.target as HTMLInputElement).files?.[0];
         if (file2) {
@@ -944,17 +1013,24 @@ function MenuBar() {
           children: [
             { label: t("menu.importMarkdown"), icon: FileText, action: () => handleImport("md") },
             { label: t("menu.importPlainText"), icon: FileText, action: () => handleImport("txt") },
+            { label: t("menu.saveHtml"), icon: FileText, action: () => handleImport("html") },
+            { label: t("menu.saveRtf"), icon: FileText, action: () => handleImport("rtf") },
           ],
         },
         { separator: true },
         {
           label: t("menu.export"),
           children: [
-            { label: t("menu.exportPdf"), action: handleExportPdf },
+            { label: t("menu.exportPdf"), disabled: focusedIsDocumentLocked, action: runEditorAction(handleExportPdf) },
+            { separator: true },
+            { label: t("menu.saveHtml"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("html"); }) },
+            { label: t("menu.importMarkdown"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("md"); }) },
+            { label: t("menu.importPlainText"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("txt"); }) },
+            { label: t("menu.saveRtf"), disabled: focusedIsDocumentLocked, action: runEditorAction(() => { void exportDocument("rtf"); }) },
           ],
         },
         { separator: true },
-        { label: t("menu.print"), shortcut: "Ctrl+P", icon: Printer, action: handlePrint },
+        { label: t("menu.print"), shortcut: "Ctrl+P", icon: Printer, disabled: focusedIsDocumentLocked, action: runEditorAction(handlePrint) },
         { separator: true },
         {
           label: t("menu.recentFiles"),
@@ -976,8 +1052,8 @@ function MenuBar() {
     {
       label: t("menu.edit"),
       items: [
-        { label: t("menu.undo"), shortcut: "Ctrl+Z", icon: Undo2, action: withEditor((e) => e.chain().focus().undo().run()) },
-        { label: t("menu.redo"), shortcut: "Ctrl+Y", icon: Redo2, action: withEditor((e) => e.chain().focus().redo().run()) },
+        { label: t("menu.undo"), shortcut: "Ctrl+Z", icon: Undo2, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().undo().run())) },
+        { label: t("menu.redo"), shortcut: "Ctrl+Y", icon: Redo2, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().redo().run())) },
         { separator: true },
         { label: t("menu.cut"), shortcut: "Ctrl+X", icon: Scissors, action: () => {
           const ed = useEditorBridge.getState().editor;
@@ -994,7 +1070,7 @@ function MenuBar() {
             navigator.clipboard.writeText(ed.state.doc.textBetween(from, to));
           }
         } },
-        { label: t("menu.paste"), shortcut: "Ctrl+V", icon: Clipboard, action: () => navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); }) },
+        { label: t("menu.paste"), shortcut: "Ctrl+V", icon: Clipboard, action: runEditorAction(() => { void navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); }); }) },
         { separator: true },
         { label: t("menu.selectAll"), shortcut: "Ctrl+A", action: () => document.execCommand("selectAll") },
       ],
@@ -1054,9 +1130,9 @@ function MenuBar() {
     {
       label: t("menu.format"),
       items: [
-        { label: t("menu.bold"), shortcut: "Ctrl+B", icon: Bold, action: withEditor((e) => e.chain().focus().toggleBold().run()) },
-        { label: t("menu.italic"), shortcut: "Ctrl+I", icon: Italic, action: withEditor((e) => e.chain().focus().toggleItalic().run()) },
-        { label: t("menu.underline"), shortcut: "Ctrl+U", icon: Underline, action: withEditor((e) => e.chain().focus().toggleUnderline().run()) },
+        { label: t("menu.bold"), shortcut: "Ctrl+B", icon: Bold, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().toggleBold().run())) },
+        { label: t("menu.italic"), shortcut: "Ctrl+I", icon: Italic, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().toggleItalic().run())) },
+        { label: t("menu.underline"), shortcut: "Ctrl+U", icon: Underline, disabled: focusedIsDocumentLocked, action: runEditorAction(withEditor((e) => e.chain().focus().toggleUnderline().run())) },
         { label: t("menu.strikethrough"), icon: Strikethrough, action: withEditor((e) => e.chain().focus().toggleStrike().run()) },
         { label: t("menu.code"), icon: Code, action: withEditor((e) => e.chain().focus().toggleCode().run()) },
         { separator: true },
@@ -1076,10 +1152,24 @@ function MenuBar() {
     {
       label: t("menu.tools"),
       items: [
-        { label: t("menu.search"), shortcut: "Ctrl+F", icon: Search, action: () => toggleSearch(true) },
-        { label: t("menu.replace"), shortcut: "Ctrl+H", icon: Replace, action: () => toggleSearch(true) },
+        { label: "Pro workspace tools", icon: FileText, action: onOpenProTools },
         { separator: true },
-        { label: t("menu.versionHistory"), icon: History, action: () => openVersionHistory() },
+        { label: t("menu.search"), shortcut: "Ctrl+F", icon: Search, action: () => {
+          useSearchStore.getState().setShowReplace(false);
+          toggleSearch(true);
+        } },
+        { label: t("menu.replace"), shortcut: "Ctrl+H", icon: Replace, action: () => {
+          useSearchStore.getState().setShowReplace(true);
+          toggleSearch(true);
+        } },
+        { separator: true },
+        { label: t("menu.versionHistory"), icon: History, action: () => {
+          if (!useAuthStore.getState().entitlements.includes("history.enabled")) {
+            useAuthStore.getState().openAccount();
+            return;
+          }
+          openVersionHistory();
+        } },
         { label: t("menu.backupRecovery"), icon: DatabaseBackup, action: () => openBackup() },
         { separator: true },
         { label: t("menu.wordCount"), action: () => {
@@ -1150,8 +1240,13 @@ function MenuBar() {
                 );
               }
               const i = item as { label: string; shortcut?: string; icon?: React.ElementType; action: () => void; disabled?: boolean };
+              const needsUnlockedDocument = menu.label === t("menu.edit") || menu.label === t("menu.insert");
               return (
-                <DropdownMenuItem key={i.label} onClick={i.action} disabled={i.disabled}>
+                <DropdownMenuItem
+                  key={i.label}
+                  onClick={needsUnlockedDocument ? runEditorAction(i.action) : i.action}
+                  disabled={i.disabled || (needsUnlockedDocument && focusedIsDocumentLocked)}
+                >
                   {i.icon ? <i.icon size={14} className="mr-1" /> : null}
                   {i.label}
                   {i.shortcut ? <DropdownMenuShortcut>{i.shortcut}</DropdownMenuShortcut> : null}
@@ -1165,14 +1260,13 @@ function MenuBar() {
   );
 }
 
-function DocumentPropertiesDialog() {
+function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t, language } = useI18n();
   const { tabs, groups, activeGroupId } = useEditorStore();
   const group = groups[activeGroupId];
   const activeTabId = group?.activeTabId;
   const tab = activeTabId ? tabs[activeTabId] : null;
   const editor = useEditorBridge.getState().editor;
-  const [showProperties, setShowProperties] = useState(false);
   const [fileSize, setFileSize] = useState(t("properties.loading"));
 
   const getContentStats = () => {
@@ -1217,7 +1311,7 @@ function DocumentPropertiesDialog() {
   const format = tab.meta.filePath ? tab.meta.filePath.split(".").pop()?.toUpperCase() : t("properties.unsaved");
 
   return (
-    <Dialog open={showProperties} onOpenChange={(open) => !open && setShowProperties(false)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{t("properties.title")}</DialogTitle>
@@ -1248,7 +1342,7 @@ function DocumentPropertiesDialog() {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={() => setShowProperties(false)}>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             {t("common.close")}
           </Button>
         </DialogFooter>
@@ -1331,6 +1425,8 @@ function ToolbarActions() {
 }
 
 export function Toolbar() {
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
+  const [proToolsOpen, setProToolsOpen] = useState(false);
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
@@ -1338,11 +1434,12 @@ export function Toolbar() {
       transition={{ duration: 0.15 }}
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
-      <MenuBar />
+      <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
       <div className="border-t border-border/40">
         <ToolbarActions />
       </div>
-      <DocumentPropertiesDialog />
+      <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
+      <ProToolsDialog open={proToolsOpen} onClose={() => setProToolsOpen(false)} />
     </motion.div>
   );
 }

@@ -199,6 +199,7 @@ const tr: TranslationDict = {
   },
 
   sidebar: {
+    profile: "Profil",
     navigation: "Gezinme",
     documents: "Belgeler",
     home: "Ana Sayfa",
