@@ -83,6 +83,9 @@ export function useAutoSave() {
     }
 
     clearPending();
+    // Reflect the pending debounce immediately so the status bar never shows
+    // an idle Auto Save label beside a dirty document.
+    useAutosaveStore.getState().setStatus("saving", tabId, null);
 
     const fire = async () => {
       timerRef.current = null;
