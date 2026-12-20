@@ -1435,7 +1435,7 @@ export function Toolbar({ hideMenuBar = false }: { hideMenuBar?: boolean }) {
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
       {!hideMenuBar && <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />}
-      <div className="border-t border-border/40">
+      <div className="typodocs-formatting-ribbon border-t border-border/40">
         <ToolbarActions />
       </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
