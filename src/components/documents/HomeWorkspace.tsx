@@ -46,7 +46,7 @@ export function HomeWorkspace() {
   const entries = useRecentFilesStore((s) => s.entries);
   const [query, setQuery] = useState("");
   const recent = useMemo(() => entries.filter((entry) => tabs[entry.id] && entry.title.toLowerCase().includes(query.toLowerCase())).slice(0, 5), [entries, tabs, query]);
-  const create = (title = "Untitled", content = "") => openTab({ title, content });
+  const create = (title = "Untitled", content = "") => { const id = openTab({ content }); if (title !== "Untitled") useEditorStore.getState().renameTab(id, title); };
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
