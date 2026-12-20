@@ -93,7 +93,7 @@ function NavItemButton({
             className={cn(
               "flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
-                ? "bg-primary/15 text-primary shadow-glow-sm"
+                ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
           >
@@ -116,7 +116,7 @@ function NavItemButton({
             "transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             "text-left",
             isActive
-              ? "bg-gradient-to-r from-primary/15 to-primary/5 text-primary shadow-glow-sm ring-1 ring-inset ring-primary/20"
+              ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
@@ -259,7 +259,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
                   variant="ghost"
                   size="icon"
                   aria-label={t("sidebar.collapseLeft")}
-                  className="h-8 w-8 shrink-0 rounded-lg border border-border bg-background text-muted-foreground shadow-sm transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
+                  className="h-8 w-8 shrink-0 rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={() => setLeftCollapsed(true)}
                 >
                   <ChevronLeft size={16} strokeWidth={2.5} />
@@ -278,7 +278,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
                 variant="ghost"
                 size="icon"
                 aria-label={t("sidebar.expandLeft")}
-                className="h-9 w-9 rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-sm transition-all hover:border-primary/50 hover:bg-primary/15 hover:shadow-md"
+                className="h-9 w-9 rounded-xl border border-primary/25 bg-primary/10 text-primary transition-colors hover:border-primary/50 hover:bg-primary/15"
                 onClick={() => setLeftCollapsed(false)}
               >
                 <ChevronRight size={17} strokeWidth={2.5} />
@@ -298,7 +298,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
                 variant="ghost"
                 size="icon"
                 aria-label={t("sidebar.expandPanel")}
-                className="h-9 w-9 rounded-xl border border-border bg-background text-muted-foreground shadow-sm transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                className="h-9 w-9 rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                 onClick={() => setRightCollapsed(false)}
               >
                 <ChevronRight size={14} />
@@ -319,7 +319,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
                   variant="ghost"
                   size="icon"
                   aria-label={t("sidebar.collapsePanel")}
-                  className="h-8 w-8 rounded-lg border border-border bg-background text-muted-foreground shadow-sm transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                  className="h-8 w-8 rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                   onClick={() => setRightCollapsed(true)}
                 >
                   <ChevronLeft size={13} />
