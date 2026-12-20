@@ -9,6 +9,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { EditorTabs } from "@/components/editor/EditorTabs";
 import { EditorSurface } from "@/components/editor/EditorSurface";
+import { StartScreen } from "@/components/documents/StartScreen";
 import { DocumentOutlinePanel } from "@/components/layout/DocumentOutlinePanel";
 import { VersionHistoryDialog } from "@/components/features/VersionHistoryDialog";
 import { BackupRecoveryDialog } from "@/components/features/BackupRecoveryDialog";
@@ -72,6 +73,7 @@ export default function App() {
   const outlineOpen = useOutlineStore((s) => s.isOpen);
 
   const [profilePageOpen, setProfilePageOpen] = useState(false);
+  const [showStartScreen, setShowStartScreen] = useState(true);
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
   const [recoveryDocumentCount, setRecoveryDocumentCount] = useState(0);
   const initRef = useRef(false);
@@ -228,13 +230,12 @@ export default function App() {
     if (session && Object.keys(session.tabs).length > 0) {
       restoreSession(session);
       clearSession();
-    } else {
-      openTab({ content: "" });
     }
-  }, [restoreSession, openTab]);
+  }, [restoreSession]);
 
   const handleRestoreSession = () => {
     setShowRecoveryDialog(false);
+    setShowStartScreen(false);
     const session = loadSession();
     const recovery = loadCrashRecovery();
 
@@ -333,6 +334,21 @@ export default function App() {
     setShowRecoveryDialog(false);
     clearAllRecoveryData();
     openTab({ content: "" });
+    setShowStartScreen(false);
+  };
+
+  const handleCreateFromStart = (title: string, content: string) => {
+    const id = useEditorStore.getState().openTab({ content });
+    if (title !== "Untitled") useEditorStore.getState().renameTab(id, title);
+    setShowStartScreen(false);
+  };
+
+  const handleOpenRecentFromStart = (id: string) => {
+    const state = useEditorStore.getState();
+    const tab = state.tabs[id];
+    if (!tab) return;
+    state.setActiveTab(tab.groupId, id);
+    setShowStartScreen(false);
   };
 
   useEffect(() => {
@@ -425,25 +441,33 @@ export default function App() {
     <TooltipProvider delayDuration={300}>
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
         <TitleBar />
-        <Toolbar />
-        <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
-          <AnimatePresence>
-            {sidebarVisible && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
-          </AnimatePresence>
-          <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
-            <EditorTabs />
-            <div className="flex flex-1 min-h-0 min-w-0">
-              <div className="relative flex flex-1 flex-col min-w-0 min-h-0">
-                <EditorSurface />
-                <SearchReplace />
-              </div>
-              <AnimatePresence>
-                {outlineOpen && <DocumentOutlinePanel />}
-              </AnimatePresence>
-            </div>
+        {showStartScreen ? (
+          <main className="min-h-0 flex-1 overflow-hidden">
+            <StartScreen onCreate={handleCreateFromStart} onOpen={handleOpenRecentFromStart} />
           </main>
-        </div>
-        <StatusBar />
+        ) : (
+          <>
+            <Toolbar />
+            <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
+              <AnimatePresence>
+                {sidebarVisible && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
+              </AnimatePresence>
+              <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
+                <EditorTabs />
+                <div className="flex flex-1 min-h-0 min-w-0">
+                  <div className="relative flex flex-1 flex-col min-w-0 min-h-0">
+                    <EditorSurface />
+                    <SearchReplace />
+                  </div>
+                  <AnimatePresence>
+                    {outlineOpen && <DocumentOutlinePanel />}
+                  </AnimatePresence>
+                </div>
+              </main>
+            </div>
+            <StatusBar />
+          </>
+        )}
         <CommandPalette />
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />
