@@ -327,6 +327,875 @@ export type FontStatus = "available" | "unavailable";
  * from this catalog; the user can still bring one in through the picker's own
  * "Import Font (TTF/OTF)" action.
  */
+
+/**
+ * Curated English/Latin Google Fonts catalogue. The font files are fetched
+ * only when a family is selected, keeping startup light and preserving offline
+ * editing. All listed families are served by Google Fonts.
+ */
+export const GOOGLE_FONT_CATALOG: FontEntry[] = [
+  {
+    "family": "Roboto",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Open Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Lato",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Montserrat",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Poppins",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Inter",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Nunito",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Raleway",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Ubuntu",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Work Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "DM Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Manrope",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Plus Jakarta Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Outfit",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Rubik",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Mulish",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Barlow",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Barlow Condensed",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Figtree",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Public Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "IBM Plex Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Source Sans 3",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "PT Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Karla",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Quicksand",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Cabin",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Josefin Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Asap",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Assistant",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Heebo",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Hind",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Kanit",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Sora",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Urbanist",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Lexend",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Red Hat Display",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Red Hat Text",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Epilogue",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Space Grotesk",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Archivo",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Albert Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Onest",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Geist",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Geist Mono",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Instrument Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Afacad",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Alegreya Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Arimo",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Dosis",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Exo 2",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Fira Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Gabarito",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Gothic A1",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Jost",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Maven Pro",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Oxygen",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Prompt",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Questrial",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Signika",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Tajawal",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Titillium Web",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Yantramanav",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Merriweather Sans",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Sans Display",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Sans JP",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Sans KR",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Sans SC",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Sans TC",
+    "category": "sans-serif",
+    "source": "google"
+  },
+  {
+    "family": "Merriweather",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Playfair Display",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Lora",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "PT Serif",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Libre Baskerville",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "EB Garamond",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Bitter",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Crimson Text",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Source Serif 4",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Noto Serif",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Spectral",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "DM Serif Display",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "DM Serif Text",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Fraunces",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Newsreader",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Literata",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Alegreya",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Arapey",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Bodoni Moda",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Cardo",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Gelasio",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Gloock",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Instrument Serif",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Old Standard TT",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Prata",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Roboto Slab",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Slabo 27px",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Vollkorn",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Zilla Slab",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Bree Serif",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Arvo",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "BioRhyme",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Domine",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Tinos",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Lusitana",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Cormorant",
+    "category": "serif",
+    "source": "google"
+  },
+  {
+    "family": "Roboto Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Source Code Pro",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "IBM Plex Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "JetBrains Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Fira Code",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Space Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Inconsolata",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Ubuntu Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "DM Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Anonymous Pro",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Cousine",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Overpass Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Red Hat Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Azeret Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Martian Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Spline Sans Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Share Tech Mono",
+    "category": "monospace",
+    "source": "google"
+  },
+  {
+    "family": "Dancing Script",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Pacifico",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Caveat",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Satisfy",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Great Vibes",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Sacramento",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Cookie",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Allura",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Kaushan Script",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Kalam",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Patrick Hand",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Shadows Into Light",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Architects Daughter",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Handlee",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Indie Flower",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Permanent Marker",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Berkshire Swash",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Ballet",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Yellowtail",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Marck Script",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Courgette",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Cedarville Cursive",
+    "category": "handwriting",
+    "source": "google"
+  },
+  {
+    "family": "Oswald",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Bebas Neue",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Anton",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Archivo Black",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Abril Fatface",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Alfa Slab One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Bungee",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Righteous",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Russo One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Teko",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Staatliches",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Passion One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Lilita One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Fredoka",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Titan One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Black Ops One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Cinzel Decorative",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Monoton",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Fascinate",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Bowlby One SC",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Changa One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Concert One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Paytone One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Racing Sans One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Secular One",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Ultra",
+    "category": "display",
+    "source": "google"
+  },
+  {
+    "family": "Yeseva One",
+    "category": "display",
+    "source": "google"
+  }
+];
+
 export const URDU_FONT_CATALOG: FontEntry[] = [
   { family: "Noto Nastaliq Urdu", category: "urdu", source: "bundled" },
 ];
@@ -766,4 +1635,4 @@ function getFallbackFonts(): FontEntry[] {
  * user's explicit "Load Google Font" box still works — it just calls
  * `ensureFontAvailable` with `webHostedOnly` left off.
  */
-const WEB_HOSTED_FONTS = new Set<string>();
+const WEB_HOSTED_FONTS = new Set<string>(GOOGLE_FONT_CATALOG.map((font) => font.family));
