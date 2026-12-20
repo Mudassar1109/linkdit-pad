@@ -197,6 +197,9 @@ export default function App() {
     // correctly, the editor can apply them immediately, and print/screenshot
     // export never waits on a face it did not know about.
     void fonts.loadBundledFonts();
+    // Kalam is the default writing face. Load it at startup so new documents
+    // use the correct glyphs immediately; users can still select another font.
+    void fonts.loadGoogleFont("Kalam");
     void fonts.restoreImportedFonts();
   }, []);
 
