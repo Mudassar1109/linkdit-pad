@@ -60,9 +60,9 @@ export function StatusBar() {
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.2 }}
-      className="flex h-8 items-center justify-between border-t border-border/80 bg-toolbar px-3 text-[11px] text-muted-foreground shrink-0"
+      className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/80 bg-toolbar px-3 py-1 text-[11px] text-muted-foreground"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <span className="tabular-nums hover:text-foreground cursor-default transition-colors">
           {t("status.lnCol", { line: currentLine, col: Math.max(0, currentCol) })}
         </span>
@@ -74,7 +74,7 @@ export function StatusBar() {
         <span className="tabular-nums">{t("status.lines", { count: lineCount })}</span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
         <span
           className={cn(
             "flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition-colors duration-150",
