@@ -34,7 +34,7 @@ const LAYOUT_THEMES: { id: LayoutThemeId; name: string; description: string; pro
   { id: "obsidian-glass", name: "Obsidian Glass", description: "A dark luxury interface with layered glass, violet edge lighting and floating surfaces.", pro: true, variant: "obsidian" },
   { id: "studio", name: "Studio Dashboard", description: "A structured production studio with compact geometry, strong panel separation and teal accents.", pro: true, variant: "studio" },
   { id: "aurora-glass", name: "Aurora Glass", description: "An atmospheric glass workspace with soft cyan-violet gradients and translucent layers.", pro: true, variant: "aurora" },
-  { id: "creative-pro", name: "Creative Pro", description: "An expressive editorial workspace with rich violet surfaces and asymmetric creative details.", pro: true, variant: "creative" },
+  { id: "creative-pro", name: "TypoDocs Pro", description: "The new default interface: refined violet navigation, a premium ribbon toolbar and a focused editor workspace.", pro: false, variant: "creative" },
 ];
 
 const THEME_MODES = [
