@@ -246,7 +246,13 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                       <span className="truncate max-w-[100px]">{tab.meta.title}</span>
                     )}
                     {isTabLocked(tabId) && (
-                      <Lock size={10} className="shrink-0 text-muted-foreground/70" aria-label={t("tabs.documentLocked")} title={t("tabs.documentLocked")} />
+                      <span
+                        className="inline-flex shrink-0 items-center"
+                        aria-label={t("tabs.documentLocked")}
+                        title={t("tabs.documentLocked")}
+                      >
+                        <Lock size={10} className="text-muted-foreground/70" aria-hidden="true" />
+                      </span>
                     )}
                     {tab.meta.isDirty && (
                       <span
