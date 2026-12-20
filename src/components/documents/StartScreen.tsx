@@ -62,26 +62,35 @@ function documentHtml(t: Template) {
 }
 
 function Preview({t}:{t:Template}) {
-  const line = (width:string, key:number) => <div key={key} className="mb-[5px] h-[3px] rounded-full bg-slate-200" style={{width}}/>;
-  return <div className="mx-auto flex h-[190px] w-full max-w-[148px] flex-col overflow-hidden rounded-[5px] border border-slate-200 bg-white p-3 shadow-sm transition duration-200 group-hover:-translate-y-1 group-hover:shadow-md">
+  const widths = ["100%","92%","86%","96%","72%","90%","80%"];
+  const lines = (count:number, seed=0) => Array.from({length:count},(_,i)=><div key={i} className="mb-[3px] h-[2px] rounded-full bg-slate-200" style={{width:widths[(i+seed)%widths.length]}}/>);
+  const heading = (label:string) => <div className="mb-[3px] text-[6px] font-bold uppercase tracking-[.08em]" style={{color:t.accent}}>{label}</div>;
+  const body = (label:string, count=3) => <div className="mb-[7px]"><div className="mb-[3px] text-[6px] font-semibold text-slate-700">{label}</div>{lines(count,label.length%4)}</div>;
+  return <div className="mx-auto flex aspect-[0.776] w-full max-w-[194px] flex-col overflow-hidden rounded-[5px] border border-slate-300 bg-white px-[13px] py-[14px] text-left shadow-[0_1px_2px_rgba(15,23,42,.06)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-md">
     {t.kind === "resume" ? <>
-      <div className="mb-2 flex gap-2"><div className="h-7 w-7 shrink-0 rounded-full" style={{background:t.accent+"22"}}/><div className="min-w-0 flex-1"><div className="mb-1 h-[5px] w-3/4 rounded" style={{background:t.accent}}/>{line("55%",1)}{line("80%",2)}</div></div>
-      <div className="grid flex-1 grid-cols-[1.25fr_.75fr] gap-2"><div>{["PROFILE","EXPERIENCE","EDUCATION"].map((s,i)=><div key={s} className="mb-2"><div className="mb-1 text-[5px] font-bold tracking-wide" style={{color:t.accent}}>{s}</div>{line("100%",i*2)}{line("82%",i*2+1)}</div>)}</div><div className="border-l border-slate-100 pl-2"><div className="mb-1 text-[5px] font-bold" style={{color:t.accent}}>SKILLS</div>{[1,2,3,4,5].map(i=>line(i%2?"90%":"70%",i))}</div></div>
+      <div className="mb-[9px] flex items-start justify-between gap-2"><div className="min-w-0 flex-1"><div className="mb-[3px] text-[10px] font-bold leading-tight text-slate-800">Your Name</div><div className="text-[6px] font-semibold" style={{color:t.accent}}>CREATIVE DIRECTOR</div></div><div className="w-[34%] space-y-[3px] pt-[2px]">{lines(3,2)}</div></div>
+      <div className="mb-[8px] h-px w-full" style={{background:t.accent}}/>
+      <div className="grid flex-1 grid-cols-[1.2fr_.8fr] gap-[9px]"><div>{body("Experience",5)}{body("Company Name · Role",3)}{body("Company Name · Role",3)}{body("Education",3)}{body("Awards",2)}</div><div className="border-l border-slate-100 pl-[7px]">{heading("Profile")}{lines(4,1)}<div className="mt-[8px]">{heading("Skills")}{lines(5,2)}</div><div className="mt-[8px]">{heading("Languages")}{lines(3,3)}</div></div></div>
     </> : t.kind === "letter" ? <>
-      <div className="mb-3 flex items-start justify-between"><div><div className="mb-1 h-[5px] w-14 rounded" style={{background:t.accent}}/>{line("48%",1)}</div><div className="h-5 w-5 rounded-sm" style={{background:t.accent+"22"}}/></div>
-      <div className="mb-2 h-[2px] w-full" style={{background:t.accent+"66"}}/>{line("45%",2)}{line("65%",3)}<div className="mt-2">{[4,5,6,7,8,9].map(i=>line(i%3===0?"78%":"100%",i))}</div><div className="mt-auto h-[4px] w-12 rounded" style={{background:t.accent}}/>
+      <div className="mb-[12px] flex items-start justify-between"><div><div className="mb-[3px] text-[9px] font-bold text-slate-800">Your Name</div><div className="text-[6px]" style={{color:t.accent}}>YOUR POSITION</div></div><div className="w-[36%] pt-[2px]">{lines(4,1)}</div></div>
+      <div className="mb-[9px] h-[2px] w-full" style={{background:t.accent}}/><div className="mb-[9px] text-[6px] leading-[1.6] text-slate-500">Date · Recipient details · Address</div><div className="mb-[5px] text-[7px] font-semibold text-slate-700">Dear [Recipient Name],</div>
+      {lines(5,2)}<div className="mt-[8px]">{lines(5,4)}</div><div className="mt-auto"><div className="mb-[4px] text-[6px] text-slate-600">Kind regards,</div><div className="text-[8px] font-semibold" style={{color:t.accent}}>Your Name</div></div>
+    </> : t.kind === "proposal" || t.kind === "brochure" || t.kind === "newsletter" ? <>
+      <div className="mb-[8px] flex items-center justify-between"><div className="h-[4px] w-[34%] rounded" style={{background:t.accent}}/><div className="text-[5px] font-semibold tracking-[.12em] text-slate-400">TYPODOCS</div></div>
+      <div className="relative mb-[9px] flex h-[76px] flex-col justify-end overflow-hidden p-[8px]" style={{background:"linear-gradient(135deg, "+t.accent+"22, "+t.accent+"66)"}}><div className="absolute right-[-12px] top-[-18px] h-[76px] w-[76px] rotate-45 border-[12px] border-white/50"/><div className="relative text-[10px] font-bold leading-tight text-slate-800">{t.title}</div><div className="relative mt-[3px] text-[6px] text-slate-600">A clear plan for better work</div></div>
+      {t.kind === "newsletter" ? <div className="grid grid-cols-2 gap-[8px]"><div>{heading("Featured story")}{lines(6,1)}</div><div>{heading("In this issue")}{lines(6,3)}</div></div> : <>{heading("Overview")}{lines(3,1)}<div className="mt-[8px] grid grid-cols-2 gap-[8px]"><div>{heading("Objectives")}{lines(4,2)}</div><div>{heading("Our approach")}{lines(4,4)}</div></div><div className="mt-auto h-[4px] w-full rounded" style={{background:t.accent}}/></>}
     </> : t.kind === "notes" ? <>
-      <div className="mb-2 h-8 rounded-sm p-2" style={{background:t.accent+"18"}}><div className="h-[5px] w-2/3 rounded" style={{background:t.accent}}/></div>
-      {["AGENDA","DISCUSSION","ACTION ITEMS"].map((s,i)=><div key={s} className="mb-2"><div className="mb-1 text-[5px] font-bold" style={{color:t.accent}}>{s}</div>{line("100%",i*2)}{line("74%",i*2+1)}</div>)}
-    </> : t.kind === "brochure" || t.kind === "newsletter" ? <>
-      <div className="mb-2 h-12 rounded-sm p-2" style={{background:t.accent+"22"}}><div className="mb-1 h-2 w-3/4 rounded" style={{background:t.accent}}/><div className="h-[3px] w-1/2 rounded bg-slate-300"/></div>
-      <div className="grid grid-cols-2 gap-2">{[1,2].map(i=><div key={i}>{line("100%",i)}{line("90%",i+2)}{line("75%",i+4)}</div>)}</div><div className="mt-auto h-1 w-full rounded" style={{background:t.accent}}/>
+      <div className="mb-[9px] border-b pb-[7px]" style={{borderColor:t.accent}}><div className="text-[10px] font-bold text-slate-800">{t.title}</div><div className="mt-[3px] text-[6px] text-slate-400">DATE · PROJECT · ATTENDEES</div></div>
+      {heading("Meeting overview")}{lines(3,1)}<div className="mt-[8px]">{heading("Agenda")}{["01  First discussion point","02  Project updates","03  Next steps"].map(x=><div key={x} className="mb-[5px] text-[6px] text-slate-600">{x}</div>)}</div><div className="mt-[8px]">{heading("Action items")}{lines(4,3)}</div><div className="mt-auto rounded-sm p-[6px]" style={{background:t.accent+"18"}}><div className="text-[6px] font-semibold" style={{color:t.accent}}>FOLLOW-UP</div>{lines(2,2)}</div>
     </> : t.kind === "quote" || t.kind === "agreement" ? <>
-      <div className="mb-3 flex justify-between"><div className="h-5 w-12 rounded-sm" style={{background:t.accent+"22"}}/><div className="h-4 w-8 rounded-sm bg-slate-100"/></div>
-      {line("50%",1)}{line("100%",2)}{line("85%",3)}<div className="mt-3 border-t border-slate-200 pt-2">{[1,2,3].map(i=><div key={i} className="mb-2 flex justify-between">{line("48%",i)}{line("22%",i+3)}</div>)}</div>
+      <div className="mb-[10px] flex items-start justify-between"><div><div className="text-[9px] font-bold text-slate-800">{t.title}</div><div className="mt-[3px] text-[6px] text-slate-400">DOCUMENT NO. 0001</div></div><div className="h-[24px] w-[24px] rounded-sm" style={{background:t.accent+"22"}}/></div>
+      <div className="mb-[8px] h-px w-full" style={{background:t.accent}}/>{heading("Prepared for")}{lines(3,1)}<div className="mt-[8px]">{heading("Description")}{lines(4,2)}</div><div className="mt-[8px] border-t border-slate-200 pt-[6px]">{["Item / Service","Quantity","Amount"].map(x=><div key={x} className="mb-[7px] flex justify-between text-[6px] text-slate-600"><span>{x}</span><span>— —</span></div>)}</div><div className="mt-auto flex justify-between border-t pt-[6px] text-[7px] font-bold" style={{borderColor:t.accent,color:t.accent}}><span>Total</span><span>$ 0.00</span></div>
+    </> : t.kind === "personal" ? <>
+      <div className="mb-[9px] flex gap-[8px]"><div className="h-[43px] w-[39px] shrink-0 rounded-sm" style={{background:t.accent+"25"}}/><div className="flex-1 pt-[3px]"><div className="mb-[4px] text-[9px] font-bold text-slate-800">{t.title}</div>{lines(3,2)}</div></div>
+      {heading("About")}{lines(4,1)}<div className="mt-[8px]">{heading("Details")}{lines(5,3)}</div><div className="mt-[8px]">{heading("Notes")}{lines(4,4)}</div>
     </> : <>
-      <div className="mb-2 text-[7px] font-bold" style={{color:t.accent}}>{t.title.toUpperCase()}</div><div className="mb-2 h-7 rounded-sm" style={{background:t.accent+"20"}}/>
-      {["INTRODUCTION","OVERVIEW","MAIN POINTS","CONCLUSION"].map((s,i)=><div key={s} className="mb-2"><div className="mb-1 text-[5px] font-bold text-slate-600">{s}</div>{line("100%",i*2)}{line("78%",i*2+1)}</div>)}
+      <div className="mb-[9px] text-center"><div className="text-[10px] font-bold text-slate-800">{t.title}</div><div className="mt-[3px] text-[6px] text-slate-400">[Your Name] · [Date]</div><div className="mx-auto mt-[6px] h-[2px] w-[32px]" style={{background:t.accent}}/></div>
+      {body("Introduction",4)}{body("Main discussion",5)}{body("Supporting details",5)}{body("Conclusion",3)}<div className="mt-auto border-t border-slate-100 pt-[5px] text-center text-[5px] text-slate-400">PAGE 01</div>
     </>}
   </div>;
 }
