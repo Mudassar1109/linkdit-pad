@@ -74,7 +74,7 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
             onClick();
           }}
           data-state={isActive ? "on" : "off"}
-          className="h-[34px] w-[34px] shrink-0 rounded-lg text-foreground/85 transition-all duration-150 hover:bg-primary/12 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
+          className="h-[34px] w-[34px] shrink-0 rounded-lg text-foreground transition-all duration-150 hover:bg-primary/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
         >
           <Icon size={17} strokeWidth={2.1} />
         </Button>
