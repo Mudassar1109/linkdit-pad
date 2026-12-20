@@ -477,12 +477,6 @@ function FontItem({
   // Curated web fonts are selectable immediately; they are fetched lazily on
   // preview or selection instead of being disabled until a network request runs.
   const usable = webHosted || (!checking && !unavailable);
-  // A real glyph sample makes the typeface recognizable even when its family
-  // name does not contain representative characters (especially script fonts).
-  const previewText =
-    category === "urdu" ? "اردو خوبصورت تحریر ۱۲۳" :
-    category === "arabic" ? "اللغة العربية الجميلة ١٢٣" :
-    "Aa Bb Cc 123 — The quick brown fox";
 
   return (
     <div className="flex items-start gap-1 group">
@@ -504,10 +498,7 @@ function FontItem({
           >
             {family}
           </span>
-          <span className="block w-full truncate text-xs leading-4 opacity-80">
-            {previewText}
-          </span>
-          {source === "bundled" && (
+            {source === "bundled" && (
             <span className="shrink-0 rounded bg-primary/15 px-1 text-[10px] font-medium text-primary font-sans">
               {t("toolbar.fontStatusBundled")}
             </span>
