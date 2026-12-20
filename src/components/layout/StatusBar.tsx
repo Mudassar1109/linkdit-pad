@@ -58,7 +58,13 @@ export function StatusBar() {
     const source = rawContent.replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
     if (/<[a-z][\s\S]*>/i.test(source)) {
       const parsed = new DOMParser().parseFromString(source, "text/html");
-      return (parsed.body.textContent ?? "").replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+      const textWithBlocks = parsed.body.innerHTML
+        .replace(/<br\s*\/?\s*>/gi, "\n")
+        .replace(/<\/(?:p|div|h[1-6]|li|blockquote|section|article)>/gi, "\n")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;|&#160;/gi, " ");
+      const decoded = new DOMParser().parseFromString(textWithBlocks, "text/html").body.textContent ?? "";
+      return decoded.replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").replace(/\n{2,}/g, "\n").trim();
     }
     return source.replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
   })();
@@ -150,7 +156,7 @@ export function StatusBar() {
             </>
           )}
         </span>
-        {activeTab?.meta.isDirty && (!autoSaveEnabled || !activeTab.meta.filePath) && (
+        {activeTab?.meta.isDirty && !autoSaveEnabled && (
           <span className="flex items-center gap-1 text-warning">
             <span className="h-1.5 w-1.5 rounded-full bg-warning animate-autosave-pulse" />
             {t("common.unsaved")}
