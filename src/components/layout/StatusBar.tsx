@@ -74,7 +74,7 @@ export function StatusBar() {
         <span className="tabular-nums">{t("status.lines", { count: lineCount })}</span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
         <span
           className={cn(
             "flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition-colors duration-150",
