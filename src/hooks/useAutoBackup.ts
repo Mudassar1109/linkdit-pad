@@ -21,6 +21,8 @@ export function useAutoBackup() {
       }, intervalMs);
     };
 
+    void useBackupStore.getState().recoverDiskBackup();
+
     apply();
 
     const startupTimer = setTimeout(() => {
