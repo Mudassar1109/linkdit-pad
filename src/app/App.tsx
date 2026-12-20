@@ -198,6 +198,15 @@ export default function App() {
     // export never waits on a face it did not know about.
     void fonts.loadBundledFonts();
     void fonts.restoreImportedFonts();
+
+    // Kalam is the TypoDocs writing default. Migrate only the former stock
+    // default; preserve any font the user intentionally selected.
+    const savedFont = useSettingsStore.getState().editor.fontFamily;
+    if (!savedFont || savedFont === "Segoe UI Variable Text") {
+      void fonts.loadGoogleFont("Kalam").then(() => {
+        useSettingsStore.getState().setEditor({ fontFamily: "Kalam" });
+      });
+    }
   }, []);
 
   useEffect(() => {

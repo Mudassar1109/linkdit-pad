@@ -148,8 +148,8 @@ function NavItemButton({
 export function Sidebar({ onOpenProfile }: SidebarProps) {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState("recent");
-  const [leftCollapsed, setLeftCollapsed] = useState(true);
-  const [rightCollapsed, setRightCollapsed] = useState(true);
+  const [leftCollapsed, setLeftCollapsed] = useState(false);
+  const [rightCollapsed, setRightCollapsed] = useState(false);
   const [width, setWidth] = useState(
     Math.max(MIN_WIDTH, useSettingsStore.getState().appearance.sidebarWidth)
   );

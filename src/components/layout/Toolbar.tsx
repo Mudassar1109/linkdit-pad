@@ -4,7 +4,7 @@ import {
   Bold, Italic, Underline, Strikethrough, Highlighter, Palette,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, ListChecks, Table, Smile,
-  Search, Replace, Undo2, Redo2, Type, CaseSensitive,
+  Search, Replace, Undo2, Redo2,
   Indent, Outdent, Minus, X,
   Heading1, Heading2, Heading3, Quote, Code, Image,
   Link, Subscript, Superscript, Eraser, BookmarkPlus,
@@ -111,7 +111,7 @@ const GOOGLE_FONTS_LIST = [
   "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Inter",
   "Noto Sans", "Noto Serif", "Playfair Display", "Source Sans Pro",
   "Nunito", "Raleway", "Ubuntu", "Oswald", "Merriweather",
-  "Noto Nastaliq Urdu", "Noto Kufi Arabic", "Noto Naskh Arabic",
+  "Noto Nastaliq Urdu", "Noto Kufi Arabic", "Noto Naskh Arabic", "Kalam",
   "Cairo", "Readex Pro", "Amiri", "Scheherazade New",
 ];
 
@@ -282,7 +282,7 @@ function FontSelector() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8 font-mono text-xs" aria-label={t("toolbar.fontFamily")} title={t("toolbar.fontFamily")}>
-          <CaseSensitive size={16} />
+          <span className="text-[13px] font-semibold tracking-tight leading-none">Aa</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-2">
@@ -473,7 +473,7 @@ function FontSizeSelector() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8 text-xs font-bold" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
-          <Type size={16} />
+          <span className="text-[15px] font-semibold leading-none">T</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-28 p-1">
@@ -1203,11 +1203,11 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
   ];
 
   return (
-    <div className="flex h-9 items-center gap-0.5 px-1.5">
+    <div className="flex h-8 items-center gap-0.5 px-1">
       {menus.map((menu) => (
         <DropdownMenu key={menu.label}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground">
+            <Button variant="ghost" className="h-6 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground">
               {menu.label}
             </Button>
           </DropdownMenuTrigger>
@@ -1351,7 +1351,7 @@ function DocumentPropertiesDialog({ open, onOpenChange }: { open: boolean; onOpe
   );
 }
 
-function ToolbarActions() {
+function ToolbarActions({ onOpenProperties, onOpenProTools }: { onOpenProperties: () => void; onOpenProTools: () => void }) {
   const { t } = useI18n();
   const editor = useEditorBridge((s) => s.editor);
   useEditorBridge((s) => s.version);
@@ -1363,7 +1363,10 @@ function ToolbarActions() {
 
   return (
     <>
-      <div className="flex items-center gap-0.5 overflow-x-auto px-2 py-1">
+      <div className="flex min-h-9 w-full items-center border-b border-border/60 px-2">
+        <MenuBar onOpenProperties={onOpenProperties} onOpenProTools={onOpenProTools} />
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-1 px-2 py-1">
       <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
       <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
       <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
@@ -1434,9 +1437,8 @@ export function Toolbar() {
       transition={{ duration: 0.15 }}
       className="flex flex-col border-b border-border/80 bg-toolbar"
     >
-      <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
-      <div className="border-t border-border/40">
-        <ToolbarActions />
+      <div className="min-w-0">
+        <ToolbarActions onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />
       </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
       <ProToolsDialog open={proToolsOpen} onClose={() => setProToolsOpen(false)} />

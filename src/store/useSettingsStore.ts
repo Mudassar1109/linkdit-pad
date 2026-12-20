@@ -32,7 +32,7 @@ const DEFAULT_SHORTCUTS: ShortcutConfig[] = [
 
 const DEFAULT_EDITOR: EditorSettings = {
   fontSize: 16,
-  fontFamily: "Segoe UI Variable Text",
+  fontFamily: "Kalam",
   lineHeight: 1.7,
   letterSpacing: 0,
   tabSize: 4,
@@ -58,7 +58,7 @@ const DEFAULT_APPEARANCE: AppearanceSettings = {
   showStatusBar: true,
   showMinimap: false,
   uiFont: "Segoe UI Variable",
-  editorFont: "Segoe UI Variable Text",
+  editorFont: "Kalam",
   monoFont: "Cascadia Code",
 };
 
