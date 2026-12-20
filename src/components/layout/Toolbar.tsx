@@ -146,6 +146,7 @@ function FontSelector() {
   useEffect(() => {
     void checkAvailability([
       ...URDU_FONT_CATALOG.map((f) => f.family),
+      ...GOOGLE_FONT_CATALOG.map((f) => f.family),
       ...bundledFonts.map((f) => f.family),
       ...systemFonts.map((f) => f.family),
       ...importedFonts.map((f) => f.family),
