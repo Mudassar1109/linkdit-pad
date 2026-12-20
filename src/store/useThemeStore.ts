@@ -37,7 +37,5 @@ export const useThemeStore = create<ThemeState>((set) => ({
     const root = document.documentElement;
     root.classList.toggle("dark", resolved === "dark");
     root.setAttribute("data-layout-theme", "creative-pro");
-    root.setAttribute("data-theme", "arctic");
-    root.setAttribute("data-accent", "purple");
   },
 }));
