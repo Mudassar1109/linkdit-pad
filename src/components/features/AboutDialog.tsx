@@ -18,7 +18,6 @@ import {
   WEBSITE_EULA,
   openExternalUrl,
 } from "@/lib/appInfo";
-import appLogo from "../../../src-tauri/icons/icon-512.png";
 
 const FEATURES = [
   { key: "about.featureMarkdown", icon: FileType },
@@ -94,15 +93,6 @@ export function AboutDialog() {
                   aria-hidden
                 />
                 <div className="relative flex items-center gap-4 p-6">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent shadow-glow-sm ring-1 ring-white/10">
-                    <img
-                      src={appLogo}
-                      alt=""
-                      aria-hidden
-                      draggable={false}
-                      className="h-10 w-10 rounded-lg object-contain drop-shadow"
-                    />
-                  </div>
                   <div className="min-w-0 flex-1">
                     <h2 className="text-2xl font-bold tracking-tight text-foreground">
                       {t("titlebar.appName")}
