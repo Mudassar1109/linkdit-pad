@@ -10,7 +10,7 @@ import {
   Link, Subscript, Superscript, Eraser, BookmarkPlus,
   Printer, FileText,
   SquareSplitVertical, SquareSplitHorizontal, ListTree, History,
-  DatabaseBackup, LockKeyhole, LockKeyholeOpen, Camera,
+  DatabaseBackup, LockKeyhole, LockKeyholeOpen, Camera, CalendarDays, Upload, Maximize2,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -1162,6 +1162,12 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
       label: t("menu.view"),
       items: [
         { label: t("menu.commandPalette"), shortcut: "Ctrl+Shift+P", action: togglePalette },
+        { label: "Full Screen", icon: Maximize2, action: () => {
+          const target = document.querySelector(".editor-canvas") as HTMLElement | null;
+          if (!target) return;
+          if (document.fullscreenElement) void document.exitFullscreen();
+          else void target.requestFullscreen();
+        }},
         { separator: true },
         { label: t("menu.toggleSidebar"), shortcut: "Ctrl+B", action: () => useEditorStore.getState().toggleSidebar() },
         { separator: true },
@@ -1196,6 +1202,35 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
         { label: t("menu.image"), icon: Image, action: () => {
           const url = prompt(t("toolbar.insert.enterImageUrl"));
           if (url) useEditorBridge.getState().editor?.chain().focus().setImage({ src: url }).run();
+        }},
+        { label: "Upload Image from Computer", icon: Upload, action: () => {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml";
+          input.onchange = () => {
+            const file = input.files?.[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+              useToastStore.getState().show("error", "Image must be 10 MB or smaller.");
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const src = typeof reader.result === "string" ? reader.result : "";
+              if (src) useEditorBridge.getState().editor?.chain().focus().setImage({ src, alt: file.name }).run();
+            };
+            reader.onerror = () => useToastStore.getState().show("error", "Could not read this image.");
+            reader.readAsDataURL(file);
+          };
+          input.click();
+        }},
+        { label: "Insert Date & Time", icon: CalendarDays, action: () => {
+          const stamp = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date());
+          useEditorBridge.getState().editor?.chain().focus().insertContent(stamp).run();
+        }},
+        { label: "Insert Special Character", icon: Type, action: () => {
+          const character = prompt("Enter a special character to insert (for example: ©, ™, €, ±, →, §):");
+          if (character) useEditorBridge.getState().editor?.chain().focus().insertContent(character).run();
         }},
         { label: t("menu.link"), icon: Link, action: () => {
           const url = prompt(t("toolbar.insert.enterUrl"));
