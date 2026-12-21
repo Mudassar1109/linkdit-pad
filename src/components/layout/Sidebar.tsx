@@ -91,13 +91,13 @@ function NavItemButton({
             onClick={onSelect}
             data-active={isActive}
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "typodocs-glass-rail-button flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-primary/15 text-primary shadow-glow-sm"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
           >
-            {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <Icon size={16} />}
+            {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <span className="typodocs-glass-icon"><Icon size={16} /></span>}
           </button>
         </TooltipTrigger>
         <TooltipContent side="right">{tooltip}</TooltipContent>
@@ -112,7 +112,7 @@ function NavItemButton({
           data-active={isActive}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium",
+            "typodocs-glass-nav-button group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-[13px] font-medium",
             "transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             "text-left",
             isActive
@@ -120,13 +120,13 @@ function NavItemButton({
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
-          {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <Icon
+          {profileAvatar ? <img src={profileAvatar} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" /> : item.id === "profile" && authUser ? <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">{profileInitial}</span> : <span className="typodocs-glass-icon shrink-0"><Icon
             size={16}
             className={cn(
-              "shrink-0 transition-colors duration-150",
+              "transition-colors duration-150",
               isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground"
             )}
-          />}
+          /></span>}
           <span className="truncate">{item.id === "profile" && authUser ? "Profile" : label}</span>
           {isActive && (
             <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-glow-sm" aria-hidden />
@@ -238,10 +238,10 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
       animate={{ width: asideWidth, opacity: 1 }}
       exit={{ width: 0, opacity: 0 }}
       transition={{ duration: 0.22, ease: "easeInOut" }}
-      className="flex h-full min-h-0 shrink-0 overflow-hidden border-r border-border bg-sidebar"
+      className="typodocs-glass-sidebar flex h-full min-h-0 shrink-0 overflow-hidden border-r border-border bg-sidebar"
     >
       {!leftCollapsed ? (
-        <nav className="flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
+        <nav className="typodocs-glass-nav flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
           <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-border px-3">
             <div className="min-w-0 flex-1">
               <p className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">WORKSPACE</p>
@@ -270,7 +270,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
           {navRender(false)}
         </nav>
       ) : (
-        <nav className="flex w-12 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
+        <nav className="typodocs-glass-nav flex w-12 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
