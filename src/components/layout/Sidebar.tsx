@@ -231,13 +231,16 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
         return <SearchPanel />;
       case "trash":
         return <TrashPanel />;
+      case "writing-assistant":
+        return <WritingAssistant />;
       default:
         return null;
     }
   };
 
-  const activeLabel = DOC_NAV.find((n) => n.view === activeView)?.labelKey
-    ? t(DOC_NAV.find((n) => n.view === activeView)?.labelKey ?? "sidebar.documents")
+  const activeNavItem = DOC_NAV.find((n) => n.view === activeView);
+  const activeLabel = activeNavItem
+    ? (activeNavItem.id === "writing-assistant" ? "Writing Assistant" : t(activeNavItem.labelKey))
     : t("sidebar.documents");
 
   const asideWidth = rightCollapsed
