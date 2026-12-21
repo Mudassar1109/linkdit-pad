@@ -380,8 +380,12 @@ export default function App() {
               useI18nStore.getState().t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title })
             ).then((action) => {
               if (action === "save") {
-                saveFile().then(() => {
-                  useEditorStore.getState().closeTab(activeTabId);
+                void saveFile().then((saved) => {
+                  if (saved && useEditorStore.getState().tabs[activeTabId]) {
+                    useEditorStore.getState().closeTab(activeTabId);
+                  }
+                }).catch((error: unknown) => {
+                  console.error("[TypoDocs] Could not save before closing the tab:", error);
                 });
               } else if (action === "discard") {
                 closeTab(activeTabId);
