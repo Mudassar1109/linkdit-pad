@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Monitor, Edit3, Keyboard, DatabaseBackup, Info } from "lucide-react";
+import { X, Monitor, Palette, Edit3, Keyboard, DatabaseBackup, Info } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettingsStore } from "@/store/useSettingsStore";
