@@ -5,6 +5,7 @@ mod print;
 
 use error::AppError;
 use tauri::{Emitter, Manager};
+use tauri_plugin_fs::FsExt;
 
 /// Application entry point invoked from `main.rs`. Wires together the
 /// Tauri plugins (filesystem, dialog, key-value store, single-instance)
@@ -33,6 +34,8 @@ pub fn run() {
             }
 
             if let Some(path) = commands::extract_open_path(&argv) {
+                // Scope only the exact file delivered by the OS.
+                let _ = app.fs_scope().allow_file(&path);
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path.clone());
                 }
@@ -49,6 +52,26 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             db::init(app.handle()).map_err(|e| e.to_string())?;
+
+            // Re-authorize only files the user previously opened through the
+            // native file picker. The filesystem plugin's runtime scopes reset
+            // on restart, so restore these exact paths from the local recent list.
+            {
+                let db = app.state::<db::Db>();
+                let conn = db.0.lock().map_err(|e| e.to_string())?;
+                let mut statement = conn
+                    .prepare("SELECT path FROM recent_files")
+                    .map_err(|e| e.to_string())?;
+                let rows = statement
+                    .query_map([], |row| row.get::<_, String>(0))
+                    .map_err(|e| e.to_string())?;
+                for row in rows {
+                    let path = row.map_err(|e| e.to_string())?;
+                    app.fs_scope()
+                        .allow_file(&path)
+                        .map_err(|e| e.to_string())?;
+                }
+            }
 
             // In Windows development builds, the OS does not automatically
             // associate custom URL schemes with the unpackaged dev executable.
@@ -69,6 +92,9 @@ pub fn run() {
                 }
             }
             if let Some(path) = commands::extract_open_path(&args) {
+                // File-association launches are an explicit OS handoff; scope
+                // that single document before the frontend opens it.
+                app.fs_scope().allow_file(&path).map_err(|e| e.to_string())?;
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path);
                 }
