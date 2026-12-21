@@ -5,6 +5,7 @@ mod print;
 
 use error::AppError;
 use tauri::{Emitter, Manager};
+use tauri_plugin_fs::FsExt;
 
 /// Application entry point invoked from `main.rs`. Wires together the
 /// Tauri plugins (filesystem, dialog, key-value store, single-instance)
@@ -33,6 +34,9 @@ pub fn run() {
             }
 
             if let Some(path) = commands::extract_open_path(&argv) {
+                // OS-delivered .ldp files are explicit user-selected paths; grant
+                // this file only so it can be read and saved after a restart.
+                let _ = app.fs_scope().allow_file(&path);
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path.clone());
                 }
@@ -43,6 +47,8 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_fs::init())
+        // Persist only paths explicitly granted by the native file picker or OS file-open flow.
+        .plugin(tauri_plugin_persisted_scope::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_deep_link::init())
@@ -69,6 +75,8 @@ pub fn run() {
                 }
             }
             if let Some(path) = commands::extract_open_path(&args) {
+                // Persist the one file explicitly opened through the OS association.
+                let _ = app.fs_scope().allow_file(&path);
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path);
                 }
