@@ -380,8 +380,10 @@ export default function App() {
               useI18nStore.getState().t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title })
             ).then((action) => {
               if (action === "save") {
-                saveFile().then(() => {
-                  useEditorStore.getState().closeTab(activeTabId);
+                saveFile().then((saved) => {
+                  // A cancelled Save As or failed disk write must leave the
+                  // unsaved document open. Close only after confirmed persistence.
+                  if (saved) useEditorStore.getState().closeTab(activeTabId);
                 });
               } else if (action === "discard") {
                 closeTab(activeTabId);
