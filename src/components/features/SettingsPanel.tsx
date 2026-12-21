@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup, Sun, Moon, Check, Lock } from "lucide-react";
+import { X, Monitor, Palette, Type, Edit3, Keyboard, DatabaseBackup, Sun, Moon, Check, Lock, Info } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useBackupStore } from "@/store/useBackupStore";
 import { useThemeStore } from "@/store/useThemeStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useAboutStore } from "@/store/useAboutStore";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { LANGUAGES } from "@/i18n/languages";
 import { THEMES, ACCENTS, getAccentById } from "@/features/theme/themes";
@@ -26,6 +27,7 @@ const SECTIONS = [
   { id: "editor", labelKey: "settings.nav.editor", icon: Edit3 },
   { id: "backup", labelKey: "settings.nav.backup", icon: DatabaseBackup },
   { id: "shortcuts", labelKey: "settings.nav.shortcuts", icon: Keyboard },
+  { id: "about", labelKey: "sidebar.about", icon: Info },
 ];
 
 const LAYOUT_THEMES: { id: LayoutThemeId; name: string; description: string; pro: boolean; variant: string }[] = [
@@ -99,7 +101,14 @@ export function SettingsPanel({ isOpen, onClose }: SettingsDialogProps) {
               {SECTIONS.map((section) => (
                 <button
                   key={section.id}
-                  onClick={() => setActiveSection(section.id)}
+                  onClick={() => {
+                    if (section.id === "about") {
+                      onClose();
+                      useAboutStore.getState().open();
+                      return;
+                    }
+                    setActiveSection(section.id);
+                  }}
                   className={cn(
                     "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
                     activeSection === section.id
