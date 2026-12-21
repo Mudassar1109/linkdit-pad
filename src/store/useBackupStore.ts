@@ -79,9 +79,8 @@ function persistBackups(map: Record<string, BackupEntry[]>): void {
 async function writeDiskBackup(
   backups: Record<string, BackupEntry[]>,
   settings: BackupSettings
-): Promise<void> {
-  try {
-    if (!("__TAURI_INTERNALS__" in window)) return;
+): Promise<boolean> {
+    if (!("__TAURI_INTERNALS__" in window)) return false;
     const { appDataDir } = await import("@tauri-apps/api/path");
     const { mkdir, writeTextFile } = await import("@tauri-apps/plugin-fs");
     const dir = await appDataDir();
@@ -101,7 +100,7 @@ async function writeDiskBackup(
         backups,
       })
     );
-  } catch {}
+  return true;
 }
 
 interface BackupState {
@@ -112,7 +111,7 @@ interface BackupState {
   open: () => void;
   close: () => void;
   setSettings: (partial: Partial<BackupSettings>) => void;
-  runBackup: () => void;
+  runBackup: (manual?: boolean) => Promise<void>;
   restoreBackup: (backupId: string) => void;
   deleteBackup: (backupId: string) => void;
   getTabBackups: (tabId: string) => BackupEntry[];
@@ -142,8 +141,8 @@ export const useBackupStore = create<BackupState>((set, get) => ({
       return { settings: next };
     }),
 
-  runBackup: () => {
-    if (!get().settings.enabled) return;
+  runBackup: async (manual = false) => {
+    if (!manual && !get().settings.enabled) return;
     useEditorStore.getState().commitFocusedPaneToTab();
     const { tabs } = useEditorStore.getState();
     const now = new Date().toISOString();
@@ -176,10 +175,15 @@ export const useBackupStore = create<BackupState>((set, get) => ({
     });
     persistBackups(nextBackups);
     persistSettings(get().settings, nowTs);
-    void writeDiskBackup(nextBackups, get().settings);
-
-    if (created > 0) {
-      useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.savedToast", { count: created }));
+    try {
+      await writeDiskBackup(nextBackups, get().settings);
+      if (created > 0) {
+        useToastStore.getState().show("success", useI18nStore.getState().t("settings.backup.savedToast", { count: created }));
+      } else {
+        useToastStore.getState().show("info", "No non-empty documents were available to back up.");
+      }
+    } catch {
+      useToastStore.getState().show("warning", "Backup was saved in this app session, but writing the device backup file failed. Check app storage permissions and try again.");
     }
   },
 
