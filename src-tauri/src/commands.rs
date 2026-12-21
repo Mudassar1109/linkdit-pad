@@ -1,7 +1,8 @@
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{AppHandle, State};
+use tauri_plugin_fs::FsExt;
 
 use crate::db::Db;
 use crate::error::AppError;
@@ -70,7 +71,12 @@ pub struct RecentFile {
 
 /// Reads a document from disk by absolute path.
 #[tauri::command]
-pub fn open_document(path: String) -> AppResult<String> {
+pub fn open_document(app: AppHandle, path: String) -> AppResult<String> {
+    if !app.fs_scope().is_allowed(&path) {
+        return Err(AppError::Message(
+            "File access denied: choose the document through the Open dialog first.".into(),
+        ));
+    }
     std::fs::read_to_string(&path).map_err(AppError::from)
 }
 
@@ -78,8 +84,13 @@ pub fn open_document(path: String) -> AppResult<String> {
 /// SQLite (title, mode, direction, timestamps) plus the recent-files
 /// index used by the sidebar.
 #[tauri::command]
-pub fn save_document(db: State<'_, Db>, payload: DocumentPayload) -> AppResult<()> {
+pub fn save_document(app: AppHandle, db: State<'_, Db>, payload: DocumentPayload) -> AppResult<()> {
     if let Some(path) = &payload.file_path {
+        if !app.fs_scope().is_allowed(path) {
+            return Err(AppError::Message(
+                "File access denied: save the document using the Save As dialog first.".into(),
+            ));
+        }
         std::fs::write(path, &payload.content)?;
     }
 
