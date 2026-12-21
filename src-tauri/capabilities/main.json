@@ -13,37 +13,13 @@
     "core:window:allow-start-dragging",
     "fs:scope-appdata-recursive",
     {
-      "identifier": "fs:allow-read-text-file",
-      "allow": [
-        {
-          "path": "**"
-        },
-        {
-          "path": "**/*"
-        }
-      ]
+      "identifier": "fs:allow-read-text-file"
     },
     {
-      "identifier": "fs:allow-write-text-file",
-      "allow": [
-        {
-          "path": "**"
-        },
-        {
-          "path": "**/*"
-        }
-      ]
+      "identifier": "fs:allow-write-text-file"
     },
     {
-      "identifier": "fs:allow-write-file",
-      "allow": [
-        {
-          "path": "**"
-        },
-        {
-          "path": "**/*"
-        }
-      ]
+      "identifier": "fs:allow-write-file"
     },
     "dialog:allow-open",
     "dialog:allow-save",
