@@ -19,6 +19,50 @@ function isRichEditorFor(tab: EditorTab): boolean {
   );
 }
 
+function PaneLockButton({ tabId, locked, activePane }: { tabId: string; locked: boolean; activePane: boolean }) {
+  const isProtected = useLockStore((s) => s.isProtected(tabId));
+  const unlocked = useLockStore((s) => s.unlockedIds.includes(tabId));
+  const openDialog = useLockStore((s) => s.openDialog);
+  const rejectLock = useLockStore((s) => s.rejectLock);
+
+  const handleClick = () => {
+    if (locked) {
+      openDialog("unlock");
+      return;
+    }
+    if (isProtected && unlocked) {
+      rejectLock(tabId);
+      return;
+    }
+    openDialog("lock");
+  };
+
+  const label = locked ? "Unlock document" : isProtected ? "Lock document" : "Set document password";
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={handleClick}
+          className={cn(
+            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            locked
+              ? "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+              : activePane
+                ? "border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
+                : "border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
+          )}
+          aria-label={label}
+          title={label}
+        >
+          {locked ? <Lock size={13} /> : <Unlock size={13} />}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function EditorPaneView({
   tab,
   pane,
@@ -104,43 +148,7 @@ function EditorPaneView({
             </option>
           ))}
         </select>
-        {locked ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 ring-1 ring-inset ring-amber-500/25 transition-colors dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-300/25"
-                role="img"
-                tabIndex={0}
-                aria-label={t("editor.pane.locked")}
-                title={t("editor.pane.locked")}
-              >
-                <Lock size={12} />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{t("editor.pane.locked")}</TooltipContent>
-          </Tooltip>
-        ) : (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className={cn(
-                  "flex h-5 w-5 items-center justify-center rounded-full transition-all duration-150",
-                  activePane === pane
-                    ? "bg-primary/15 text-primary shadow-glow-sm"
-                    : "text-muted-foreground/40"
-                )}
-                role="img"
-                tabIndex={0}
-                aria-label={activePane === pane ? t("editor.pane.paneActive") : t("editor.pane.paneInactive")}
-              >
-                <Unlock size={12} />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {activePane === pane ? t("editor.pane.activePaneEditing") : t("editor.pane.clickToMakeActive")}
-            </TooltipContent>
-          </Tooltip>
-        )}
+        <PaneLockButton tabId={tab.meta.id} locked={locked} activePane={activePane === pane} />
       </div>
 
       <div className="relative flex-1 min-h-0 editor-canvas">
