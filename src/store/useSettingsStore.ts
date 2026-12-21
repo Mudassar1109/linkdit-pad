@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { AppSettings, EditorSettings, AppearanceSettings, GeneralSettings, ShortcutConfig } from "@/types/settings";
 
 const STORAGE_KEY = "linkdit-pad-settings";
+const SHORTCUTS_STORAGE_KEY = `${STORAGE_KEY}.shortcuts`;
 
 const DEFAULT_SHORTCUTS: ShortcutConfig[] = [
   { key: "n", ctrl: true, command: "file.new", label: "New File", labelKey: "commands.newFile" },
@@ -100,7 +101,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   general: loadPersisted(`${STORAGE_KEY}.general`, DEFAULT_GENERAL),
   appearance: loadPersisted(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE),
   editor: loadPersisted(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR),
-  shortcuts: DEFAULT_SHORTCUTS,
+  shortcuts: loadPersisted(SHORTCUTS_STORAGE_KEY, DEFAULT_SHORTCUTS),
 
   setGeneral: (general) =>
     set((s) => {
@@ -123,14 +124,22 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       return { editor: next };
     }),
 
-  setShortcuts: (shortcuts) => set({ shortcuts }),
-  resetSettings: () =>
+  setShortcuts: (shortcuts) => {
+    persist(SHORTCUTS_STORAGE_KEY, shortcuts);
+    set({ shortcuts });
+  },
+  resetSettings: () => {
+    persist(`${STORAGE_KEY}.general`, DEFAULT_GENERAL);
+    persist(`${STORAGE_KEY}.appearance`, DEFAULT_APPEARANCE);
+    persist(`${STORAGE_KEY}.editor`, DEFAULT_EDITOR);
+    persist(SHORTCUTS_STORAGE_KEY, DEFAULT_SHORTCUTS);
     set({
       general: DEFAULT_GENERAL,
       appearance: DEFAULT_APPEARANCE,
       editor: DEFAULT_EDITOR,
       shortcuts: DEFAULT_SHORTCUTS,
-    }),
+    });
+  },
   open: () => set({ isOpen: true }),
   close: () => set({ isOpen: false }),
   toggle: () => set((s) => ({ isOpen: !s.isOpen })),
