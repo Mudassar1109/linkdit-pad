@@ -13,6 +13,7 @@ on:
       - feature/typodocs-pro-entitlements
       - feature/typodocs-full-audit-profile
       - audit/typodocs-windows-validation
+      - fix/editor-toolbar-selection-isolation
   pull_request:
     branches:
       - master
