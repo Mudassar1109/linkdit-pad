@@ -65,6 +65,8 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
         <Button
           variant="ghost"
           size="icon"
+          // Preserve the ProseMirror selection while the toolbar receives focus.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             const tabId = getFocusedPaneTabId(useEditorStore.getState());
             if (tabId && useLockStore.getState().isLocked(tabId)) {
