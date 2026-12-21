@@ -771,43 +771,43 @@ export async function openFileAtPath(filePath: string) {
   }
 }
 
-export async function saveFile() {
+export async function saveFile(): Promise<boolean> {
   const outcome = await saveFocusedDocument();
-  if (outcome.status === "no-tab") return;
+  if (outcome.status === "no-tab") return false;
   if (outcome.status === "no-path") {
-    await saveFileAs();
-    return;
+    return await saveFileAs();
   }
   if (outcome.status === "saved") {
     useToastStore.getState().show("success", i18n()("toast.saved", { title: outcome.title }));
-    return;
+    return true;
   }
   if (outcome.status === "not-dirty") {
     const title = useEditorStore.getState().tabs[outcome.tabId]?.meta.title ?? i18n()("common.document");
     useToastStore.getState().show("success", i18n()("toast.saved", { title }));
-    return;
+    return true;
   }
   // Disk write failed in the Tauri layer. Preserve the dirty state so the
   // failure is visible and retryable, and offer a browser download of the
   // identical serialized bytes as data-loss protection. A lock rejection has no
   // exportable output and must never be turned into an empty download.
-  if (!outcome.output) return;
+  if (!outcome.output) return false;
   downloadFile(outcome.output, outcome.title, outcome.format);
   useToastStore.getState().show("warning", i18n()("toast.couldNotSaveToDisk", { message: outcome.message }));
+  return false;
 }
 
-export async function saveFileAs() {
+export async function saveFileAs(): Promise<boolean> {
   useEditorStore.getState().commitFocusedPaneToTab();
   const editor = useEditorBridge.getState().editor;
   const state = useEditorStore.getState();
   const focusedTabId = getFocusedPaneTabId(state);
   const activeTab = state.tabs[focusedTabId ?? ""];
-  if (!activeTab) return;
+  if (!activeTab) return false;
   if (useLockStore.getState().isLocked(activeTab.meta.id)) {
     useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
-    return;
+    return false;
   }
-  if (activeTab.mode === "rich" && !editor) return;
+  if (activeTab.mode === "rich" && !editor) return false;
   const content = activeTab.mode === "rich" ? editor!.getHTML() : activeTab.content;
 
   try {
@@ -817,13 +817,14 @@ export async function saveFileAs() {
       filters: getSaveFilters(),
       defaultPath: `${activeTab.meta.title}.ldp`,
     });
-    if (!filePath) return;
+    if (!filePath) return false;
     const format = getFormatFromPath(filePath as string);
     const output = prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format);
     await writeTextFile(filePath as string, output);
     state.markSaved(activeTab.meta.id, filePath as string);
     const fileName = (filePath as string).split("\\").pop()?.split("/").pop() ?? activeTab.meta.title;
     useToastStore.getState().show("success", i18n()("toast.savedAs", { name: fileName }));
+    return true;
   } catch {
     const format = getFormatFromPath(activeTab.meta.filePath ?? `${activeTab.meta.title}.ldp`);
     const output = prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format);
@@ -831,6 +832,7 @@ export async function saveFileAs() {
     // A browser download is a fallback copy, not a successful Save As to the selected path.
     // Keep the document dirty so the user can retry saving to disk later.
     useToastStore.getState().show("warning", i18n()("toast.savedAsDownload"));
+    return false;
   }
 }
 
