@@ -1850,9 +1850,9 @@ html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="idl
 /* Focus Mode: keep the writing column anchored to the left side of the canvas. */
 .typodocs-app-shell[data-focus-mode="true"] .editor-container .ProseMirror,
 .typodocs-app-shell[data-focus-mode="true"] .editor-container textarea {
-  width: min(100%, 56rem);
-  max-width: 56rem;
-  margin-inline: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
   box-sizing: border-box;
 }
 .typodocs-app-shell[data-focus-mode="true"] .editor-container .ProseMirror {
@@ -1954,19 +1954,19 @@ html.dark .typodocs-pane-subbar > svg {
 /* Focus Mode: left-anchor the readable writing measure inside the full canvas. */
 .typodocs-app-shell[data-focus-mode="true"] .editor-container .ProseMirror {
   width: 100%;
-  max-width: 48rem;
+  max-width: none;
   min-height: 100%;
-  margin-inline: 0 auto;
+  margin-inline: 0;
   box-sizing: border-box;
   padding: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
 }
 .typodocs-app-shell[data-focus-mode="true"] .editor-canvas > textarea {
   display: block;
   width: 100%;
-  max-width: 48rem;
+  max-width: none;
   height: 100%;
   min-height: 100%;
-  margin-inline: 0 auto;
+  margin-inline: 0;
   box-sizing: border-box;
   padding: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
 }
