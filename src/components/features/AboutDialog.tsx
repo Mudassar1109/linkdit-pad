@@ -18,7 +18,7 @@ import {
   WEBSITE_EULA,
   openExternalUrl,
 } from "@/lib/appInfo";
-import appLogo from "../../../src-tauri/icons/32 × 32 px.png";
+import appLogo from "../../../src-tauri/icons/icon-512.png";
 
 const FEATURES = [
   { key: "about.featureMarkdown", icon: FileType },
