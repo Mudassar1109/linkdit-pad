@@ -67,9 +67,9 @@ pub fn run() {
                     .map_err(|e| e.to_string())?;
                 for row in rows {
                     let path = row.map_err(|e| e.to_string())?;
-                    app.fs_scope()
-                        .allow_file(&path)
-                        .map_err(|e| e.to_string())?;
+                    if std::path::Path::new(&path).is_file() {
+                        let _ = app.fs_scope().allow_file(&path);
+                    }
                 }
             }
 
@@ -94,7 +94,9 @@ pub fn run() {
             if let Some(path) = commands::extract_open_path(&args) {
                 // File-association launches are an explicit OS handoff; scope
                 // that single document before the frontend opens it.
-                app.fs_scope().allow_file(&path).map_err(|e| e.to_string())?;
+                if std::path::Path::new(&path).is_file() {
+                    let _ = app.fs_scope().allow_file(&path);
+                }
                 if let Ok(mut pending) = commands::PENDING_OPEN_PATH.lock() {
                     *pending = Some(path);
                 }
