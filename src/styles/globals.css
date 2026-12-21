@@ -2163,3 +2163,89 @@ html:not(.dark) .typodocs-pane-subbar span[role="img"] svg {
 }
 .typodocs-markdown-preview pre code { background: transparent; padding: 0; }
 .typodocs-markdown-preview hr { margin: 1.25rem 0; border-color: hsl(var(--border)); }
+
+
+/* TypoDocs Design 2 — soft glass sidebar, tuned for both light and dark themes. */
+.typodocs-glass-sidebar {
+  position: relative;
+  isolation: isolate;
+  background: rgba(248, 249, 255, .76) !important;
+  border-color: rgba(148, 145, 180, .22) !important;
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+.typodocs-glass-nav {
+  background: rgba(255, 255, 255, .38) !important;
+  border-color: rgba(148, 145, 180, .20) !important;
+}
+.typodocs-glass-icon {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: inherit;
+  background: rgba(255,255,255,.62);
+  border: 1px solid rgba(148,145,180,.16);
+  box-shadow: 0 2px 8px rgba(31, 27, 65, .045), inset 0 1px 0 rgba(255,255,255,.72);
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.typodocs-glass-nav-button {
+  min-height: 42px;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  background: rgba(255,255,255,.10);
+  border: 1px solid transparent;
+}
+.typodocs-glass-nav-button:hover .typodocs-glass-icon,
+.typodocs-glass-rail-button:hover {
+  background: rgba(255,255,255,.88) !important;
+  box-shadow: 0 4px 12px rgba(54, 43, 100, .09);
+  transform: translateY(-1px);
+}
+.typodocs-glass-nav-button[data-active="true"] {
+  background: linear-gradient(105deg, rgba(124, 91, 245, .17), rgba(177, 151, 255, .10)) !important;
+  border-color: rgba(139, 112, 245, .18);
+  box-shadow: 0 5px 18px rgba(103, 80, 200, .10), inset 0 1px 0 rgba(255,255,255,.72) !important;
+}
+.typodocs-glass-nav-button[data-active="true"] .typodocs-glass-icon {
+  color: #6847E8;
+  background: rgba(255,255,255,.82);
+  border-color: rgba(139,112,245,.22);
+  box-shadow: 0 3px 9px rgba(103,80,200,.12);
+}
+html.dark .typodocs-glass-sidebar {
+  background: rgba(22, 20, 36, .82) !important;
+  border-color: rgba(174, 158, 226, .15) !important;
+}
+html.dark .typodocs-glass-nav {
+  background: rgba(31, 28, 49, .62) !important;
+  border-color: rgba(174, 158, 226, .13) !important;
+}
+html.dark .typodocs-glass-icon {
+  background: rgba(255,255,255,.055);
+  border-color: rgba(207,196,255,.12);
+  box-shadow: 0 2px 9px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.07);
+}
+html.dark .typodocs-glass-nav-button:hover .typodocs-glass-icon,
+html.dark .typodocs-glass-rail-button:hover {
+  background: rgba(255,255,255,.12) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+html.dark .typodocs-glass-nav-button[data-active="true"] {
+  background: linear-gradient(105deg, rgba(124,91,245,.30), rgba(124,91,245,.13)) !important;
+  border-color: rgba(174,150,255,.22);
+  box-shadow: 0 5px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+html.dark .typodocs-glass-nav-button[data-active="true"] .typodocs-glass-icon {
+  color: #C7B6FF;
+  background: rgba(157,128,255,.18);
+  border-color: rgba(195,177,255,.22);
+}
+html:not(.dark) .typodocs-glass-nav-button {
+  color: #374151;
+}
+html:not(.dark) .typodocs-glass-nav-button[data-active="true"] {
+  color: #5B45D6 !important;
+}
