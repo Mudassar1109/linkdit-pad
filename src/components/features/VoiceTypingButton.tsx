@@ -77,7 +77,8 @@ export function VoiceTypingButton() {
     }
 
     const recognition = new Recognition();
-    recognition.lang = speechLocale(language === "auto" ? uiLanguage : language);
+    const recognitionLanguage = output === "roman" || output === "urdu" ? "ur" : output === "english" ? "en" : language === "auto" ? uiLanguage : language;
+    recognition.lang = speechLocale(language === "auto" ? recognitionLanguage : language);
     recognition.continuous = true;
     recognition.interimResults = true;
     recognitionRef.current = recognition;
