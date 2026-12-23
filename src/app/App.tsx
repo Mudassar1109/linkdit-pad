@@ -440,7 +440,7 @@ export default function App() {
     <TooltipProvider delayDuration={300}>
       <div className="typodocs-app-shell flex h-screen w-screen flex-col overflow-hidden bg-background" data-focus-mode={focusMode ? "true" : "false"}>
         <TitleBar focusMode={focusMode} onToggleFocusMode={() => setFocusMode((value) => !value)} />
-        <Toolbar hideMenuBar={focusMode} focusMode={focusMode} />
+        {!codeWorkspaceOpen && <Toolbar hideMenuBar={focusMode} focusMode={focusMode} />}
         <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
             {sidebarVisible && !focusMode && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} onOpenCodeWorkspace={() => setCodeWorkspaceOpen(true)} onCloseCodeWorkspace={() => setCodeWorkspaceOpen(false)} />}
@@ -464,7 +464,7 @@ export default function App() {
             )}
           </main>
         </div>
-        <StatusBar />
+        {!codeWorkspaceOpen && <StatusBar />}
         <CommandPalette />
         <PrintDialog />
         <SettingsPanel isOpen={settingsOpen} onClose={closeSettings} />
