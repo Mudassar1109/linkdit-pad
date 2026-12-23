@@ -2435,3 +2435,40 @@ html.dark .typodocs-glass-nav-button {
 html.dark .typodocs-glass-nav-button:hover .typodocs-glass-icon {
   background: rgba(218,216,255,.16) !important;
 }
+
+
+/* Keep font family and size dropdowns pill-shaped; they are not icon-only controls. */
+.typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-toolbar-dropdown {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  border-radius: 9999px !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+}
+.typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-font-family-trigger {
+  min-width: 112px !important;
+  max-width: 190px !important;
+}
+.typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-font-size-trigger {
+  min-width: 62px !important;
+  max-width: 76px !important;
+}
+.typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-toolbar-dropdown svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex: 0 0 auto !important;
+}
+html.dark .typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-toolbar-dropdown {
+  color: #E7E5F5 !important;
+  background: linear-gradient(145deg, rgba(105,101,150,.28), rgba(48,49,78,.36)) !important;
+  border-color: rgba(213,207,255,.20) !important;
+}
+html.dark .typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-toolbar-dropdown:hover {
+  background: linear-gradient(145deg, rgba(133,125,190,.40), rgba(66,65,105,.48)) !important;
+}
