@@ -80,6 +80,7 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
+  const [codeStatus, setCodeStatus] = useState({ line: 1, column: 1, lines: 1, chars: 0, selection: 0 });
   const active = tabs.find((tab) => tab.path === activePath) ?? null;
   const isHtmlFile = !!activePath && /.html?$/i.test(activePath);
 
@@ -303,12 +304,13 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
           <div className="flex h-8 shrink-0 items-center justify-between border-b border-border px-3 text-[11px] text-muted-foreground">
             <span className="truncate">{active.path}</span><div className="flex items-center gap-1">{isHtmlFile && <Button size="sm" variant="outline" className="h-6" onClick={() => setPreviewOpen(true)} title="Preview HTML in browser"><Play size={12} /> Preview</Button>}<Button size="sm" variant="ghost" className="h-6" disabled={!active.dirty} onClick={() => void save()}><Save size={13} /> Save</Button></div>
           </div>
-          <div className="min-h-0 flex-1"><CodeEditor content={active.content} direction="ltr" onChange={(content) => setTabs((current) => current.map((tab) => tab.path === activePath ? { ...tab, content, dirty: true } : tab))} /></div>
+          <div className="min-h-0 flex-1 bg-[#0f172a]"><CodeEditor content={active.content} direction="ltr" onStatusChange={setCodeStatus} onChange={(content) => setTabs((current) => current.map((tab) => tab.path === activePath ? { ...tab, content, dirty: true } : tab))} /></div>
         </> : <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">Select a file from the Explorer to edit it.</div>}
-        <footer className="flex h-7 shrink-0 items-center justify-between border-t border-border px-3 text-[10px] text-muted-foreground">
-          <span>{tabs.length} open file{tabs.length === 1 ? "" : "s"}</span><span>Ctrl+S to save · {active?.dirty ? "Unsaved changes" : "All changes saved"}</span>
+        <footer className="flex h-7 shrink-0 items-center justify-between gap-3 border-t border-border bg-[#111827] px-3 text-[10px] text-slate-400">
+          <span>{active ? `Ln ${codeStatus.line}, Col ${codeStatus.column} · ${codeStatus.lines} lines · ${codeStatus.chars} chars` : `${tabs.length} open file${tabs.length === 1 ? "" : "s"}`}</span>
+          <span className="flex items-center gap-3"><span>{codeStatus.selection ? `${codeStatus.selection} selected` : ""}</span><span>UTF-8</span><span>{activePath?.split(".").pop()?.toUpperCase() ?? "Plain Text"}</span><span>Ctrl+S · {active?.dirty ? "Unsaved" : "Saved"}</span></span>
         </footer>
-        {gitOpen && root && <div className="h-64 shrink-0 border-t border-border"><GitPanel root={root}/></div>}
+        {gitOpen && root && <div className="h-52 min-h-36 max-h-[55%] shrink-0 resize-y overflow-auto border-t border-border"><GitPanel root={root}/></div>}
       </div>
     </div>}
     {previewOpen && active && isHtmlFile && <div className="fixed inset-0 z-[100] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="HTML Preview">
