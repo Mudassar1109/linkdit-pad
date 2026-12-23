@@ -327,7 +327,7 @@ function FontSelector() {
             <PopoverTrigger asChild>
               <Button
                 variant="ghost"
-                className="h-8 max-w-[190px] gap-1.5 rounded-full px-2.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/70"
+                className="typodocs-toolbar-dropdown typodocs-font-family-trigger h-8 min-w-[112px] max-w-[190px] gap-1.5 rounded-full px-3 text-xs font-medium focus-visible:ring-2 focus-visible:ring-primary/70"
                 aria-label="Font Family"
                 title="Font Family"
               >
@@ -554,7 +554,7 @@ function FontSizeSelector() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 min-w-[54px] gap-1 rounded-full px-2 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-primary/70" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
+        <Button variant="ghost" className="typodocs-toolbar-dropdown typodocs-font-size-trigger h-8 min-w-[62px] gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-primary/70" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")}>
           <span>{displaySize}</span>
           <ChevronDown size={13} className="shrink-0 text-muted-foreground" />
         </Button>
