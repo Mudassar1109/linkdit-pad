@@ -1,6 +1,7 @@
 import CodeMirror from "@uiw/react-codemirror";
-import { StreamLanguage, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { EditorView } from "@codemirror/view";
+import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
+import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { updatePlainActive } from "@/lib/bookmarks";
 import type { TextDirection } from "@/types/editor";
@@ -11,6 +12,7 @@ interface CodeEditorProps {
   onChange: (value: string) => void;
   fileId?: string;
   editable?: boolean;
+  onStatusChange?: (status: { line: number; column: number; lines: number; chars: number; selection: number }) => void;
 }
 
 const keywords = new Set("async await break case catch class const continue debugger default delete do else export extends finally for from function if import in instanceof let new of return static super switch this throw try typeof var void while with yield".split(" "));
@@ -51,7 +53,37 @@ const codeLanguage = StreamLanguage.define({
   },
 });
 
-export function CodeEditor({ content, direction, onChange, fileId, editable = true }: CodeEditorProps) {
+const typodocsHighlight = HighlightStyle.define([
+  { tag: tags.keyword, color: "#c4b5fd" },
+  { tag: tags.string, color: "#86efac" },
+  { tag: tags.number, color: "#fbbf24" },
+  { tag: tags.atom, color: "#fbbf24" },
+  { tag: tags.comment, color: "#94a3b8", fontStyle: "italic" },
+  { tag: tags.function(tags.variableName), color: "#93c5fd" },
+  { tag: tags.variableName, color: "#e2e8f0" },
+  { tag: tags.typeName, color: "#67e8f9" },
+  { tag: tags.tagName, color: "#f472b6" },
+  { tag: tags.attributeName, color: "#93c5fd" },
+  { tag: tags.attributeValue, color: "#86efac" },
+  { tag: tags.operator, color: "#cbd5e1" },
+  { tag: tags.punctuation, color: "#cbd5e1" },
+]);
+
+function publishStatus(update: ViewUpdate, callback?: CodeEditorProps["onStatusChange"]) {
+  if (!callback || (!update.docChanged && !update.selectionSet && !update.focusChanged)) return;
+  const state = update.state;
+  const position = state.selection.main.head;
+  const line = state.doc.lineAt(position);
+  callback({
+    line: line.number,
+    column: position - line.from + 1,
+    lines: state.doc.lines,
+    chars: state.doc.length,
+    selection: state.selection.ranges.reduce((sum, range) => sum + range.to - range.from, 0),
+  });
+}
+
+export function CodeEditor({ content, direction, onChange, fileId, editable = true, onStatusChange }: CodeEditorProps) {
   const { fontSize, lineHeight } = useSettingsStore((s) => s.editor);
   return (
     <div className="h-full w-full overflow-hidden" dir={direction}>
@@ -60,11 +92,14 @@ export function CodeEditor({ content, direction, onChange, fileId, editable = tr
         height="100%"
         editable={editable}
         basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, bracketMatching: true, autocompletion: true }}
-        extensions={[codeLanguage, syntaxHighlighting(defaultHighlightStyle), EditorView.theme({
-          "&": { height: "100%", color: "#e5e7eb", backgroundColor: "#0b0b14" },
+        extensions={[codeLanguage, syntaxHighlighting(typodocsHighlight), EditorView.updateListener.of((update) => publishStatus(update, onStatusChange)), EditorView.theme({
+          "&": { height: "100%", color: "#e2e8f0", backgroundColor: "#0f172a" },
+          ".cm-editor, .cm-scroller": { backgroundColor: "#0f172a" },
+          ".cm-line": { color: "#e2e8f0" },
           ".cm-scroller": { overflow: "auto", fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace" },
           ".cm-content": { caretColor: "#c4b5fd" },
-          ".cm-gutters": { backgroundColor: "#0b0b14", color: "#85859a", border: "none" },
+          ".cm-gutters": { backgroundColor: "#111827", color: "#94a3b8", borderRight: "1px solid #273449" },
+          ".cm-selectionBackground": { backgroundColor: "#6366f155 !important" },
           ".cm-activeLine": { backgroundColor: "#ffffff0a" },
           ".cm-activeLineGutter": { backgroundColor: "#ffffff0a", color: "#c4b5fd" },
           ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#c4b5fd" },
