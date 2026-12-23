@@ -109,9 +109,9 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
 
   const rename = async (entry: Entry) => {
     if (!root) return;
-    const next = window.prompt("Rename", entry.name)?.trim();
-    if (!next || next === entry.name || next.includes("/") || next.includes("\\")) return;
-    const to = [parent(entry.path), next].filter(Boolean).join("/");
+    const next = window.prompt("New relative path (use folders to move this entry)", entry.path)?.trim();
+    if (!next || next === entry.path || next.startsWith("/") || next.split("/").some((part) => !part || part === "." || part === "..") || next.includes("\\")) return;
+    const to = next;
     try {
       await invoke<void>("code_workspace_rename_entry", { root, from: entry.path, to });
       setTabs((current) => current.map((tab) => tab.path === entry.path || tab.path.startsWith(entry.path + "/")
@@ -181,7 +181,8 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
               </button>
               <div className="hidden shrink-0 items-center gap-1 group-hover:flex">
                 {entry.isDirectory && <button title="New file in folder" onClick={() => { setCreating("file"); setNewParent(entry.path); }}><FilePlus2 size={12} /></button>}
-                <button title="Rename" onClick={() => void rename(entry)}><Pencil size={12} /></button>
+                {entry.isDirectory && <button title="New folder in folder" onClick={() => { setCreating("folder"); setNewParent(entry.path); }}><FolderPlus size={12} /></button>}
+                <button title="Rename or move" onClick={() => void rename(entry)}><Pencil size={12} /></button>
                 <button title="Delete" onClick={() => void remove(entry)}><Trash2 size={12} /></button>
               </div>
             </div>;
