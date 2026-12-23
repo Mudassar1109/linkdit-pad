@@ -21,6 +21,8 @@ on:
       - release/typodocs-v0.1.4
       - release/typodocs-v0.1.5
       - feature/typodocs-auto-updater-v0.1.5
+    tags:
+      - "v*"
   pull_request:
     branches:
       - master
@@ -98,11 +100,11 @@ jobs:
           if (-not $app) { throw "Installed TypoDocs executable was not found." }
           Write-Host "PASS: NSIS installed $($app.FullName)"
 
-          $protocol = Get-Item "Registry::HKEY_CLASSES_ROOT\typodocs\shell\open\command" -ErrorAction SilentlyContinue
+          $protocol = Get-Item "Registry::HKEY_CLASSES_ROOT\\typodocs\\shell\\open\\command" -ErrorAction SilentlyContinue
           if (-not $protocol) { throw "typodocs:// URL protocol handler is not registered." }
           Write-Host "PASS: typodocs:// URL protocol is registered"
 
-          $fileAssociation = Get-Item "Registry::HKEY_CLASSES_ROOT\.ldp" -ErrorAction SilentlyContinue
+          $fileAssociation = Get-Item "Registry::HKEY_CLASSES_ROOT\\.ldp" -ErrorAction SilentlyContinue
           if (-not $fileAssociation) { throw ".ldp file association is not registered." }
           Write-Host "PASS: .ldp file association is registered"
 
@@ -112,35 +114,72 @@ jobs:
           if ($process.HasExited) { throw "TypoDocs exited during the startup smoke test." }
           Write-Host "PASS: TypoDocs remained running for 10 seconds"
           Stop-Process -Id $process.Id -Force
-      - name: Upload Windows installers
+
+      - name: Verify updater signatures
+        shell: pwsh
+        run: |
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
+          foreach ($installer in @($nsis, $msi)) {
+            if (-not $installer) { throw "Expected Windows installer was not generated." }
+            $signature = "$($installer.FullName).sig"
+            if (-not (Test-Path $signature)) { throw "Missing updater signature: $signature" }
+            if ((Get-Item $signature).Length -lt 20) { throw "Updater signature is unexpectedly empty: $signature" }
+            Write-Host "PASS: $($installer.Name) has a non-empty updater signature"
+          }
+
+      - name: Generate updater latest.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag -replace '^v', ''
+          $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if (-not $installer) { throw "NSIS updater installer is missing." }
+
+          $signaturePath = "$($installer.FullName).sig"
+          if (-not (Test-Path $signaturePath)) { throw "NSIS updater signature is missing." }
+          $signature = (Get-Content $signaturePath -Raw).Trim()
+          if (-not $signature) { throw "NSIS updater signature is empty." }
+
+          $manifest = @{
+            version = $version
+            notes = "TypoDocs $version"
+            pub_date = (Get-Date).ToUniversalTime().ToString("o")
+            platforms = @{
+              "windows-x86_64" = @{
+                signature = $signature
+                url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$($installer.Name)"
+              }
+            }
+          } | ConvertTo-Json -Depth 6
+
+          $manifest | Set-Content -Path "latest.json" -Encoding utf8NoBOM
+          Get-Content "latest.json" -Raw | ConvertFrom-Json | Out-Null
+          Write-Host "PASS: generated and validated latest.json for $version"
+
+      - name: Upload Windows installers and signatures
         uses: actions/upload-artifact@v4
         with:
           name: typodocs-windows-installers
           path: |
-            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe.sig
             src-tauri/target/release/bundle/msi/*.msi
-            src-tauri/target/release/bundle/nsis/*.nsis.zip
-            src-tauri/target/release/bundle/nsis/*.nsis.zip.sig
-            src-tauri/target/release/bundle/msi/*.msi.zip
-            src-tauri/target/release/bundle/msi/*.msi.zip.sig
+            src-tauri/target/release/bundle/msi/*.msi.sig
           if-no-files-found: error
           retention-days: 30
 
-      - name: Verify updater artifacts are signed
-        shell: pwsh
-        run: |
-          $signatures = Get-ChildItem "src-tauri/target/release/bundle" -Filter "*.sig" -Recurse
-          if (-not $signatures) { throw "No updater signatures were generated. Check TAURI_SIGNING_PRIVATE_KEY." }
-          $signatures | ForEach-Object { Write-Host "PASS: generated signature $($_.Name)" }
-
-      - name: Publish TypoDocs v0.1.5 GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/typodocs-v0.1.5'
+      - name: Publish tagged TypoDocs release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.5
-          name: TypoDocs v0.1.5
-          target_commitish: ${{ github.sha }}
+          tag_name: ${{ github.ref_name }}
+          name: TypoDocs ${{ github.ref_name }}
           generate_release_notes: true
           files: |
             src-tauri/target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe.sig
             src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/msi/*.msi.sig
+            latest.json
