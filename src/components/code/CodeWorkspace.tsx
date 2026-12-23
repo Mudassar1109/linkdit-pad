@@ -1,0 +1,213 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { open } from "@tauri-apps/plugin-dialog";
+import { CodeEditor } from "@/components/editor/CodeEditor";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, ChevronRight, ChevronDown, FileCode2, Folder, Trash2, Pencil, PanelLeftClose, AlertCircle } from "lucide-react";
+
+type Entry = { path: string; name: string; isDirectory: boolean; size: number; modifiedAt: number | null };
+type Tab = { path: string; content: string; dirty: boolean };
+type Snapshot = { root: string; entries: Entry[] };
+
+const parent = (path: string) => path.split("/").slice(0, -1).join("/");
+const basename = (path: string) => path.split("/").filter(Boolean).pop() ?? path;
+
+export function CodeWorkspace({ onClose }: { onClose: () => void }) {
+  const [root, setRoot] = useState<string | null>(null);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [tabs, setTabs] = useState<Tab[]>([]);
+  const [activePath, setActivePath] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState<"file" | "folder" | null>(null);
+  const [newName, setNewName] = useState("");
+  const [newParent, setNewParent] = useState("");
+  const [busy, setBusy] = useState(false);
+  const active = tabs.find((tab) => tab.path === activePath) ?? null;
+
+  const refresh = useCallback(async (projectRoot = root) => {
+    if (!projectRoot) return;
+    setBusy(true);
+    try {
+      const snapshot = await invoke<Snapshot>("code_workspace_read_tree", { root: projectRoot });
+      setRoot(snapshot.root);
+      setEntries(snapshot.entries);
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally { setBusy(false); }
+  }, [root]);
+
+  const openProject = async () => {
+    try {
+      const selected = await open({ directory: true, multiple: false, title: "Open project folder" });
+      if (typeof selected !== "string") return;
+      setTabs([]);
+      setActivePath(null);
+      setExpanded(new Set());
+      await refresh(selected);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  };
+
+  const openFile = async (entry: Entry) => {
+    if (entry.isDirectory || !root) return;
+    const existing = tabs.find((tab) => tab.path === entry.path);
+    if (existing) { setActivePath(entry.path); return; }
+    try {
+      const content = await invoke<string>("code_workspace_read_file", { root, path: entry.path });
+      setTabs((current) => [...current, { path: entry.path, content, dirty: false }]);
+      setActivePath(entry.path);
+      setError(null);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  };
+
+  const save = useCallback(async (path = activePath) => {
+    if (!root || !path) return;
+    const tab = tabs.find((item) => item.path === path);
+    if (!tab) return;
+    try {
+      await invoke<void>("code_workspace_write_file", { root, path, content: tab.content });
+      setTabs((current) => current.map((item) => item.path === path ? { ...item, dirty: false } : item));
+      setError(null);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  }, [root, activePath, tabs]);
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && activePath) {
+        event.preventDefault();
+        void save(activePath);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [activePath, save]);
+
+  const visible = useMemo(() => {
+    const filtered = query.trim()
+      ? entries.filter((entry) => entry.path.toLowerCase().includes(query.trim().toLowerCase()))
+      : entries.filter((entry) => {
+          const parts = parent(entry.path).split("/").filter(Boolean);
+          return parts.every((_, index) => expanded.has(parts.slice(0, index + 1).join("/")));
+        });
+    return filtered;
+  }, [entries, query, expanded]);
+
+  const create = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!root || !newName.trim() || newName.includes("/") || newName.includes("\\")) return;
+    const path = [newParent, newName.trim()].filter(Boolean).join("/");
+    try {
+      await invoke<void>("code_workspace_create_entry", { root, path, directory: creating === "folder" });
+      setCreating(null); setNewName("");
+      await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  };
+
+  const rename = async (entry: Entry) => {
+    if (!root) return;
+    const next = window.prompt("Rename", entry.name)?.trim();
+    if (!next || next === entry.name || next.includes("/") || next.includes("\\")) return;
+    const to = [parent(entry.path), next].filter(Boolean).join("/");
+    try {
+      await invoke<void>("code_workspace_rename_entry", { root, from: entry.path, to });
+      setTabs((current) => current.map((tab) => tab.path === entry.path || tab.path.startsWith(entry.path + "/")
+        ? { ...tab, path: to + tab.path.slice(entry.path.length) } : tab));
+      if (activePath && (activePath === entry.path || activePath.startsWith(entry.path + "/"))) setActivePath(to + activePath.slice(entry.path.length));
+      await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  };
+
+  const remove = async (entry: Entry) => {
+    if (!root || !window.confirm("Delete " + entry.path + "? This cannot be undone.")) return;
+    try {
+      await invoke<void>("code_workspace_delete_entry", { root, path: entry.path });
+      setTabs((current) => current.filter((tab) => tab.path !== entry.path && !tab.path.startsWith(entry.path + "/")));
+      if (activePath && (activePath === entry.path || activePath.startsWith(entry.path + "/"))) setActivePath(null);
+      await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  };
+
+  const closeTab = (path: string) => {
+    const tab = tabs.find((item) => item.path === path);
+    if (tab?.dirty && !window.confirm("Discard unsaved changes in " + basename(path) + "?")) return;
+    const next = tabs.filter((item) => item.path !== path);
+    setTabs(next);
+    if (activePath === path) setActivePath(next.length ? next[next.length - 1].path : null);
+  };
+
+  return <section className="flex h-full min-h-0 min-w-0 flex-col bg-background text-foreground" aria-label="Code Workspace">
+    <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
+      <Code2 size={16} className="text-primary" /><span className="text-sm font-semibold">Code Workspace</span>
+      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{root ?? "Open a project folder"}</span>
+      <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy}><FolderOpen size={14} /> Open Project</Button>
+      <Button size="icon" variant="ghost" onClick={() => void refresh()} disabled={!root || busy} aria-label="Refresh project"><RefreshCw size={14} /></Button>
+      <Button size="icon" variant="ghost" onClick={onClose} aria-label="Return to writing workspace"><PanelLeftClose size={15} /></Button>
+    </header>
+    {!root ? <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+      <FolderOpen size={34} className="text-primary" /><p className="text-sm font-medium">No project folder opened</p>
+      <p className="max-w-sm text-xs text-muted-foreground">Select a local folder to browse and edit its files. Project operations are restricted to the selected folder.</p>
+      <Button onClick={() => void openProject()} disabled={busy}><FolderOpen size={15} /> Open Folder</Button>
+    </div> : <div className="flex min-h-0 flex-1">
+      <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card/30">
+        <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3">
+          <span className="text-[11px] font-semibold tracking-wide text-muted-foreground">EXPLORER</span>
+          <div className="flex gap-1">
+            <Button size="icon" variant="ghost" className="h-7 w-7" title="New file" onClick={() => { setCreating("file"); setNewParent(""); }}><FilePlus2 size={14} /></Button>
+            <Button size="icon" variant="ghost" className="h-7 w-7" title="New folder" onClick={() => { setCreating("folder"); setNewParent(""); }}><FolderPlus size={14} /></Button>
+            <Button size="icon" variant="ghost" className="h-7 w-7" title="Search project" onClick={() => setQuery(query ? "" : " ")}><Search size={14} /></Button>
+          </div>
+        </div>
+        <div className="border-b border-border p-2"><div className="relative"><Search size={13} className="absolute left-2 top-2.5 text-muted-foreground" /><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search files..." className="h-8 pl-7 text-xs" /></div></div>
+        {creating && <form onSubmit={(event) => void create(event)} className="flex gap-1 border-b border-border p-2">
+          <Input autoFocus value={newName} onChange={(event) => setNewName(event.target.value)} placeholder={creating === "folder" ? "Folder name" : "File name"} className="h-8 text-xs" />
+          <Button size="sm" type="submit" className="h-8">Add</Button>
+          <Button size="icon" type="button" variant="ghost" className="h-8 w-8" onClick={() => setCreating(null)} aria-label="Cancel"><X size={13} /></Button>
+        </form>}
+        <div className="min-h-0 flex-1 overflow-auto py-1">
+          {visible.map((entry) => {
+            const depth = entry.path.split("/").length - 1;
+            const isExpanded = expanded.has(entry.path);
+            return <div key={entry.path} className={cn("group flex h-7 items-center gap-1 pr-2 text-xs hover:bg-muted/60", activePath === entry.path && "bg-primary/10 text-primary")} style={{ paddingLeft: 8 + depth * 14 }}>
+              <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => entry.isDirectory
+                ? setExpanded((current) => { const next = new Set(current); if (next.has(entry.path)) next.delete(entry.path); else next.add(entry.path); return next; })
+                : void openFile(entry)} title={entry.path}>
+                {entry.isDirectory ? (isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />) : <span className="w-[13px]" />}
+                {entry.isDirectory ? <Folder size={14} className="shrink-0 text-amber-500" /> : <FileCode2 size={14} className="shrink-0 text-muted-foreground" />}
+                <span className="truncate">{entry.name}</span>
+              </button>
+              <div className="hidden shrink-0 items-center gap-1 group-hover:flex">
+                {entry.isDirectory && <button title="New file in folder" onClick={() => { setCreating("file"); setNewParent(entry.path); }}><FilePlus2 size={12} /></button>}
+                <button title="Rename" onClick={() => void rename(entry)}><Pencil size={12} /></button>
+                <button title="Delete" onClick={() => void remove(entry)}><Trash2 size={12} /></button>
+              </div>
+            </div>;
+          })}
+          {visible.length === 0 && <p className="px-3 py-4 text-xs text-muted-foreground">{query ? "No matching files." : "This folder is empty."}</p>}
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-10 shrink-0 items-stretch overflow-x-auto border-b border-border">
+          {tabs.map((tab) => <button key={tab.path} onClick={() => setActivePath(tab.path)} className={cn("flex shrink-0 items-center gap-2 border-r border-border px-3 text-xs", activePath === tab.path ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50")}>
+            <FileCode2 size={13} />{basename(tab.path)}{tab.dirty && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+            <span onClick={(event) => { event.stopPropagation(); closeTab(tab.path); }}><X size={12} /></span>
+          </button>)}
+        </div>
+        {active ? <>
+          <div className="flex h-8 shrink-0 items-center justify-between border-b border-border px-3 text-[11px] text-muted-foreground">
+            <span className="truncate">{active.path}</span><Button size="sm" variant="ghost" className="h-6" disabled={!active.dirty} onClick={() => void save()}><Save size={13} /> Save</Button>
+          </div>
+          <div className="min-h-0 flex-1"><CodeEditor content={active.content} direction="ltr" onChange={(content) => setTabs((current) => current.map((tab) => tab.path === activePath ? { ...tab, content, dirty: true } : tab))} /></div>
+        </> : <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">Select a file from the Explorer to edit it.</div>}
+        <footer className="flex h-7 shrink-0 items-center justify-between border-t border-border px-3 text-[10px] text-muted-foreground">
+          <span>{tabs.length} open file{tabs.length === 1 ? "" : "s"}</span><span>Ctrl+S to save · {active?.dirty ? "Unsaved changes" : "All changes saved"}</span>
+        </footer>
+      </div>
+    </div>}
+    {error && <div role="alert" className="flex shrink-0 items-center gap-2 border-t border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"><AlertCircle size={14} />{error}</div>}
+  </section>;
+}

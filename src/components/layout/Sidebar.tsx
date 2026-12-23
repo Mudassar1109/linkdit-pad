@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Home, Clock, Bookmark, Search, Trash2,
-  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight,
+  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight, Code2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import { SearchPanel } from "@/components/search/SearchPanel";
 import { TrashPanel } from "@/components/trash/TrashPanel";
 import { WritingAssistant } from "@/components/writing/WritingAssistant";
 
-interface SidebarProps { onOpenProfile: () => void; }
+interface SidebarProps { onOpenProfile: () => void; onOpenCodeWorkspace: () => void; onCloseCodeWorkspace: () => void; }
 
 interface SidebarNavItem {
   id: string;
@@ -33,6 +33,7 @@ interface SidebarNavItem {
 
 const DOC_NAV: SidebarNavItem[] = [
   { id: "home", labelKey: "sidebar.home", icon: Home, view: "recent" },
+  { id: "code", labelKey: "Code Workspace", icon: Code2, view: "code" },
   { id: "recent", labelKey: "sidebar.recent", icon: Clock, view: "history" },
   { id: "bookmarks", labelKey: "sidebar.bookmarks", icon: Bookmark, view: "bookmarks" },
   { id: "search", labelKey: "sidebar.search", icon: Search, view: "search" },
@@ -146,7 +147,7 @@ function NavItemButton({
   );
 }
 
-export function Sidebar({ onOpenProfile }: SidebarProps) {
+export function Sidebar({ onOpenProfile, onOpenCodeWorkspace, onCloseCodeWorkspace }: SidebarProps) {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState("recent");
   const [leftCollapsed, setLeftCollapsed] = useState(true);
@@ -182,13 +183,14 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
   const handleSelect = useCallback(
     (item: SidebarNavItem) => {
       if (item.id === "profile") { onOpenProfile(); return; }
+      if (item.id === "code") { setActiveView("code"); onOpenCodeWorkspace(); return; }
       if (item.action) {
         item.action();
         return;
       }
-      if (item.view) setActiveView(item.view);
+      if (item.view) { setActiveView(item.view); onCloseCodeWorkspace(); }
     },
-    []
+    [onOpenCodeWorkspace, onCloseCodeWorkspace, onOpenProfile]
   );
 
   const navRender = (collapsed: boolean) => (
@@ -236,7 +238,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
 
   const activeNavItem = DOC_NAV.find((n) => n.view === activeView);
   const activeLabel = activeNavItem
-    ? (activeNavItem.id === "writing-assistant" ? "Writing Assistant" : t(activeNavItem.labelKey))
+    ? (activeNavItem.id === "writing-assistant" ? "Writing Assistant" : activeNavItem.id === "code" ? "Code Workspace" : t(activeNavItem.labelKey))
     : t("sidebar.documents");
 
   const asideWidth = rightCollapsed

@@ -1,4 +1,5 @@
 mod commands;
+mod code_workspace;
 mod db;
 mod error;
 mod print;
@@ -109,6 +110,13 @@ pub fn run() {
             commands::save_document,
             commands::list_recent_files,
             commands::app_version,
+            code_workspace::code_workspace_read_tree,
+            code_workspace::code_workspace_read_file,
+            code_workspace::code_workspace_write_file,
+            code_workspace::code_workspace_create_entry,
+            code_workspace::code_workspace_rename_entry,
+            code_workspace::code_workspace_delete_entry,
+            code_workspace::code_workspace_search,
             commands::take_pending_open_path,
             commands::take_pending_auth_callback,
             print::list_printers,

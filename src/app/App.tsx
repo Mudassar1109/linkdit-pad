@@ -6,6 +6,7 @@ import { TitleBar } from "@/components/layout/TitleBar";
 import { Toolbar, openFile, saveFile, saveFileAs } from "@/components/layout/Toolbar";
 import { FileOpenBridge } from "@/components/FileOpenBridge";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { CodeWorkspace } from "@/components/code/CodeWorkspace";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { EditorTabs } from "@/components/editor/EditorTabs";
 import { EditorSurface } from "@/components/editor/EditorSurface";
@@ -73,6 +74,7 @@ export default function App() {
     return id ? s.tabs[id]?.meta.title : null;
   });
   const [focusMode, setFocusMode] = useState(false);
+  const [codeWorkspaceOpen, setCodeWorkspaceOpen] = useState(false);
   const toggleSidebar = useEditorStore((s) => s.toggleSidebar);
   const outlineOpen = useOutlineStore((s) => s.isOpen);
 
@@ -441,19 +443,25 @@ export default function App() {
         <Toolbar hideMenuBar={focusMode} focusMode={focusMode} />
         <div className="typodocs-workspace flex flex-1 min-h-0 overflow-hidden">
           <AnimatePresence>
-            {sidebarVisible && !focusMode && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} />}
+            {sidebarVisible && !focusMode && <Sidebar onOpenProfile={() => setProfilePageOpen(true)} onOpenCodeWorkspace={() => setCodeWorkspaceOpen(true)} onCloseCodeWorkspace={() => setCodeWorkspaceOpen(false)} />}
           </AnimatePresence>
           <main className="flex flex-1 flex-col min-w-0 min-h-0 relative">
-            <EditorTabs focusMode={focusMode} />
-            <div className="flex flex-1 min-h-0 min-w-0">
-              <div className="relative flex flex-1 flex-col min-w-0 min-h-0">
-                <EditorSurface />
-                <SearchReplace />
-              </div>
-              <AnimatePresence>
-                {outlineOpen && !focusMode && <DocumentOutlinePanel />}
-              </AnimatePresence>
-            </div>
+            {codeWorkspaceOpen ? (
+              <CodeWorkspace onClose={() => setCodeWorkspaceOpen(false)} />
+            ) : (
+              <>
+                <EditorTabs focusMode={focusMode} />
+                <div className="flex flex-1 min-h-0 min-w-0">
+                  <div className="relative flex flex-1 flex-col min-w-0 min-h-0">
+                    <EditorSurface />
+                    <SearchReplace />
+                  </div>
+                  <AnimatePresence>
+                    {outlineOpen && !focusMode && <DocumentOutlinePanel />}
+                  </AnimatePresence>
+                </div>
+              </>
+            )}
           </main>
         </div>
         <StatusBar />

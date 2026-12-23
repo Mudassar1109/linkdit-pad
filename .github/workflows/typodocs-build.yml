@@ -10,6 +10,7 @@ concurrency:
 on:
   push:
     branches:
+      - feature/typodocs-code-workspace
       - feature/typodocs-pro-entitlements
       - feature/typodocs-full-audit-profile
       - audit/typodocs-windows-validation
@@ -23,6 +24,7 @@ on:
   pull_request:
     branches:
       - master
+      - feature/typodocs-code-workspace
       - fix/typodocs-deep-audit-preserve-fonts
       - feature/typodocs-full-audit-profile
       - audit/typodocs-windows-validation
