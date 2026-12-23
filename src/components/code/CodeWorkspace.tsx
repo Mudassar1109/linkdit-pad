@@ -3,9 +3,10 @@ import type { FormEvent } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { CodeEditor } from "@/components/editor/CodeEditor";
+import { GitPanel } from "@/components/code/GitPanel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, ChevronRight, ChevronDown, FileCode2, Folder, Trash2, Pencil, PanelLeftClose, AlertCircle, Play, XCircle } from "lucide-react";
+import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, ChevronRight, ChevronDown, FileCode2, Folder, Trash2, Pencil, PanelLeftClose, AlertCircle, Play, XCircle, GitBranch } from "lucide-react";
 
 type Entry = { path: string; name: string; isDirectory: boolean; size: number; modifiedAt: number | null };
 type Tab = { path: string; content: string; dirty: boolean };
@@ -78,6 +79,7 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
   const [newParent, setNewParent] = useState("");
   const [busy, setBusy] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [gitOpen, setGitOpen] = useState(false);
   const active = tabs.find((tab) => tab.path === activePath) ?? null;
   const isHtmlFile = !!activePath && /.html?$/i.test(activePath);
 
@@ -238,6 +240,7 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
       <Code2 size={16} className="text-primary" /><span className="text-sm font-semibold">Code Workspace</span>
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{root ?? "Open a project folder"}</span>
+      {root && <Button size="sm" variant={gitOpen ? "secondary" : "outline"} onClick={() => setGitOpen(value => !value)} title="Toggle Source Control"><GitBranch size={14} /> Git</Button>}
       <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy} title="Open a local project folder"><FolderOpen size={14} /> Open Project</Button>
       <Button size="icon" variant="ghost" onClick={() => void refresh()} disabled={!root || busy} aria-label="Refresh project"><RefreshCw size={14} /></Button>
       <Button size="icon" variant="ghost" onClick={onClose} aria-label="Return to writing workspace"><PanelLeftClose size={15} /></Button>
@@ -301,6 +304,7 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
         <footer className="flex h-7 shrink-0 items-center justify-between border-t border-border px-3 text-[10px] text-muted-foreground">
           <span>{tabs.length} open file{tabs.length === 1 ? "" : "s"}</span><span>Ctrl+S to save · {active?.dirty ? "Unsaved changes" : "All changes saved"}</span>
         </footer>
+        {gitOpen && root && <div className="h-64 shrink-0 border-t border-border"><GitPanel root={root}/></div>}
       </div>
     </div>}
     {previewOpen && active && isHtmlFile && <div className="fixed inset-0 z-[100] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="HTML Preview">
