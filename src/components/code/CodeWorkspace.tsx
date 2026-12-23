@@ -65,7 +65,8 @@ const parent = (path: string) => path.split("/").slice(0, -1).join("/");
 const basename = (path: string) => path.split("/").filter(Boolean).pop() ?? path;
 
 export function CodeWorkspace({ onClose }: { onClose: () => void }) {
-  const [root, setRoot] = useState<string | null>(null);\n  const [browserRoot, setBrowserRoot] = useState<BrowserDirectoryHandle | null>(null);
+  const [root, setRoot] = useState<string | null>(null);
+  const [browserRoot, setBrowserRoot] = useState<BrowserDirectoryHandle | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [activePath, setActivePath] = useState<string | null>(null);
@@ -190,7 +191,18 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     if (!next || next === entry.path || next.startsWith("/") || next.split("/").some((part) => !part || part === "." || part === "..") || next.includes("\\")) return;
     const to = next;
     try {
-      await invoke<void>("code_workspace_rename_entry", { root, from: entry.path, to });
+      if (!isTauri() && browserRoot) {
+        const fromParts = entry.path.split("/"); const fromName = fromParts.pop()!;
+        const fromDir = await browserDirectory(browserRoot, fromParts.join("/"));
+        const toParts = to.split("/"); const toName = toParts.pop()!;
+        const toDir = await browserDirectory(browserRoot, toParts.join("/"), true);
+        if (entry.isDirectory) throw new Error("Moving or renaming folders is not supported in browser preview yet. Use the desktop app for this operation.");
+        const source = await fromDir.getFileHandle(fromName);
+        const file = await source.getFile();
+        const writable = await (await toDir.getFileHandle(toName, { create: true })).createWritable();
+        await writable.write(await file.text()); await writable.close();
+        await fromDir.removeEntry(fromName);
+      } else await invoke<void>("code_workspace_rename_entry", { root, from: entry.path, to });
       setTabs((current) => current.map((tab) => tab.path === entry.path || tab.path.startsWith(entry.path + "/")
         ? { ...tab, path: to + tab.path.slice(entry.path.length) } : tab));
       if (activePath && (activePath === entry.path || activePath.startsWith(entry.path + "/"))) setActivePath(to + activePath.slice(entry.path.length));
