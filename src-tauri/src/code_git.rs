@@ -145,6 +145,6 @@ pub fn code_git_create_branch(root: String, branch: String) -> AppResult<String>
 #[tauri::command]
 pub fn code_git_list_branches(root: String) -> AppResult<Vec<String>> {
     let root = project_root(&root)?;
-    let output = ensure_success(run_git(&root, &["branch", "--format=%(refname:short)"] )?;
+    let output = ensure_success(run_git(&root, &["branch", "--format=%(refname:short)"] )?);
     Ok(output.lines().map(str::to_string).collect())
 }
