@@ -34,11 +34,11 @@
     "@radix-ui/react-toggle": "^1.1.15",
     "@radix-ui/react-toggle-group": "^1.1.16",
     "@tauri-apps/api": "^2.1.1",
-    "@tauri-apps/plugin-dialog": "^2.0.3",
-    "@tauri-apps/plugin-fs": "^2.0.3",
+    "@tauri-apps/plugin-dialog": "~2.9.0",
+    "@tauri-apps/plugin-fs": "~2.8.0",
     "@tauri-apps/plugin-store": "^2.1.0",
     "@tauri-apps/plugin-deep-link": "~2.4.10",
-    "@tauri-apps/plugin-opener": "~2.5.5",
+    "@tauri-apps/plugin-opener": "~2.7.3",
     "@supabase/supabase-js": "^2.89.0",
     "@tiptap/extension-color": "^2.27.2",
     "@tiptap/extension-focus": "^2.27.2",
@@ -72,8 +72,8 @@
     "zustand": "^5.0.1",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@codemirror/language": "^6.12.4",
-    "@tauri-apps/plugin-updater": "^2.9.0",
-    "@tauri-apps/plugin-process": "^2.3.0"
+    "@tauri-apps/plugin-updater": "~2.14.1",
+    "@tauri-apps/plugin-process": "~2.4.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.1.0",
