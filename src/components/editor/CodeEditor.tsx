@@ -1,5 +1,6 @@
 import CodeMirror from "@uiw/react-codemirror";
-import { StreamLanguage, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";\nimport { EditorView } from "@codemirror/view";
+import { StreamLanguage, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { EditorView } from "@codemirror/view";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { updatePlainActive } from "@/lib/bookmarks";
 import type { TextDirection } from "@/types/editor";
@@ -59,7 +60,16 @@ export function CodeEditor({ content, direction, onChange, fileId, editable = tr
         height="100%"
         editable={editable}
         basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, bracketMatching: true, autocompletion: true }}
-        extensions={[codeLanguage, syntaxHighlighting(defaultHighlightStyle), EditorView.theme({\n          "&": { height: "100%", color: "#e5e7eb", backgroundColor: "#0b0b14" },\n          ".cm-scroller": { overflow: "auto", fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace" },\n          ".cm-content": { caretColor: "#c4b5fd" },\n          ".cm-gutters": { backgroundColor: "#0b0b14", color: "#85859a", border: "none" },\n          ".cm-activeLine": { backgroundColor: "#ffffff0a" },\n          ".cm-activeLineGutter": { backgroundColor: "#ffffff0a", color: "#c4b5fd" },\n          ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#c4b5fd" },\n          "&.cm-focused": { outline: "none" }\n        }, { dark: true })]}
+        extensions={[codeLanguage, syntaxHighlighting(defaultHighlightStyle), EditorView.theme({
+          "&": { height: "100%", color: "#e5e7eb", backgroundColor: "#0b0b14" },
+          ".cm-scroller": { overflow: "auto", fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace" },
+          ".cm-content": { caretColor: "#c4b5fd" },
+          ".cm-gutters": { backgroundColor: "#0b0b14", color: "#85859a", border: "none" },
+          ".cm-activeLine": { backgroundColor: "#ffffff0a" },
+          ".cm-activeLineGutter": { backgroundColor: "#ffffff0a", color: "#c4b5fd" },
+          ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#c4b5fd" },
+          "&.cm-focused": { outline: "none" }
+        }, { dark: true })]}
         onChange={(value, viewUpdate) => {
           onChange(value);
           if (fileId) updatePlainActive(fileId, value, viewUpdate.state.selection.main.head);
