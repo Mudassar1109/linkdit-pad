@@ -39,7 +39,7 @@ jobs:
           node-version: 20
           cache: npm
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund\n      - name: Install dependencies\n        run: npm ci --no-audit --no-fund
       - name: ESLint source (existing lint debt; non-blocking)
         continue-on-error: true
         run: npm run lint
@@ -55,7 +55,6 @@ jobs:
     env:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
-    env:
       VITE_SUPABASE_URL: https://mxpxsafdaezzntogcqby.supabase.co
       VITE_SUPABASE_ANON_KEY: sb_publishable_62SsAQOdwIxA-Hpk8nP7Qg_MN1uS0Hr
     steps:
