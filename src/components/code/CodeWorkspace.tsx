@@ -5,7 +5,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, ChevronRight, ChevronDown, FileCode2, Folder, Trash2, Pencil, PanelLeftClose, AlertCircle } from "lucide-react";
+import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, ChevronRight, ChevronDown, FileCode2, Folder, Trash2, Pencil, PanelLeftClose, AlertCircle, Play, XCircle } from "lucide-react";
 
 type Entry = { path: string; name: string; isDirectory: boolean; size: number; modifiedAt: number | null };
 type Tab = { path: string; content: string; dirty: boolean };
@@ -76,8 +76,8 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
   const [creating, setCreating] = useState<"file" | "folder" | null>(null);
   const [newName, setNewName] = useState("");
   const [newParent, setNewParent] = useState("");
-  const [busy, setBusy] = useState(false);
-  const active = tabs.find((tab) => tab.path === activePath) ?? null;
+  const [busy, setBusy] = useState(false);\n  const [previewOpen, setPreviewOpen] = useState(false);
+  const active = tabs.find((tab) => tab.path === activePath) ?? null;\n  const isHtmlFile = !!activePath && /\\.html?$/i.test(activePath);
 
   const refresh = useCallback(async (projectRoot = root) => {
     if (!projectRoot) return;
@@ -292,7 +292,7 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
         </div>
         {active ? <>
           <div className="flex h-8 shrink-0 items-center justify-between border-b border-border px-3 text-[11px] text-muted-foreground">
-            <span className="truncate">{active.path}</span><Button size="sm" variant="ghost" className="h-6" disabled={!active.dirty} onClick={() => void save()}><Save size={13} /> Save</Button>
+            <span className="truncate">{active.path}</span><div className="flex items-center gap-1">{isHtmlFile && <Button size="sm" variant="outline" className="h-6" onClick={() => setPreviewOpen(true)} title="Preview HTML in browser"><Play size={12} /> Preview</Button>}<Button size="sm" variant="ghost" className="h-6" disabled={!active.dirty} onClick={() => void save()}><Save size={13} /> Save</Button></div>
           </div>
           <div className="min-h-0 flex-1"><CodeEditor content={active.content} direction="ltr" onChange={(content) => setTabs((current) => current.map((tab) => tab.path === activePath ? { ...tab, content, dirty: true } : tab))} /></div>
         </> : <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">Select a file from the Explorer to edit it.</div>}
@@ -300,6 +300,13 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
           <span>{tabs.length} open file{tabs.length === 1 ? "" : "s"}</span><span>Ctrl+S to save · {active?.dirty ? "Unsaved changes" : "All changes saved"}</span>
         </footer>
       </div>
+    </div>}
+    {previewOpen && active && isHtmlFile && <div className="fixed inset-0 z-[100] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="HTML Preview">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
+        <div className="flex items-center gap-2 text-sm font-semibold"><Play size={15} className="text-primary" /> Preview <span className="font-normal text-muted-foreground">{active.path}</span></div>
+        <Button size="sm" variant="outline" onClick={() => setPreviewOpen(false)}><XCircle size={14} /> Close Preview</Button>
+      </div>
+      <iframe title="HTML file preview" className="min-h-0 flex-1 bg-white" sandbox="allow-scripts" srcDoc={active.content} />
     </div>}
     {error && <div role="alert" className="flex shrink-0 items-center gap-2 border-t border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"><AlertCircle size={14} />{error}</div>}
   </section>;
