@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { useI18nStore } from "@/store/useI18nStore";
 import { LANGUAGES } from "@/i18n/languages";
+import { toRomanUrdu } from "@/lib/romanUrdu";
 
 type SpeechAlternative = { transcript: string };
 type SpeechResult = { isFinal: boolean; 0: SpeechAlternative };
@@ -42,6 +43,7 @@ export function VoiceTypingButton() {
   const uiLanguage = useI18nStore((state) => state.language);
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState("auto");
+  const [output, setOutput] = useState<"auto" | "urdu" | "roman" | "english">("auto");
   const [status, setStatus] = useState<"idle" | "listening" | "error">("idle");
   const [transcript, setTranscript] = useState("");
   const [error, setError] = useState("");
@@ -91,7 +93,8 @@ export function VoiceTypingButton() {
       for (let index = 0; index < event.results.length; index += 1) {
         nextText += event.results[index][0].transcript;
       }
-      setTranscript(nextText);
+      const formattedText = output === "roman" ? toRomanUrdu(nextText) : nextText;
+      setTranscript(formattedText);
       const anchor = anchorRef.current;
       if (anchor == null) return;
       const currentEditor = useEditorBridge.getState().editor;
@@ -99,9 +102,9 @@ export function VoiceTypingButton() {
       const previousLength = insertedLengthRef.current;
       const from = Math.min(anchor, currentEditor.state.doc.content.size);
       const to = Math.min(from + previousLength, currentEditor.state.doc.content.size);
-      const textNode = nextText ? [{ type: "text", text: nextText }] : [];
+      const textNode = formattedText ? [{ type: "text", text: formattedText }] : [];
       currentEditor.chain().focus().insertContentAt({ from, to }, textNode).run();
-      insertedLengthRef.current = nextText.length;
+      insertedLengthRef.current = formattedText.length;
       anchorRef.current = from;
     };
     recognition.onerror = (event) => {
@@ -162,6 +165,13 @@ export function VoiceTypingButton() {
               <option value="auto">Auto (use app language: {LANGUAGES.find((item) => item.code === uiLanguage)?.name ?? "English"})</option>
               {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.nativeName} — {item.name}</option>)}
             </select>
+            <label className="flex items-center gap-2 text-sm font-medium" htmlFor="voice-output">Output format</label>
+            <select id="voice-output" value={output} onChange={(event) => setOutput(event.target.value as "auto" | "urdu" | "roman" | "english")} disabled={status === "listening"} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring">
+              <option value="auto">As spoken (Auto)</option>
+              <option value="urdu">Urdu script</option>
+              <option value="roman">Roman Urdu (best effort)</option>
+              <option value="english">English</option>
+            </select>
             <div className="rounded-lg border border-border/70 bg-muted/30 p-3">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">LIVE TRANSCRIPTION</span>
@@ -175,7 +185,7 @@ export function VoiceTypingButton() {
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <p className="text-xs text-muted-foreground">
-              Online preview uses the browser speech engine. Offline Whisper and Roman Urdu conversion are not enabled in this first preview build.
+              Online preview uses your browser speech engine. Roman Urdu uses best-effort transliteration when recognition returns Urdu script. Offline Whisper is not available in this build.
             </p>
           </div>
           <DialogFooter>
