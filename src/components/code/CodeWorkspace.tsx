@@ -10,12 +10,62 @@ import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, C
 type Entry = { path: string; name: string; isDirectory: boolean; size: number; modifiedAt: number | null };
 type Tab = { path: string; content: string; dirty: boolean };
 type Snapshot = { root: string; entries: Entry[] };
+type BrowserFileHandle = {
+  kind: "file";
+  name: string;
+  getFile: () => Promise<File>;
+  createWritable: () => Promise<{ write: (data: string) => Promise<void>; close: () => Promise<void> }>;
+};
+type BrowserDirectoryHandle = {
+  kind: "directory";
+  name: string;
+  values: () => AsyncIterable<BrowserFileHandle | BrowserDirectoryHandle>;
+  getFileHandle: (name: string, options?: { create?: boolean }) => Promise<BrowserFileHandle>;
+  getDirectoryHandle: (name: string, options?: { create?: boolean }) => Promise<BrowserDirectoryHandle>;
+  removeEntry: (name: string, options?: { recursive?: boolean }) => Promise<void>;
+};
+type BrowserWindow = Window & { showDirectoryPicker?: () => Promise<BrowserDirectoryHandle> };
+
+async function browserDirectory(root: BrowserDirectoryHandle, relative: string, create = false) {
+  let current = root;
+  const parts = relative.split("/").filter(Boolean);
+  for (const part of parts) current = await current.getDirectoryHandle(part, { create });
+  return current;
+}
+async function browserFile(root: BrowserDirectoryHandle, relative: string) {
+  const parts = relative.split("/").filter(Boolean);
+  const name = parts.pop();
+  if (!name) throw new Error("Invalid file path.");
+  const dir = await browserDirectory(root, parts.join("/"));
+  return dir.getFileHandle(name);
+}
+async function browserTree(root: BrowserDirectoryHandle): Promise<Entry[]> {
+  const entries: Entry[] = [];
+  const walk = async (dir: BrowserDirectoryHandle, prefix: string, depth: number): Promise<void> => {
+    if (depth > 16 || entries.length >= 20000) return;
+    for await (const handle of dir.values()) {
+      if (entries.length >= 20000) break;
+      const path = prefix ? prefix + "/" + handle.name : handle.name;
+      if (handle.kind === "directory") {
+        if ([".git", "node_modules", "target", "dist", ".next"].includes(handle.name)) continue;
+        entries.push({ path, name: handle.name, isDirectory: true, size: 0, modifiedAt: null });
+        await walk(handle, path, depth + 1);
+      } else {
+        const file = await handle.getFile();
+        entries.push({ path, name: handle.name, isDirectory: false, size: file.size, modifiedAt: file.lastModified });
+      }
+    }
+  };
+  await walk(root, "", 0);
+  return entries.sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.path.toLowerCase().localeCompare(b.path.toLowerCase()));
+}
+
 
 const parent = (path: string) => path.split("/").slice(0, -1).join("/");
 const basename = (path: string) => path.split("/").filter(Boolean).pop() ?? path;
 
 export function CodeWorkspace({ onClose }: { onClose: () => void }) {
-  const [root, setRoot] = useState<string | null>(null);
+  const [root, setRoot] = useState<string | null>(null);\n  const [browserRoot, setBrowserRoot] = useState<BrowserDirectoryHandle | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [activePath, setActivePath] = useState<string | null>(null);
@@ -32,21 +82,32 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     if (!projectRoot) return;
     setBusy(true);
     try {
-      const snapshot = await invoke<Snapshot>("code_workspace_read_tree", { root: projectRoot });
-      setRoot(snapshot.root);
-      setEntries(snapshot.entries);
-      setError(null);
+      if (!isTauri() && browserRoot) {
+        setEntries(await browserTree(browserRoot));
+        setError(null);
+      } else {
+        const snapshot = await invoke<Snapshot>("code_workspace_read_tree", { root: projectRoot });
+        setRoot(snapshot.root);
+        setEntries(snapshot.entries);
+        setError(null);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally { setBusy(false); }
-  }, [root]);
+  }, [root, browserRoot]);
 
   const openProject = async () => {
-    if (!isTauri()) {
-      setError("Opening local project folders is available in the TypoDocs desktop app. The browser preview is for interface review only.");
-      return;
-    }
     try {
+      if (!isTauri()) {
+        const picker = (window as BrowserWindow).showDirectoryPicker;
+        if (!picker) throw new Error("Folder access requires a Chromium-based browser with File System Access support.");
+        const selected = await picker.call(window);
+        setBrowserRoot(selected);
+        setRoot(selected.name);
+        setTabs([]); setActivePath(null); setExpanded(new Set());
+        setEntries(await browserTree(selected)); setError(null);
+        return;
+      }
       const selected = await open({ directory: true, multiple: false, title: "Open project folder" });
       if (typeof selected !== "string") return;
       setTabs([]);
@@ -61,7 +122,9 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     const existing = tabs.find((tab) => tab.path === entry.path);
     if (existing) { setActivePath(entry.path); return; }
     try {
-      const content = await invoke<string>("code_workspace_read_file", { root, path: entry.path });
+      const content = !isTauri() && browserRoot
+        ? await (await browserFile(browserRoot, entry.path)).getFile().then((file) => file.text())
+        : await invoke<string>("code_workspace_read_file", { root, path: entry.path });
       setTabs((current) => [...current, { path: entry.path, content, dirty: false }]);
       setActivePath(entry.path);
       setError(null);
@@ -73,11 +136,14 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     const tab = tabs.find((item) => item.path === path);
     if (!tab) return;
     try {
-      await invoke<void>("code_workspace_write_file", { root, path, content: tab.content });
+      if (!isTauri() && browserRoot) {
+        const writable = await (await browserFile(browserRoot, path)).createWritable();
+        await writable.write(tab.content); await writable.close();
+      } else await invoke<void>("code_workspace_write_file", { root, path, content: tab.content });
       setTabs((current) => current.map((item) => item.path === path ? { ...item, dirty: false } : item));
       setError(null);
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
-  }, [root, activePath, tabs]);
+  }, [root, browserRoot, activePath, tabs]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -105,7 +171,14 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     if (!root || !newName.trim() || newName.includes("/") || newName.includes("\\")) return;
     const path = [newParent, newName.trim()].filter(Boolean).join("/");
     try {
-      await invoke<void>("code_workspace_create_entry", { root, path, directory: creating === "folder" });
+      if (!isTauri() && browserRoot) {
+        if (creating === "folder") await browserDirectory(browserRoot, path, true);
+        else {
+          const parts = path.split("/"); const name = parts.pop()!;
+          const dir = await browserDirectory(browserRoot, parts.join("/"));
+          await dir.getFileHandle(name, { create: true });
+        }
+      } else await invoke<void>("code_workspace_create_entry", { root, path, directory: creating === "folder" });
       setCreating(null); setNewName("");
       await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
@@ -128,7 +201,11 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
   const remove = async (entry: Entry) => {
     if (!root || !window.confirm("Delete " + entry.path + "? This cannot be undone.")) return;
     try {
-      await invoke<void>("code_workspace_delete_entry", { root, path: entry.path });
+      if (!isTauri() && browserRoot) {
+        const parts = entry.path.split("/"); const name = parts.pop()!;
+        const dir = await browserDirectory(browserRoot, parts.join("/"));
+        await dir.removeEntry(name, { recursive: true });
+      } else await invoke<void>("code_workspace_delete_entry", { root, path: entry.path });
       setTabs((current) => current.filter((tab) => tab.path !== entry.path && !tab.path.startsWith(entry.path + "/")));
       if (activePath && (activePath === entry.path || activePath.startsWith(entry.path + "/"))) setActivePath(null);
       await refresh();
@@ -147,14 +224,14 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
       <Code2 size={16} className="text-primary" /><span className="text-sm font-semibold">Code Workspace</span>
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{root ?? "Open a project folder"}</span>
-      <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy || !isTauri()} title={!isTauri() ? "Open projects in the TypoDocs desktop app" : "Open project folder"}><FolderOpen size={14} /> Open Project</Button>
+      <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy} title="Open a local project folder"><FolderOpen size={14} /> Open Project</Button>
       <Button size="icon" variant="ghost" onClick={() => void refresh()} disabled={!root || busy} aria-label="Refresh project"><RefreshCw size={14} /></Button>
       <Button size="icon" variant="ghost" onClick={onClose} aria-label="Return to writing workspace"><PanelLeftClose size={15} /></Button>
     </header>
     {!root ? <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <FolderOpen size={34} className="text-primary" /><p className="text-sm font-medium">No project folder opened</p>
       <p className="max-w-sm text-xs text-muted-foreground">Select a local folder to browse and edit its files. Project operations are restricted to the selected folder.</p>
-      <Button onClick={() => void openProject()} disabled={busy || !isTauri()} title={!isTauri() ? "Open projects in the TypoDocs desktop app" : "Open project folder"}><FolderOpen size={15} /> Open Folder</Button>
+      <Button onClick={() => void openProject()} disabled={busy} title="Open a local project folder"><FolderOpen size={15} /> Open Folder</Button>
     </div> : <div className="flex min-h-0 flex-1">
       <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card/30">
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3">
