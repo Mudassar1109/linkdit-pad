@@ -1,6 +1,6 @@
 use crate::{AppError, AppResult};
 use serde::Serialize;
-use std::{path::{Path, PathBuf}, process::{Command, Output}};
+use std::{env, path::{Path, PathBuf}, process::{Command, Output}};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,13 +29,43 @@ fn project_root(root: &str) -> AppResult<PathBuf> {
     Ok(path)
 }
 
+fn git_executable() -> AppResult<PathBuf> {
+    // GUI-launched Windows applications may inherit a different PATH than a terminal.
+    // Check PATH first, then common per-machine and per-user Git for Windows locations.
+    if let Ok(path) = which::which("git") {
+        return Ok(path);
+    }
+
+    #[cfg(windows)]
+    {
+        let mut candidates = Vec::new();
+        if let Ok(program_files) = env::var("ProgramFiles") {
+            candidates.push(PathBuf::from(&program_files).join("Git/cmd/git.exe"));
+            candidates.push(PathBuf::from(&program_files).join("Git/bin/git.exe"));
+        }
+        if let Ok(local_app_data) = env::var("LOCALAPPDATA") {
+            candidates.push(PathBuf::from(local_app_data).join("Programs/Git/cmd/git.exe"));
+        }
+        candidates.push(PathBuf::from(r"C:\Program Files\Git\cmd\git.exe"));
+        candidates.push(PathBuf::from(r"C:\Program Files (x86)\Git\cmd\git.exe"));
+        if let Some(path) = candidates.into_iter().find(|candidate| candidate.is_file()) {
+            return Ok(path);
+        }
+    }
+
+    Err(AppError::Message(
+        "Git for Windows was not found. Install Git for Windows, then restart TypoDocs. If Git is already installed, add its cmd folder to PATH.".into()
+    ))
+}
+
 fn run_git(root: &Path, args: &[&str]) -> AppResult<Output> {
-    Command::new("git")
+    let executable = git_executable()?;
+    Command::new(executable)
         .arg("-C")
         .arg(root)
         .args(args)
         .output()
-        .map_err(|error| AppError::Message(format!("Unable to start Git. Install Git for Windows and ensure git.exe is on PATH. Details: {error}")))
+        .map_err(|error| AppError::Message(format!("Unable to start Git: {error}")))
 }
 
 fn output_text(output: &Output) -> String {
