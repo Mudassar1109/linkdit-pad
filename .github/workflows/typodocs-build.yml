@@ -19,6 +19,7 @@ on:
       - fix/typodocs-isolated-paragraph-list-formatting
       - feature/voice-typing
       - release/typodocs-v0.1.4
+      - release/typodocs-v0.1.5
   pull_request:
     branches:
       - master
@@ -114,12 +115,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish TypoDocs v0.1.4 GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/typodocs-v0.1.4'
+      - name: Publish TypoDocs v0.1.5 GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/typodocs-v0.1.5'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.4
-          name: TypoDocs v0.1.4
+          tag_name: v0.1.5
+          name: TypoDocs v0.1.5
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
