@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Home, Clock, Bookmark, Search, Trash2,
-  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight, SpellCheck,
+  Command, Settings, Info, UserRound, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,6 @@ const DOC_NAV: SidebarNavItem[] = [
   { id: "bookmarks", labelKey: "sidebar.bookmarks", icon: Bookmark, view: "bookmarks" },
   { id: "search", labelKey: "sidebar.search", icon: Search, view: "search" },
   { id: "trash", labelKey: "sidebar.trash", icon: Trash2, view: "trash" },
-  { id: "writing-assistant", labelKey: "Writing Assistant", icon: SpellCheck, view: "writing-assistant" },
 ];
 
 const SYS_NAV: SidebarNavItem[] = [
