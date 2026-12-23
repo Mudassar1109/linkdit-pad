@@ -4,7 +4,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Code2, FolderOpen, FolderPlus, FilePlus2, RefreshCw, Search, Save, X, ChevronRight, ChevronDown, FileCode2, Folder, Trash2, Pencil, PanelLeftClose, AlertCircle } from "lucide-react";
 
@@ -162,9 +161,9 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
             <Button size="icon" variant="ghost" className="h-7 w-7" title="Search project" onClick={() => setQuery(query ? "" : " ")}><Search size={14} /></Button>
           </div>
         </div>
-        <div className="border-b border-border p-2"><div className="relative"><Search size={13} className="absolute left-2 top-2.5 text-muted-foreground" /><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search files..." className="h-8 pl-7 text-xs" /></div></div>
+        <div className="border-b border-border p-2"><div className="relative"><Search size={13} className="absolute left-2 top-2.5 text-muted-foreground" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search files..." className="h-8 w-full rounded-md border border-input bg-background px-2 pl-7 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div></div>
         {creating && <form onSubmit={(event) => void create(event)} className="flex gap-1 border-b border-border p-2">
-          <Input autoFocus value={newName} onChange={(event) => setNewName(event.target.value)} placeholder={creating === "folder" ? "Folder name" : "File name"} className="h-8 text-xs" />
+          <input autoFocus value={newName} onChange={(event) => setNewName(event.target.value)} placeholder={creating === "folder" ? "Folder name" : "File name"} className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           <Button size="sm" type="submit" className="h-8">Add</Button>
           <Button size="icon" type="button" variant="ghost" className="h-8 w-8" onClick={() => setCreating(null)} aria-label="Cancel"><X size={13} /></Button>
         </form>}
