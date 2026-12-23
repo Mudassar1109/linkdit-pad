@@ -70,7 +70,8 @@
         "uninstallerIcon": "icons/icon.ico",
         "installerHooks": "hooks/file-associations.nsh"
       }
-    }
+    },
+    "createUpdaterArtifacts": true
   },
   "plugins": {
     "deep-link": {
@@ -78,6 +79,15 @@
         "schemes": [
           "typodocs"
         ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVERkNDOEEzOThDMTU0MEQKUldRTlZNR1lvOGo4WGV3TkRONVhXbnhWcWVvN1pTYWRZcXcwUDRVZ3NtYVlhS2RYLzRTOHFHZVcK",
+      "endpoints": [
+        "https://github.com/Mudassar1109/linkdit-pad/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }
