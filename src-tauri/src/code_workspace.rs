@@ -142,8 +142,9 @@ mod tests {
     fn accepts_file_inside_selected_project() {
         let dir = std::env::temp_dir().join(format!("typodocs-workspace-safe-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("main.ts"), "const value = 1;").unwrap();
-        assert_eq!(safe_path(Path::new(&dir), "main.ts").unwrap(), dir.join("main.ts"));
+        let root = fs::canonicalize(&dir).unwrap();
+        fs::write(root.join("main.ts"), "const value = 1;").unwrap();
+        assert_eq!(safe_path(&root, "main.ts").unwrap(), root.join("main.ts"));
         let _ = fs::remove_dir_all(dir);
     }
 }
