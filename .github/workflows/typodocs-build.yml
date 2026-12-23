@@ -41,8 +41,6 @@ jobs:
           cache: npm
       - name: Refresh npm lockfile for updater packages
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Refresh npm lockfile for updater packages
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: ESLint source (existing lint debt; non-blocking)
@@ -76,6 +74,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
+      - name: Refresh npm lockfile for updater packages
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Run Rust unit tests
