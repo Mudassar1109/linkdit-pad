@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,10 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
   }, [root]);
 
   const openProject = async () => {
+    if (!isTauri()) {
+      setError("Opening local project folders is available in the TypoDocs desktop app. The browser preview is for interface review only.");
+      return;
+    }
     try {
       const selected = await open({ directory: true, multiple: false, title: "Open project folder" });
       if (typeof selected !== "string") return;
@@ -143,14 +147,14 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
       <Code2 size={16} className="text-primary" /><span className="text-sm font-semibold">Code Workspace</span>
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{root ?? "Open a project folder"}</span>
-      <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy}><FolderOpen size={14} /> Open Project</Button>
+      <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy || !isTauri()} title={!isTauri() ? "Open projects in the TypoDocs desktop app" : "Open project folder"}><FolderOpen size={14} /> Open Project</Button>
       <Button size="icon" variant="ghost" onClick={() => void refresh()} disabled={!root || busy} aria-label="Refresh project"><RefreshCw size={14} /></Button>
       <Button size="icon" variant="ghost" onClick={onClose} aria-label="Return to writing workspace"><PanelLeftClose size={15} /></Button>
     </header>
     {!root ? <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <FolderOpen size={34} className="text-primary" /><p className="text-sm font-medium">No project folder opened</p>
       <p className="max-w-sm text-xs text-muted-foreground">Select a local folder to browse and edit its files. Project operations are restricted to the selected folder.</p>
-      <Button onClick={() => void openProject()} disabled={busy}><FolderOpen size={15} /> Open Folder</Button>
+      <Button onClick={() => void openProject()} disabled={busy || !isTauri()} title={!isTauri() ? "Open projects in the TypoDocs desktop app" : "Open project folder"}><FolderOpen size={15} /> Open Folder</Button>
     </div> : <div className="flex min-h-0 flex-1">
       <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card/30">
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3">
