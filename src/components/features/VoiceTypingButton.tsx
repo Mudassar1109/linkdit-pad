@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Languages, Mic, MicOff, Square } from "lucide-react";
+import { Languages, Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useEditorBridge } from "@/store/useEditorBridge";
@@ -191,7 +191,7 @@ export function VoiceTypingButton() {
           </div>
           <DialogFooter>
             {status === "listening" ? (
-              <Button type="button" variant="destructive" onClick={stopRecognition}><Square size={14} className="mr-2" /> Stop recording</Button>
+              <Button type="button" variant="danger" onClick={stopRecognition}><Square size={14} className="mr-2" /> Stop recording</Button>
             ) : (
               <Button type="button" onClick={startRecognition}><Mic size={14} className="mr-2" /> Start speaking</Button>
             )}
