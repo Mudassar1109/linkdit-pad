@@ -44,6 +44,7 @@ import { getLoader } from "@/lib/loaders";
 import { saveFocusedDocument } from "@/lib/saveDocument";
 import { openPrintDialog } from "@/lib/print";
 import { ScreenshotDialog } from "@/components/features/ScreenshotDialog";
+import { VoiceTypingButton } from "@/components/features/VoiceTypingButton";
 import { ProToolsDialog } from "@/components/features/ProToolsDialog";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -1580,6 +1581,7 @@ function ToolbarActions() {
       <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
       <TableMenu />
       <EmojiPicker />
+      <VoiceTypingButton />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
       </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
