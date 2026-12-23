@@ -244,7 +244,7 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
     <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
       <Code2 size={16} className="text-primary" /><span className="text-sm font-semibold">Code Workspace</span>
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{root ?? "Open a project folder"}</span>
-      {root && <Button size="sm" variant={gitOpen ? "secondary" : "outline"} onClick={() => setGitOpen(value => !value)} title="Toggle Source Control"><GitBranch size={14} /> Git</Button>}
+      {root && <Button size="sm" variant={gitOpen ? "secondary" : "outline"} onClick={() => setGitOpen(value => !value)} disabled={!isTauri()} title={isTauri() ? "Toggle Source Control" : "Git commands require the TypoDocs desktop app"}><GitBranch size={14} /> Git{!isTauri() ? " (Desktop)" : ""}</Button>}
       <Button size="sm" variant="outline" onClick={() => void openProject()} disabled={busy} title="Open a local project folder"><FolderOpen size={14} /> Open Project</Button>
       <Button size="icon" variant="ghost" onClick={() => void refresh()} disabled={!root || busy} aria-label="Refresh project"><RefreshCw size={14} /></Button>
       <Button size="icon" variant="ghost" onClick={onClose} aria-label="Return to writing workspace"><PanelLeftClose size={15} /></Button>
