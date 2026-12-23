@@ -1,5 +1,6 @@
 mod commands;
 mod code_workspace;
+mod code_git;
 mod db;
 mod error;
 mod print;
@@ -117,6 +118,15 @@ pub fn run() {
             code_workspace::code_workspace_rename_entry,
             code_workspace::code_workspace_delete_entry,
             code_workspace::code_workspace_search,
+            code_git::code_git_status,
+            code_git::code_git_init,
+            code_git::code_git_stage_all,
+            code_git::code_git_commit,
+            code_git::code_git_pull,
+            code_git::code_git_push,
+            code_git::code_git_checkout,
+            code_git::code_git_create_branch,
+            code_git::code_git_list_branches,
             commands::take_pending_open_path,
             commands::take_pending_auth_callback,
             print::list_printers,
