@@ -1282,6 +1282,7 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
           useSearchStore.getState().setShowReplace(true);
           toggleSearch(true);
         } },
+        { label: t("toolbar.addBookmark"), shortcut: "Ctrl+Shift+K", icon: BookmarkPlus, action: addBookmarkAtCursor },
         { separator: true },
         { label: t("menu.versionHistory"), icon: History, action: () => {
           if (!useAuthStore.getState().entitlements.includes("history.enabled")) {
@@ -1580,12 +1581,6 @@ function ToolbarActions() {
       <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
       <TableMenu />
       <EmojiPicker />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
-      <ToolbarButton icon={Search} label={t("menu.search")} shortcut="Ctrl+F" onClick={() => toggleSearch(true)} />
-      <ToolbarButton icon={Replace} label={t("menu.replace")} shortcut="Ctrl+H" onClick={() => toggleSearch(true)} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
-      <ToolbarButton icon={BookmarkPlus} label={t("toolbar.addBookmark")} shortcut="Ctrl+Shift+K" onClick={addBookmarkAtCursor} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
       </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
