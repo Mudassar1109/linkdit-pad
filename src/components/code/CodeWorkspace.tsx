@@ -76,8 +76,10 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
   const [creating, setCreating] = useState<"file" | "folder" | null>(null);
   const [newName, setNewName] = useState("");
   const [newParent, setNewParent] = useState("");
-  const [busy, setBusy] = useState(false);\n  const [previewOpen, setPreviewOpen] = useState(false);
-  const active = tabs.find((tab) => tab.path === activePath) ?? null;\n  const isHtmlFile = !!activePath && /\\.html?$/i.test(activePath);
+  const [busy, setBusy] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const active = tabs.find((tab) => tab.path === activePath) ?? null;
+  const isHtmlFile = !!activePath && /.html?$/i.test(activePath);
 
   const refresh = useCallback(async (projectRoot = root) => {
     if (!projectRoot) return;
