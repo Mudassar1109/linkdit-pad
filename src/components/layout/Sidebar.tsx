@@ -71,7 +71,7 @@ const SYS_NAV: SidebarNavItem[] = [
 const MIN_WIDTH = 430;
 const MAX_WIDTH = 640;
 const LEFT_NAV_WIDTH = 176; // w-44
-const RAIL_WIDTH = 48; // w-12
+const RAIL_WIDTH = 56; // w-14 — reference icon rail width
 
 function NavItemButton({
   item,
@@ -100,7 +100,7 @@ function NavItemButton({
             onClick={onSelect}
             data-active={isActive}
             className={cn(
-              "typodocs-glass-rail-button flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "typodocs-glass-rail-button flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-primary/15 text-primary shadow-glow-sm"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -282,14 +282,14 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
           {navRender(false)}
         </nav>
       ) : (
-        <nav className="typodocs-glass-nav flex w-12 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
+        <nav className="typodocs-glass-nav flex w-14 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={t("sidebar.expandLeft")}
-                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                className="h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground"
                 onClick={() => setLeftCollapsed(false)}
               >
                 <ChevronRight size={14} />
@@ -302,7 +302,7 @@ export function Sidebar({ onOpenProfile }: SidebarProps) {
       )}
 
       {rightCollapsed ? (
-        <div className="flex w-12 shrink-0 flex-col items-center gap-2 border-r border-border bg-sidebar py-2">
+        <div className="flex w-14 shrink-0 flex-col items-center gap-2 border-r border-border bg-sidebar py-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
