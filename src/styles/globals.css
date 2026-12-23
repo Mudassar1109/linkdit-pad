@@ -2282,88 +2282,106 @@ html.dark .typodocs-glass-rail-button[data-active="true"] {
 }
 
 
-/* Reference-matched soft neumorphic icon controls (sidebar + editor ribbon). */
+/* True glassmorphism controls matching the supplied sidebar + ribbon references. */
 .typodocs-glass-sidebar {
-  background: #F1F4FA !important;
-  border-color: rgba(148, 163, 184, .22) !important;
+  background: rgba(246, 249, 255, .66) !important;
+  border-color: rgba(255,255,255,.76) !important;
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
 }
 .typodocs-glass-nav {
-  background: rgba(255,255,255,.58) !important;
-  border-color: rgba(148,163,184,.18) !important;
+  background: rgba(255,255,255,.34) !important;
+  border-color: rgba(255,255,255,.58) !important;
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
 }
 .typodocs-glass-rail-button {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 !important;
   border-radius: 15px !important;
-  background: linear-gradient(145deg, #FFFFFF, #E9EDF5) !important;
-  border: 1px solid rgba(255,255,255,.92) !important;
   color: #667085 !important;
-  box-shadow: 4px 4px 9px rgba(148,163,184,.20), -4px -4px 9px rgba(255,255,255,.96), inset 1px 1px 2px rgba(255,255,255,.9) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(232,238,249,.48)) !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  box-shadow: 0 7px 18px rgba(49,61,92,.10), inset 0 1px 0 rgba(255,255,255,.94), inset 0 -1px 0 rgba(148,163,184,.10) !important;
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
   transition: background .18s ease, box-shadow .18s ease, transform .18s ease, color .18s ease;
 }
 .typodocs-glass-rail-button .typodocs-glass-icon {
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 .typodocs-glass-rail-button:hover {
-  background: linear-gradient(145deg, #FFFFFF, #E7ECF4) !important;
-  box-shadow: 2px 2px 6px rgba(148,163,184,.22), -3px -3px 8px #FFFFFF !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(231,239,252,.72)) !important;
+  box-shadow: 0 9px 22px rgba(49,61,92,.14), inset 0 1px 0 #fff !important;
   transform: translateY(-1px);
 }
-.typodocs-glass-rail-button[data-active="true"] {
-  color: #20A987 !important;
-  background: linear-gradient(145deg, #E5FFF6, #D8F5EB) !important;
-  border-color: rgba(115,220,185,.42) !important;
-  box-shadow: inset 3px 3px 7px rgba(112,185,160,.12), inset -3px -3px 7px rgba(255,255,255,.9), 0 2px 6px rgba(80,170,140,.08) !important;
+.typodocs-glass-rail-button[data-active="true"],
+.typodocs-glass-nav-button[data-active="true"] {
+  color: #159B78 !important;
+  background: linear-gradient(145deg, rgba(225,255,244,.88), rgba(195,246,225,.58)) !important;
+  border-color: rgba(112,220,180,.62) !important;
+  box-shadow: 0 6px 18px rgba(36,170,126,.12), inset 0 1px 0 rgba(255,255,255,.96) !important;
 }
-.typodocs-glass-rail-button[data-active="true"] .typodocs-glass-icon { color: #20A987 !important; }
+.typodocs-glass-rail-button[data-active="true"] .typodocs-glass-icon,
+.typodocs-glass-nav-button[data-active="true"] .typodocs-glass-icon { color: #159B78 !important; }
 .typodocs-glass-icon {
   width: 32px;
   height: 32px;
-  background: linear-gradient(145deg, #FFFFFF, #EDF0F6);
-  border: 1px solid rgba(255,255,255,.95);
-  box-shadow: 3px 3px 7px rgba(148,163,184,.16), -3px -3px 7px rgba(255,255,255,.95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: inherit;
+  background: rgba(255,255,255,.52);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 4px 12px rgba(49,61,92,.08), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
 }
-.typodocs-glass-nav-button[data-active="true"] {
-  background: linear-gradient(145deg, #E5FFF6, #D8F5EB) !important;
-  color: #159B78 !important;
-  border-color: rgba(115,220,185,.38) !important;
-  box-shadow: inset 2px 2px 5px rgba(112,185,160,.10), inset -2px -2px 5px rgba(255,255,255,.9) !important;
+.typodocs-glass-nav-button {
+  border: 1px solid rgba(255,255,255,.30);
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
-.typodocs-glass-nav-button[data-active="true"] .typodocs-glass-icon {
-  color: #159B78 !important;
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
+.typodocs-glass-nav-button:hover .typodocs-glass-icon {
+  background: rgba(255,255,255,.82) !important;
+  box-shadow: 0 6px 14px rgba(49,61,92,.12);
 }
-
-/* The editor ribbon uses individual circular, tactile controls like the reference. */
 .typodocs-formatting-ribbon .typodocs-toolbar-scroll button {
   width: 38px;
   height: 38px;
   min-width: 38px;
   min-height: 38px;
   padding: 0;
-  border-radius: 9999px !important;
-  color: #475467 !important;
-  background: linear-gradient(145deg, #FFFFFF, #EDF0F6) !important;
-  border: 1px solid rgba(255,255,255,.95) !important;
-  box-shadow: 3px 3px 7px rgba(148,163,184,.18), -3px -3px 7px rgba(255,255,255,.95), inset 1px 1px 2px rgba(255,255,255,.9) !important;
-  transition: transform .16s ease, box-shadow .16s ease, color .16s ease;
+  border-radius: 50% !important;
+  color: #596579 !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.80), rgba(231,237,248,.48)) !important;
+  border: 1px solid rgba(255,255,255,.84) !important;
+  box-shadow: 0 5px 14px rgba(42,54,86,.10), inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(148,163,184,.10) !important;
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  transition: transform .16s ease, box-shadow .16s ease, color .16s ease, background .16s ease;
 }
 .typodocs-formatting-ribbon .typodocs-toolbar-scroll button:hover {
-  color: #111827 !important;
-  background: linear-gradient(145deg, #FFFFFF, #E8EDF5) !important;
-  box-shadow: 2px 2px 5px rgba(148,163,184,.22), -2px -2px 6px #FFFFFF !important;
+  color: #202B3D !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(229,238,252,.76)) !important;
+  box-shadow: 0 8px 18px rgba(42,54,86,.14), inset 0 1px 0 #fff !important;
   transform: translateY(-1px);
 }
 .typodocs-formatting-ribbon .typodocs-toolbar-scroll button[data-state="on"] {
   color: #159B78 !important;
-  background: linear-gradient(145deg, #E4FFF5, #D7F4E9) !important;
-  box-shadow: inset 2px 2px 5px rgba(112,185,160,.12), inset -2px -2px 5px rgba(255,255,255,.9) !important;
+  background: linear-gradient(145deg, rgba(225,255,244,.92), rgba(195,246,225,.62)) !important;
+  border-color: rgba(112,220,180,.62) !important;
+  box-shadow: 0 5px 14px rgba(36,170,126,.12), inset 0 1px 0 rgba(255,255,255,.96) !important;
 }
 .typodocs-formatting-ribbon .typodocs-toolbar-scroll button svg {
   width: 18px;
@@ -2372,21 +2390,48 @@ html.dark .typodocs-glass-rail-button[data-active="true"] {
 }
 .typodocs-formatting-ribbon .typodocs-toolbar-scroll [role="separator"] {
   height: 25px;
-  margin-inline: 3px;
+  margin-inline: 4px;
   background: rgba(148,163,184,.28) !important;
 }
-html.dark .typodocs-glass-sidebar { background: #1D2230 !important; }
-html.dark .typodocs-glass-nav { background: rgba(30,36,50,.82) !important; }
+html.dark .typodocs-glass-sidebar {
+  background: rgba(24, 27, 43, .62) !important;
+  border-color: rgba(210,205,255,.16) !important;
+}
+html.dark .typodocs-glass-nav {
+  background: rgba(34, 35, 57, .38) !important;
+  border-color: rgba(210,205,255,.12) !important;
+}
 html.dark .typodocs-glass-rail-button,
 html.dark .typodocs-formatting-ribbon .typodocs-toolbar-scroll button {
-  color: #CBD5E1 !important;
-  background: linear-gradient(145deg, #303849, #242B39) !important;
-  border-color: rgba(148,163,184,.10) !important;
-  box-shadow: 3px 3px 7px rgba(0,0,0,.22), -2px -2px 6px rgba(255,255,255,.035) !important;
+  color: #D9D8EE !important;
+  background: linear-gradient(145deg, rgba(105,101,150,.28), rgba(48,49,78,.36)) !important;
+  border-color: rgba(213,207,255,.20) !important;
+  box-shadow: 0 7px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.12) !important;
+}
+html.dark .typodocs-glass-rail-button:hover,
+html.dark .typodocs-formatting-ribbon .typodocs-toolbar-scroll button:hover {
+  color: #FFFFFF !important;
+  background: linear-gradient(145deg, rgba(133,125,190,.40), rgba(66,65,105,.48)) !important;
+  box-shadow: 0 9px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22) !important;
 }
 html.dark .typodocs-glass-rail-button[data-active="true"],
+html.dark .typodocs-glass-nav-button[data-active="true"],
 html.dark .typodocs-formatting-ribbon .typodocs-toolbar-scroll button[data-state="on"] {
-  color: #6EE7B7 !important;
-  background: linear-gradient(145deg, #23483F, #1D3B35) !important;
-  box-shadow: inset 2px 2px 5px rgba(0,0,0,.18), inset -2px -2px 5px rgba(255,255,255,.035) !important;
+  color: #8AF0C8 !important;
+  background: linear-gradient(145deg, rgba(39,130,104,.42), rgba(27,88,77,.38)) !important;
+  border-color: rgba(116,235,193,.34) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+html.dark .typodocs-glass-icon {
+  color: inherit;
+  background: rgba(218,216,255,.10);
+  border-color: rgba(218,216,255,.16);
+  box-shadow: 0 5px 14px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.12);
+}
+html.dark .typodocs-glass-nav-button {
+  background: rgba(218,216,255,.055);
+  border-color: rgba(218,216,255,.10);
+}
+html.dark .typodocs-glass-nav-button:hover .typodocs-glass-icon {
+  background: rgba(218,216,255,.16) !important;
 }
