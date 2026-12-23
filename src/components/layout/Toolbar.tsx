@@ -1527,7 +1527,6 @@ function ToolbarActions() {
   const editor = useEditorBridge((s) => s.editor);
   useEditorBridge((s) => s.version);
   const openTab = useEditorStore((s) => s.openTab);
-  const toggleSearch = useSearchStore((s) => s.setIsVisible);
   const [screenshotOpen, setScreenshotOpen] = useState(false);
 
   const b = (name: string, attrs?: Record<string, string | boolean>) => editor?.isActive(name, attrs) ?? false;
