@@ -119,7 +119,11 @@ export function CodeWorkspace({ onClose }: { onClose: () => void }) {
       setActivePath(null);
       setExpanded(new Set());
       await refresh(selected);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+    } catch (cause) {
+      // Cancelling the native/browser folder picker is an expected user action, not an application error.
+      if (cause instanceof DOMException && (cause.name === "AbortError" || cause.name === "NotAllowedError")) return;
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
   };
 
   const openFile = async (entry: Entry) => {
