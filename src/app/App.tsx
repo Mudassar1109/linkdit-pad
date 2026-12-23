@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import type { Update } from "@tauri-apps/plugin-updater";
 import { AnimatePresence } from "framer-motion";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { Toolbar, openFile, saveFile, saveFileAs } from "@/components/layout/Toolbar";
@@ -79,6 +80,9 @@ export default function App() {
   const [profilePageOpen, setProfilePageOpen] = useState(false);
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
   const [recoveryDocumentCount, setRecoveryDocumentCount] = useState(0);
+  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
   const initRef = useRef(false);
 
   useEffect(() => {
@@ -90,6 +94,39 @@ export default function App() {
   useSyncRecentFiles();
   useVersionCapture();
   useAutoBackup();
+
+  // Check for signed desktop updates after the workspace has initialized.
+  // The updater is optional in browser previews and fails silently when offline.
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { check } = await import("@tauri-apps/plugin-updater");
+        const update = await check();
+        if (active && update) setAvailableUpdate(update);
+      } catch (error) {
+        console.warn("TypoDocs update check failed:", error);
+      }
+    }, 12000);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const installAvailableUpdate = async () => {
+    if (!availableUpdate || updateBusy) return;
+    setUpdateBusy(true);
+    setUpdateError(null);
+    try {
+      await availableUpdate.downloadAndInstall();
+      const { relaunch } = await import("@tauri-apps/plugin-process");
+      await relaunch();
+    } catch (error) {
+      setUpdateError(error instanceof Error ? error.message : "Update installation failed.");
+      setUpdateBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!supabase) return;
@@ -468,6 +505,32 @@ export default function App() {
         <BackupRecoveryDialog />
         <LockPasswordDialog />
         <FileOpenBridge />
+        {availableUpdate && (
+          <div className="fixed bottom-6 right-6 z-[100] w-[min(380px,calc(100vw-32px))] rounded-xl border border-border bg-card p-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">TypoDocs update available</p>
+                <p className="mt-1 text-xs text-muted-foreground">Version {availableUpdate.version} is ready to install.</p>
+                {updateError && <p className="mt-2 text-xs text-destructive">{updateError}</p>}
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss update notification"
+                className="text-muted-foreground hover:text-foreground"
+                onClick={() => setAvailableUpdate(null)}
+                disabled={updateBusy}
+              >×</button>
+            </div>
+            <button
+              type="button"
+              className="mt-3 w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+              onClick={() => void installAvailableUpdate()}
+              disabled={updateBusy}
+            >
+              {updateBusy ? "Downloading and installing…" : "Install update and restart"}
+            </button>
+          </div>
+        )}
         <Toaster />
         {showRecoveryDialog && (
           <RecoveryDialog
