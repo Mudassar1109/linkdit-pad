@@ -17,6 +17,7 @@ on:
       - feature/typodocs-google-font-library
       - fix/typodocs-deep-audit-preserve-fonts
       - fix/typodocs-isolated-paragraph-list-formatting
+      - feature/voice-typing
       - release/typodocs-v0.1.4
   pull_request:
     branches:
