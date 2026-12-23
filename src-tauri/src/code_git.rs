@@ -32,7 +32,12 @@ fn project_root(root: &str) -> AppResult<PathBuf> {
 fn git_executable() -> AppResult<PathBuf> {
     // GUI-launched Windows applications may inherit a different PATH than a terminal.
     // Check PATH first, then common per-machine and per-user Git for Windows locations.
-    if let Ok(path) = which::which("git") {
+    if let Some(path) = env::var_os("PATH")
+        .into_iter()
+        .flat_map(|paths| env::split_paths(&paths).collect::<Vec<_>>())
+        .map(|directory| directory.join(if cfg!(windows) { "git.exe" } else { "git" }))
+        .find(|candidate| candidate.is_file())
+    {
         return Ok(path);
     }
 
