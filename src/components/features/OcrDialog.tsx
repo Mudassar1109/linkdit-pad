@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 
-type OcrResult = { data: { text: string; confidence?: number } };
+type OcrBlock = { text?: string; confidence?: number; paragraphs?: Array<{ text?: string; lines?: Array<{ text?: string }> }> };
+type OcrResult = { data: { text: string; confidence?: number; blocks?: OcrBlock[] } };
 type OcrWorker = {
-  recognize: (image: File | HTMLCanvasElement) => Promise<OcrResult>;
+  recognize: (image: File | HTMLCanvasElement, options?: Record<string, unknown>, output?: Record<string, unknown>) => Promise<OcrResult>;
   setParameters: (params: Record<string, string>) => Promise<void>;
   terminate: () => Promise<void>;
 };
@@ -77,6 +78,8 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
   const [enhanced, setEnhanced] = useState(true);
   const [text, setText] = useState("");
   const [confidence, setConfidence] = useState<number | null>(null);
+  const [regionCount, setRegionCount] = useState(0);
+  const [structured, setStructured] = useState(true);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -218,6 +221,11 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
               <WandSparkles size={14} className="text-primary" />
               Enhance image before recognition (recommended)
             </label>
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-2.5 text-xs">
+              <input type="checkbox" checked={structured} onChange={(event) => setStructured(event.target.checked)} disabled={busy} />
+              <ScanText size={14} className="text-primary" />
+              Preserve detected text regions and reading order
+            </label>
             <Button className="w-full" onClick={() => void runOcr()} disabled={!file || busy}>
               {busy ? <><Loader2 size={15} className="mr-2 animate-spin" /> Recognizing…</> : <><ScanText size={15} className="mr-2" /> Extract text</>}
             </Button>
@@ -233,7 +241,7 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
           <div className="flex min-h-72 flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-medium"><FileText size={15} /> Extracted text</div>
-              {confidence !== null && <span className={`rounded-full px-2 py-1 text-[11px] ${confidence >= 75 ? "bg-emerald-500/10 text-emerald-600" : confidence >= 45 ? "bg-amber-500/10 text-amber-600" : "bg-destructive/10 text-destructive"}`}>OCR confidence: {confidence}%</span>}
+              {(confidence !== null || regionCount > 0) && <div className="flex items-center gap-2 text-[11px] text-muted-foreground">{regionCount > 0 && <span>{regionCount} text regions</span>}{confidence !== null && <span className={`rounded-full px-2 py-1 ${confidence >= 75 ? "bg-emerald-500/10 text-emerald-600" : confidence >= 45 ? "bg-amber-500/10 text-amber-600" : "bg-destructive/10 text-destructive"}`}>Confidence: {confidence}%</span>}</div>}
             </div>
             <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="Recognized text will appear here. You can edit it before opening a document." className="min-h-72 flex-1 resize-y rounded-lg border border-input bg-background p-3 text-sm leading-6 focus:outline-none focus:ring-2 focus:ring-ring" dir={language === "urd" ? "rtl" : "auto"} />
             {text && <div className="flex items-center justify-between text-xs text-muted-foreground">
