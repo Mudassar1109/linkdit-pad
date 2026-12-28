@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 
-type OcrBlock = { text?: string; confidence?: number; paragraphs?: Array<{ text?: string; lines?: Array<{ text?: string }> }> };
+type OcrWord = { text?: string; confidence?: number };
+type OcrLine = { text?: string; words?: OcrWord[] };
+type OcrBlock = { text?: string; confidence?: number; paragraphs?: Array<{ text?: string; lines?: OcrLine[] }> };
 type OcrResult = { data: { text: string; confidence?: number; blocks?: OcrBlock[] } };
 type OcrWorker = {
   recognize: (image: File | HTMLCanvasElement, options?: Record<string, unknown>, output?: Record<string, unknown>) => Promise<OcrResult>;
@@ -141,16 +143,42 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
       // Ask Tesseract for individual text blocks so posters and designed
       // graphics retain separate regions instead of flattening everything.
       const result = await worker.recognize(prepared, {}, { blocks: true });
+      const cleanLine = (value: string) => value
+        // OCR often invents isolated decorative marks from logos and graphic edges.
+        .replace(/[\\u200B-\\u200F\\uFEFF]/g, "")
+        .replace(/^[\\s|\\\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+|[\\s|\\\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+$/g, "")
+        .replace(/[ \\t]{2,}/g, " ")
+        .trim();
       const blocks = (result.data.blocks ?? [])
         .map((block) => {
-          const paragraphText = block.paragraphs?.map((paragraph) =>
-            paragraph.text ?? paragraph.lines?.map((line) => line.text ?? "").join("\n") ?? ""
-          ).join("\n") ?? "";
-          return (block.text ?? paragraphText).trim();
+          const paragraphs = block.paragraphs?.map((paragraph) => {
+            const lines = paragraph.lines?.map((line) => {
+              // Filter low-confidence word guesses and symbol-only fragments.
+              // Keep punctuation attached to real words (e.g. email and phone formats).
+              if (line.words?.length) {
+                return line.words
+                  .filter((word) => (word.confidence ?? 100) >= 45 && /[\\p{L}\\p{N}]/u.test(word.text ?? ""))
+                  .map((word) => cleanLine(word.text ?? ""))
+                  .filter(Boolean)
+                  .join(" ");
+              }
+              return cleanLine(line.text ?? "");
+            }).filter(Boolean) ?? [];
+            return lines.join("\\n");
+          }).filter(Boolean) ?? [];
+          const paragraphText = paragraphs.join("\\n");
+          return cleanLine(block.text ?? "") || paragraphText;
         })
+        .map((block) => block.trim())
         .filter(Boolean);
-      // Tesseract's block list follows its layout engine's reading order.
-      const recognized = (structured && blocks.length ? blocks.join("\n\n") : result.data.text).trim();
+      // Prefer confidence-filtered word/line output. If structured word data
+      // is unavailable, retain Tesseract's plain text rather than guessing.
+      const recognized = (structured && blocks.length ? blocks.join("\\n\\n") : result.data.text)
+        .split("\\n")
+        .map(cleanLine)
+        .filter(Boolean)
+        .join("\\n")
+        .trim();
       setRegionCount(blocks.length);
       setText(recognized);
       setConfidence(typeof result.data.confidence === "number" ? Math.round(result.data.confidence) : null);
