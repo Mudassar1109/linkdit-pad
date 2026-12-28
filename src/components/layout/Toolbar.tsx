@@ -8,7 +8,7 @@ import {
   Indent, Outdent, Minus, X,
   Heading1, Heading2, Heading3, Quote, Code, Image,
   Link, Subscript, Superscript, Eraser, BookmarkPlus,
-  Printer, FileText, ScanText,
+  Printer, FileText,
   SquareSplitVertical, SquareSplitHorizontal, ListTree, History,
   DatabaseBackup, LockKeyhole, LockKeyholeOpen, Camera, CalendarDays, Upload, Maximize2,
 } from "lucide-react";
@@ -44,7 +44,6 @@ import { getLoader } from "@/lib/loaders";
 import { saveFocusedDocument } from "@/lib/saveDocument";
 import { openPrintDialog } from "@/lib/print";
 import { ScreenshotDialog } from "@/components/features/ScreenshotDialog";
-import { OcrDialog } from "@/components/features/OcrDialog";
 import { VoiceTypingButton } from "@/components/features/VoiceTypingButton";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -1527,7 +1526,6 @@ function ToolbarActions() {
   useEditorBridge((s) => s.version);
   const openTab = useEditorStore((s) => s.openTab);
   const [screenshotOpen, setScreenshotOpen] = useState(false);
-  const [ocrOpen, setOcrOpen] = useState(false);
 
   const b = (name: string, attrs?: Record<string, string | boolean>) => editor?.isActive(name, attrs) ?? false;
 
@@ -1581,11 +1579,9 @@ function ToolbarActions() {
       <TableMenu />
       <EmojiPicker />
       <VoiceTypingButton />
-      <ToolbarButton icon={ScanText} label="Image to Text (OCR)" onClick={() => setOcrOpen(true)} />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
       </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
-      <OcrDialog open={ocrOpen} onOpenChange={setOcrOpen} />
     </>
   );
 }
