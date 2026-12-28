@@ -146,7 +146,7 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
       const cleanLine = (value: string) => value
         // OCR often invents isolated decorative marks from logos and graphic edges.
         .replace(/[\\u200B-\\u200F\\uFEFF]/g, "")
-        .replace(/^[\\s|\\\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+|[\\s|\\\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+$/g, "")
+        .replace(/^[\\s|\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+|[\\s|\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+$/g, "")
         .replace(/[ \\t]{2,}/g, " ")
         .trim();
       const blocks = (result.data.blocks ?? [])
