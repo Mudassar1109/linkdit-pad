@@ -145,9 +145,9 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
       const result = await worker.recognize(prepared, {}, { blocks: true });
       const cleanLine = (value: string) => value
         // OCR often invents isolated decorative marks from logos and graphic edges.
-        .replace(/[\\u200B-\\u200F\\uFEFF]/g, "")
-        .replace(/^[\\s|\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+|[\\s|\\_=~`^*•·.,:;!?()[\\]{}<>/\\-–—]+$/g, "")
-        .replace(/[ \\t]{2,}/g, " ")
+        .replace(/[\u200B-\u200F\uFEFF]/g, "")
+        .replace(/^[\s|\_=~`^*•·.,:;!?()[\]{}<>/\-–—]+|[\s|\_=~`^*•·.,:;!?()[\]{}<>/\-–—]+$/g, "")
+        .replace(/[ \t]{2,}/g, " ")
         .trim();
       const blocks = (result.data.blocks ?? [])
         .map((block) => {
@@ -157,27 +157,27 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
               // Keep punctuation attached to real words (e.g. email and phone formats).
               if (line.words?.length) {
                 return line.words
-                  .filter((word) => (word.confidence ?? 100) >= 45 && /[\\p{L}\\p{N}]/u.test(word.text ?? ""))
+                  .filter((word) => (word.confidence ?? 100) >= 45 && /[\p{L}\p{N}]/u.test(word.text ?? ""))
                   .map((word) => cleanLine(word.text ?? ""))
                   .filter(Boolean)
                   .join(" ");
               }
               return cleanLine(line.text ?? "");
             }).filter(Boolean) ?? [];
-            return lines.join("\\n");
+            return lines.join("\n");
           }).filter(Boolean) ?? [];
-          const paragraphText = paragraphs.join("\\n");
+          const paragraphText = paragraphs.join("\n");
           return cleanLine(block.text ?? "") || paragraphText;
         })
         .map((block) => block.trim())
         .filter(Boolean);
       // Prefer confidence-filtered word/line output. If structured word data
       // is unavailable, retain Tesseract's plain text rather than guessing.
-      const recognized = (structured && blocks.length ? blocks.join("\\n\\n") : result.data.text)
-        .split("\\n")
+      const recognized = (structured && blocks.length ? blocks.join("\n\n") : result.data.text)
+        .split("\n")
         .map(cleanLine)
         .filter(Boolean)
-        .join("\\n")
+        .join("\n")
         .trim();
       setRegionCount(blocks.length);
       setText(recognized);
