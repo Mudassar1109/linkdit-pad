@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - feature/typodocs-code-workspace
+      - feature/typodocs-document-productivity
       - feature/typodocs-pro-entitlements
       - feature/typodocs-full-audit-profile
       - audit/typodocs-windows-validation
