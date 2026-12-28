@@ -45,7 +45,6 @@ import { saveFocusedDocument } from "@/lib/saveDocument";
 import { openPrintDialog } from "@/lib/print";
 import { ScreenshotDialog } from "@/components/features/ScreenshotDialog";
 import { VoiceTypingButton } from "@/components/features/VoiceTypingButton";
-import { ProToolsDialog } from "@/components/features/ProToolsDialog";
 import { useI18n, useI18nStore } from "@/store/useI18nStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatDate } from "@/i18n";
@@ -895,7 +894,7 @@ async function exportDocument(format: import("@/lib/fileFormats").DocumentFormat
   }
 }
 
-function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () => void; onOpenProTools: () => void }) {
+function MenuBar({ onOpenProperties }: { onOpenProperties: () => void }) {
   const { t } = useI18n();
   const openTab = useEditorStore((s) => s.openTab);
   const closeTab = useEditorStore((s) => s.closeTab);
@@ -1273,8 +1272,6 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
     {
       label: t("menu.tools"),
       items: [
-        { label: "Pro workspace tools", icon: FileText, action: onOpenProTools },
-        { separator: true },
         { label: t("menu.search"), shortcut: "Ctrl+F", icon: Search, action: () => {
           useSearchStore.getState().setShowReplace(false);
           toggleSearch(true);
@@ -1591,7 +1588,6 @@ function ToolbarActions() {
 
 export function Toolbar({ hideMenuBar = false, focusMode = false }: { hideMenuBar?: boolean; focusMode?: boolean }) {
   const [propertiesOpen, setPropertiesOpen] = useState(false);
-  const [proToolsOpen, setProToolsOpen] = useState(false);
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
@@ -1599,12 +1595,11 @@ export function Toolbar({ hideMenuBar = false, focusMode = false }: { hideMenuBa
       transition={{ duration: 0.15 }}
       className={cn("typodocs-toolbar flex flex-col border-b border-border/80 bg-toolbar", focusMode && "typodocs-toolbar-focus")}
     >
-      {!hideMenuBar && <MenuBar onOpenProperties={() => setPropertiesOpen(true)} onOpenProTools={() => setProToolsOpen(true)} />}
+      {!hideMenuBar && <MenuBar onOpenProperties={() => setPropertiesOpen(true)} />}
       <div className="typodocs-formatting-ribbon border-t border-border/40">
         <ToolbarActions />
       </div>
       <DocumentPropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} />
-      <ProToolsDialog open={proToolsOpen} onClose={() => setProToolsOpen(false)} />
     </motion.div>
   );
 }
