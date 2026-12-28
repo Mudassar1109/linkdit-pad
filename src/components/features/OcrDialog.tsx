@@ -138,8 +138,20 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
       setStatus("Preparing image…");
       const prepared = await prepareImage(file, enhanced);
       setStatus("Recognizing text…");
-      const result = await worker.recognize(prepared);
-      const recognized = result.data.text.trim();
+      // Ask Tesseract for individual text blocks so posters and designed
+      // graphics retain separate regions instead of flattening everything.
+      const result = await worker.recognize(prepared, {}, { blocks: true });
+      const blocks = (result.data.blocks ?? [])
+        .map((block) => {
+          const paragraphText = block.paragraphs?.map((paragraph) =>
+            paragraph.text ?? paragraph.lines?.map((line) => line.text ?? "").join("\\n") ?? ""
+          ).join("\\n") ?? "";
+          return (block.text ?? paragraphText).trim();
+        })
+        .filter(Boolean);
+      // Tesseract's block list follows its layout engine's reading order.
+      const recognized = (structured && blocks.length ? blocks.join("\\n\\n") : result.data.text).trim();
+      setRegionCount(blocks.length);
       setText(recognized);
       setConfidence(typeof result.data.confidence === "number" ? Math.round(result.data.confidence) : null);
       setProgress(100);
