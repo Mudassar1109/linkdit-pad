@@ -167,7 +167,7 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
             return lines.join("\n");
           }).filter(Boolean) ?? [];
           const paragraphText = paragraphs.join("\n");
-          return cleanLine(block.text ?? "") || paragraphText;
+          return paragraphText || cleanLine(block.text ?? "");
         })
         .map((block) => block.trim())
         .filter(Boolean);
