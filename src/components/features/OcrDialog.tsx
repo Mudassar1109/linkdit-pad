@@ -144,13 +144,13 @@ export function OcrDialog({ open, onOpenChange }: OcrDialogProps) {
       const blocks = (result.data.blocks ?? [])
         .map((block) => {
           const paragraphText = block.paragraphs?.map((paragraph) =>
-            paragraph.text ?? paragraph.lines?.map((line) => line.text ?? "").join("\\n") ?? ""
-          ).join("\\n") ?? "";
+            paragraph.text ?? paragraph.lines?.map((line) => line.text ?? "").join("\n") ?? ""
+          ).join("\n") ?? "";
           return (block.text ?? paragraphText).trim();
         })
         .filter(Boolean);
       // Tesseract's block list follows its layout engine's reading order.
-      const recognized = (structured && blocks.length ? blocks.join("\\n\\n") : result.data.text).trim();
+      const recognized = (structured && blocks.length ? blocks.join("\n\n") : result.data.text).trim();
       setRegionCount(blocks.length);
       setText(recognized);
       setConfidence(typeof result.data.confidence === "number" ? Math.round(result.data.confidence) : null);
