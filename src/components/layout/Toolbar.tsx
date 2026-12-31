@@ -40,7 +40,8 @@ import {
   prepareContentForSave, getFormatExtension, getFormatMimeType,
 } from "@/lib/fileFormats";
 import { getLoader } from "@/lib/loaders";
-import { saveFocusedDocument } from "@/lib/saveDocument";
+import { sanitizeDocumentHtml } from "@/lib/sanitizeDocumentHtml";
+import { hasUnsavedChanges, saveTabDocument } from "@/lib/saveDocument";
 import { openPrintDialog } from "@/lib/print";
 import { ScreenshotDialog } from "@/components/features/ScreenshotDialog";
 import { ProToolsDialog } from "@/components/features/ProToolsDialog";
@@ -643,7 +644,7 @@ export async function openFileRaw(raw: string, name: string) {
   }
 
   const { openTab, renameTab, markSaved } = useEditorStore.getState();
-  const tabId = openTab({ content, mode });
+  const tabId = openTab({ content: mode === "plain" || mode === "code" ? content : sanitizeDocumentHtml(content), mode });
   const fileName = name.split("\\").pop()?.split("/").pop() ?? i18n()("common.untitled");
   renameTab(tabId, fileName.replace(/\.\w+$/, ""));
   if (!isCorrupted) {
@@ -688,67 +689,86 @@ export async function openFileAtPath(filePath: string) {
   }
 }
 
-export async function saveFile() {
-  const outcome = await saveFocusedDocument();
-  if (outcome.status === "no-tab") return;
-  if (outcome.status === "no-path") {
-    await saveFileAs();
-    return;
-  }
-  if (outcome.status === "saved") {
-    useToastStore.getState().show("success", i18n()("toast.saved", { title: outcome.title }));
-    return;
-  }
-  if (outcome.status === "not-dirty") {
-    const title = useEditorStore.getState().tabs[outcome.tabId]?.meta.title ?? i18n()("common.document");
-    useToastStore.getState().show("success", i18n()("toast.saved", { title }));
-    return;
-  }
-  // Disk write failed in the Tauri layer. Preserve the dirty state so the
-  // failure is visible and retryable, and offer a browser download of the
-  // identical serialized bytes as data-loss protection. A lock rejection has no
-  // exportable output and must never be turned into an empty download.
-  if (!outcome.output) return;
-  downloadFile(outcome.output, outcome.title, outcome.format);
-  useToastStore.getState().show("warning", i18n()("toast.couldNotSaveToDisk", { message: outcome.message }));
+export async function saveFile(): Promise<boolean> {
+  const tabId = getFocusedPaneTabId(useEditorStore.getState());
+  return tabId ? saveFileForTab(tabId) : false;
 }
 
-export async function saveFileAs() {
-  useEditorStore.getState().commitFocusedPaneToTab();
-  const editor = useEditorBridge.getState().editor;
-  const state = useEditorStore.getState();
-  const focusedTabId = getFocusedPaneTabId(state);
-  const activeTab = state.tabs[focusedTabId ?? ""];
-  if (!activeTab) return;
-  if (useLockStore.getState().isLocked(activeTab.meta.id)) {
-    useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
-    return;
+export async function saveFileForTab(tabId: string): Promise<boolean> {
+  const outcome = await saveTabDocument(tabId);
+  if (outcome.status === "no-tab") return false;
+  if (outcome.status === "no-path") return saveFileAsForTab(tabId);
+  if (outcome.status === "saved") {
+    if (outcome.clean) useToastStore.getState().show("success", i18n()("toast.saved", { title: outcome.title }));
+    else useToastStore.getState().show("warning", "A snapshot was saved; newer edits are still unsaved.");
+    return outcome.clean;
   }
-  if (activeTab.mode === "rich" && !editor) return;
-  const content = activeTab.mode === "rich" ? editor!.getHTML() : activeTab.content;
+  if (outcome.status === "not-dirty") return true;
+  // A browser download is not a successful write to the original destination.
+  if (outcome.output) {
+    downloadFile(outcome.output, outcome.title, outcome.format);
+    useToastStore.getState().show("warning", i18n()("toast.couldNotSaveToDisk", { message: outcome.message }));
+  }
+  return false;
+}
 
+export async function saveFileAs(): Promise<boolean> {
+  const tabId = getFocusedPaneTabId(useEditorStore.getState());
+  return tabId ? saveFileAsForTab(tabId) : false;
+}
+
+async function saveFileAsForTab(tabId: string): Promise<boolean> {
+  const tab = useEditorStore.getState().tabs[tabId];
+  if (!tab) return false;
+  if (useLockStore.getState().isLocked(tabId)) {
+    useToastStore.getState().show("error", i18n()("menu.lockedReadOnly"));
+    return false;
+  }
   try {
     const { save: showSave } = await import("@tauri-apps/plugin-dialog");
-    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
     const filePath = await showSave({
       filters: getSaveFilters(),
-      defaultPath: `${activeTab.meta.title}.ldp`,
+      defaultPath: `${tab.meta.title}.ldp`,
     });
-    if (!filePath) return;
-    const format = getFormatFromPath(filePath as string);
-    const output = prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format);
-    await writeTextFile(filePath as string, output);
-    state.markSaved(activeTab.meta.id, filePath as string);
-    const fileName = (filePath as string).split("\\").pop()?.split("/").pop() ?? activeTab.meta.title;
-    useToastStore.getState().show("success", i18n()("toast.savedAs", { name: fileName }));
+    if (!filePath) return false;
+    const outcome = await saveTabDocument(tabId, { path: filePath });
+    if (outcome.status === "saved") {
+      if (!outcome.clean) {
+        useToastStore.getState().show("warning", "A snapshot was saved; newer edits are still unsaved.");
+        return false;
+      }
+      const fileName = filePath.split(/[\\/]/).pop() ?? tab.meta.title;
+      useToastStore.getState().show("success", i18n()("toast.savedAs", { name: fileName }));
+      return true;
+    }
+    if (outcome.status === "error" && outcome.output) {
+      downloadFile(outcome.output, outcome.title, outcome.format);
+      useToastStore.getState().show("warning", i18n()("toast.savedAsDownload"));
+    }
   } catch {
-    const format = getFormatFromPath(activeTab.meta.filePath ?? `${activeTab.meta.title}.ldp`);
-    const output = prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format);
-    downloadFile(output, activeTab.meta.title, format);
-    // A browser download is a fallback copy, not a successful Save As to the selected path.
-    // Keep the document dirty so the user can retry saving to disk later.
-    useToastStore.getState().show("warning", i18n()("toast.savedAsDownload"));
+    const latest = useEditorStore.getState().tabs[tabId];
+    if (latest && !useLockStore.getState().isLocked(tabId)) {
+      const format = getFormatFromPath(latest.meta.filePath ?? `${latest.meta.title}.ldp`);
+      downloadFile(prepareContentForSave(latest.content, latest.mode, latest.meta.title, format), latest.meta.title, format);
+      useToastStore.getState().show("warning", i18n()("toast.savedAsDownload"));
+    }
   }
+  return false;
+}
+
+/** All non-destructive close paths use the same target-aware confirmation. */
+export async function closeTabSafely(tabId: string): Promise<boolean> {
+  const tab = useEditorStore.getState().tabs[tabId];
+  if (!tab) return true;
+  if (hasUnsavedChanges(tabId)) {
+    const action = await useConfirmStore.getState().show(
+      i18n()("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title }), tabId
+    );
+    if (action === "cancel") return false;
+    if (action === "save" && (!await saveFileForTab(tabId) || hasUnsavedChanges(tabId))) return false;
+  }
+  useEditorStore.getState().closeTab(tabId);
+  return true;
 }
 
 export async function deleteFile(filePath: string, title: string) {
@@ -812,7 +832,6 @@ async function exportDocument(format: import("@/lib/fileFormats").DocumentFormat
 function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () => void; onOpenProTools: () => void }) {
   const { t } = useI18n();
   const openTab = useEditorStore((s) => s.openTab);
-  const closeTab = useEditorStore((s) => s.closeTab);
   const togglePalette = useCommandPaletteStore((s) => s.toggle);
   const toggleSearch = useSearchStore((s) => s.setIsVisible);
   const activeGroupId = useEditorStore((s) => s.activeGroupId);
@@ -894,22 +913,9 @@ function MenuBar({ onOpenProperties, onOpenProTools }: { onOpenProperties: () =>
 
   const handleNew = useCallback(() => openTab(), [openTab]);
   const handleClose = useCallback(async () => {
-    const state = useEditorStore.getState();
-    const group = state.groups[activeGroupId];
-    if (group?.activeTabId) {
-      const tab = state.tabs[group.activeTabId];
-      if (tab?.meta.isDirty) {
-        const action = await useConfirmStore.getState().show(
-          t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title })
-        );
-        if (action === "cancel") return;
-        if (action === "save") {
-          await saveFile();
-        }
-      }
-      closeTab(group.activeTabId);
-    }
-  }, [activeGroupId, closeTab]);
+    const tabId = getFocusedPaneTabId(useEditorStore.getState());
+    if (tabId) await closeTabSafely(tabId);
+  }, []);
 
   const handleExportPdf = useCallback(() => {
     const id = getFocusedPaneTabId(useEditorStore.getState());

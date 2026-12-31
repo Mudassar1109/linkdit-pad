@@ -46,7 +46,7 @@ export function collectPrintSource(): CollectedPrintSource | null {
   const editor = useEditorBridge.getState().editor;
   const mode = tab.mode === "plain" || tab.mode === "code" ? (tab.mode as "plain" | "code") : "rich";
   const content = mode === "rich" ? (editor?.getHTML() ?? tab.content) : tab.content;
-  const isRich = mode === "rich" ? true : /<[a-z][\s\S]*>/i.test(content);
+  const isRich = mode === "rich";
 
   // The tab-level direction is only ever "ltr" today, so an Urdu document would
   // print left-aligned. Start from the tab's own setting and, when the text is

@@ -7,6 +7,7 @@ import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useI18n } from "@/store/useI18nStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { sanitizeDocumentHtml } from "@/lib/sanitizeDocumentHtml";
 
 function formatTime(iso: string): string {
   try {
@@ -43,7 +44,7 @@ export function VersionHistoryDialog() {
     return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [list]);
 
-  const isRichContent = (v: VersionEntry) => /<[a-z][\s\S]*>/i.test(v.content);
+  const isRichContent = (v: VersionEntry) => v.mode !== "plain" && v.mode !== "code" && /<[a-z][\s\S]*>/i.test(v.content);
 
   const handleRestore = (v: VersionEntry) => {
     if (!targetId || locked) return;
@@ -179,7 +180,7 @@ export function VersionHistoryDialog() {
               {isRichContent(previewVersion) ? (
                 <div
                   className="prose prose-neutral dark:prose-invert max-w-none text-sm"
-                  dangerouslySetInnerHTML={{ __html: previewVersion.content }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeDocumentHtml(previewVersion.content) }}
                 />
               ) : (
                 <pre className="whitespace-pre-wrap font-sans text-sm text-foreground">

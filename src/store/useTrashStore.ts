@@ -19,39 +19,43 @@ function load(): TrashEntry[] {
   return [];
 }
 
-function persist(entries: TrashEntry[]): void {
+function persist(entries: TrashEntry[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 interface TrashState {
   entries: TrashEntry[];
-  add: (entry: TrashEntry) => void;
-  remove: (ids: string[]) => void;
-  clear: () => void;
+  add: (entry: TrashEntry) => boolean;
+  remove: (ids: string[]) => boolean;
+  clear: () => boolean;
 }
 
-export const useTrashStore = create<TrashState>((set) => ({
+export const useTrashStore = create<TrashState>((set, get) => ({
   entries: load(),
 
-  add: (entry) =>
-    set((s) => {
-      const next = [entry, ...s.entries.filter((e) => e.id !== entry.id)];
-      persist(next);
-      return { entries: next };
-    }),
+  add: (entry) => {
+    const next = [entry, ...get().entries.filter((e) => e.id !== entry.id)];
+    if (!persist(next)) return false;
+    set({ entries: next });
+    return true;
+  },
 
-  remove: (ids) =>
-    set((s) => {
-      const idSet = new Set(ids);
-      const next = s.entries.filter((e) => !idSet.has(e.id));
-      persist(next);
-      return { entries: next };
-    }),
+  remove: (ids) => {
+    const idSet = new Set(ids);
+    const next = get().entries.filter((e) => !idSet.has(e.id));
+    if (!persist(next)) return false;
+    set({ entries: next });
+    return true;
+  },
 
   clear: () => {
-    persist([]);
+    if (!persist([])) return false;
     set({ entries: [] });
+    return true;
   },
 }));

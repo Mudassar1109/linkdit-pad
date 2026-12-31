@@ -5,7 +5,7 @@ export const APP_NAME = "TypoDocs";
 
 export const APP_VERSION = `v${tauriConf.version}`;
 
-export const WEBSITE_URL = "https://www.linkdit.online";
+export const WEBSITE_URL = "https://www.typodocs.online";
 export const WEBSITE_RELEASE_NOTES = `${WEBSITE_URL}/release-notes`;
 export const WEBSITE_LICENSE = `${WEBSITE_URL}/license`;
 export const WEBSITE_PRIVACY = `${WEBSITE_URL}/privacy`;

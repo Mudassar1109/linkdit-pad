@@ -1,5 +1,7 @@
 import { htmlToMarkdown } from "@/lib/htmlToMd";
 import { htmlToRtf } from "@/lib/htmlToRtf";
+import { htmlToPlainText } from "@/lib/htmlToText";
+import tauriConf from "../../src-tauri/tauri.conf.json";
 import { useI18nStore } from "@/store/useI18nStore";
 
 export type DocumentFormat = "ldp" | "html" | "txt" | "md" | "rtf";
@@ -47,7 +49,7 @@ export function createLdpMeta(title: string, mode: string): LdpMeta {
     updatedAt: now,
     creator: {
       app: "LinkDit Pad",
-      version: "0.1.1",
+      version: tauriConf.version,
     },
     language: "en",
     direction: "ltr",
@@ -116,7 +118,7 @@ export function serializeLdp(content: string, mode: string, title: string): stri
     version: LDP_FORMAT_VERSION,
     meta,
     content: {
-      type: "text/html",
+      type: mode === "plain" || mode === "code" ? "text/plain" : "text/html",
       encoding: "utf-8",
       data: content,
     },
@@ -146,8 +148,7 @@ export function deserializeLdp(data: string): LdpParseResult | null {
     if (!parsed.content || typeof parsed.content !== "object") return null;
     if (typeof parsed.content.data !== "string") return null;
 
-    const content = parsed.content.data.trim();
-    if (!content) return null;
+    const content = parsed.content.data;
 
     if (parsed.version > LDP_FORMAT_VERSION) {
       console.warn(
@@ -176,17 +177,21 @@ export function prepareContentForSave(
   title: string,
   format: DocumentFormat,
 ): string {
+  const isLiteral = mode === "plain" || mode === "code";
+  const html = isLiteral
+    ? "<pre>" + content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</pre>"
+    : content;
   switch (format) {
     case "ldp":
       return serializeLdp(content, mode, title);
     case "md":
-      return htmlToMarkdown(content);
+      return isLiteral ? content : htmlToMarkdown(content);
     case "rtf":
-      return htmlToRtf(content);
+      return htmlToRtf(html);
     case "txt":
-      return stripHtml(content);
+      return isLiteral ? content : htmlToPlainText(content);
     default:
-      return content;
+      return html;
   }
 }
 

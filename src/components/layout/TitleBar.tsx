@@ -5,7 +5,8 @@ import { useEditorStore } from "@/store/useEditorStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useThemeStore } from "@/store/useThemeStore";
-import { saveFile } from "./Toolbar";
+import { saveFileForTab } from "./Toolbar";
+import { hasUnsavedChanges } from "@/lib/saveDocument";
 import { markCleanExit } from "@/lib/sessionStore";
 import appLogo from "../../../src-tauri/icons/icon-32.png";
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
@@ -26,35 +27,40 @@ export function TitleBar() {
 
   useEffect(() => {
     let disposed = false;
+    let stopResize: (() => void) | undefined;
     import("@tauri-apps/api/window")
       .then(({ getCurrentWindow }) => {
         if (disposed) return;
         const win = getCurrentWindow();
         setAppWindow(win);
         win.isMaximized().then(setIsMaximized);
-        const unlisten = win.onResized(() => win.isMaximized().then(setIsMaximized));
-        return () => {
-          unlisten.then((f) => f());
-        };
+        return win.onResized(() => {
+          void win.isMaximized().then((value) => { if (!disposed) setIsMaximized(value); });
+        }).then((stop) => { if (disposed) stop(); else stopResize = stop; });
       })
       .catch(() => {
         // Running outside Tauri (browser dev mode) — no-op.
       });
     return () => {
       disposed = true;
+      stopResize?.();
     };
   }, []);
 
   const handleClose = useCallback(async () => {
     const store = useEditorStore.getState();
-    const hasDirty = Object.values(store.tabs).some((t) => t.meta.isDirty);
+    const dirtyIds = Object.keys(store.tabs).filter(hasUnsavedChanges);
+    const hasDirty = dirtyIds.length > 0;
     if (hasDirty) {
       const action = await useConfirmStore.getState().show(
         t("dialogs.confirm.unsavedBeforeClose")
       );
       if (action === "cancel") return;
       if (action === "save") {
-        await saveFile();
+        for (const tabId of dirtyIds) {
+          if (!await saveFileForTab(tabId)) return;
+        }
+        if (Object.keys(useEditorStore.getState().tabs).some(hasUnsavedChanges)) return;
       }
     }
     markCleanExit();
@@ -63,7 +69,7 @@ export function TitleBar() {
     } else {
       window.close();
     }
-  }, [appWindow]);
+  }, [appWindow, t]);
 
   return (
     <header

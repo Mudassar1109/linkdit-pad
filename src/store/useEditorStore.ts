@@ -124,7 +124,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           groups[key] = { ...g, tabIds, activeTabId };
         }
       }
-      return { tabs: rest, groups };
+      const { [tabId]: _primary, ...primary } = state.splitPaneContent.primary;
+      const { [tabId]: _secondary, ...secondary } = state.splitPaneContent.secondary;
+      const wasSecondary = state.secondaryTabId === tabId;
+      return {
+        tabs: rest, groups, splitPaneContent: { primary, secondary },
+        ...(wasSecondary ? { secondaryTabId: null, splitMode: "none" as const, activePane: "primary" as const } : {}),
+      };
     });
   },
 

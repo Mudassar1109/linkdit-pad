@@ -40,6 +40,8 @@ interface EntitlementSnapshot {
   subscription: AccountSubscription | null;
 }
 
+let entitlementRequest = 0;
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: supabase ? "loading" : "unconfigured",
   session: null,
@@ -50,6 +52,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   refreshEntitlements: async () => {
+    const request = ++entitlementRequest;
     const userId = get().user?.id;
     if (!supabase || !userId) {
       set({ subscription: null, entitlements: [] });
@@ -59,23 +62,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Use the same server-authoritative snapshot as the website. Do not infer
     // Pro from client-readable subscription rows: the database also checks
     // webhook verification, paid-through expiry and trial expiry.
-    const { data, error } = await supabase.rpc("entitlement_snapshot");
-    if (error) throw error;
-
-    const snapshot = data as unknown as EntitlementSnapshot;
-    if (get().user?.id !== userId) return;
-
-    const hasPaidPlan = Boolean(snapshot?.plan_key && snapshot.plan_key !== "free");
-    set({
-      subscription: hasPaidPlan ? snapshot.subscription ?? null : null,
-      entitlements: Array.isArray(snapshot?.entitlements)
-        ? [...new Set(snapshot.entitlements)]
-        : [],
-      error: null,
-    });
+    try {
+      const { data, error } = await supabase.rpc("entitlement_snapshot");
+      if (request !== entitlementRequest || get().user?.id !== userId) return;
+      if (error) throw error;
+      const snapshot = data as unknown as EntitlementSnapshot;
+      if (!snapshot || typeof snapshot.plan_key !== "string") throw new Error("Invalid entitlement response.");
+      const hasPaidPlan = snapshot.plan_key !== "free";
+      set({
+        subscription: hasPaidPlan ? snapshot.subscription ?? null : null,
+        entitlements: Array.isArray(snapshot.entitlements)
+          ? [...new Set(snapshot.entitlements.filter((key) => typeof key === "string"))]
+          : [],
+        error: null,
+      });
+    } catch (error) {
+      if (request !== entitlementRequest || get().user?.id !== userId) return;
+      set({
+        subscription: null,
+        entitlements: [],
+        error: error instanceof Error ? error.message : "Could not refresh subscription access.",
+      });
+    }
   },
 
   setSession: (session) => {
+    ++entitlementRequest;
     const user = session?.user ?? null;
     set({
       session,
@@ -86,11 +98,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       error: null,
     });
     if (session) {
-      void get().refreshEntitlements().catch((error: unknown) => {
-        set({ error: error instanceof Error ? error.message : "Could not refresh subscription access." });
-      });
+      // Supabase calls auth listeners while holding its internal auth lock.
+      // Defer authenticated RPC until after the listener has returned.
+      setTimeout(() => {
+        if (get().session === session) void get().refreshEntitlements();
+      }, 0);
     }
   },
+
   setError: (error) => set({ error }),
   openAccount: () => set({ isAccountOpen: true, error: null }),
   closeAccount: () => set({ isAccountOpen: false, error: null }),
@@ -151,7 +166,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
-    set({ session: null, user: null, subscription: null, entitlements: [], status: "signed-out", isAccountOpen: false, error: null });
+    get().setSession(null);
+    set({ isAccountOpen: false });
   },
 
   updatePassword: async (password) => {
