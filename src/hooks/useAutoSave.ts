@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useToastStore } from "@/store/useToastStore";
@@ -44,7 +45,8 @@ export function useAutoSave() {
     const tabId = getFocusedPaneTabId(state);
     const tab = tabId ? state.tabs[tabId] : undefined;
 
-    if (!autoSaveEnabled) {
+    // Browser downloads cannot be saved back to a native file path.
+    if (!autoSaveEnabled || !isTauri()) {
       clearPending();
       useAutosaveStore.getState().setStatus("idle", tabId ?? null, null);
       return clearPending;

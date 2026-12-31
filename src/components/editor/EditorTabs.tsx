@@ -209,6 +209,8 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                     animate={{ opacity: 1, width: "auto" }}
                     exit={{ opacity: 0, width: 0 }}
                     transition={{ duration: 0.15 }}
+                    data-active={isActive}
+                    data-document-tab=""
                     onClick={() => setActiveTab(activeGroupId, tabId)}
                     onDoubleClick={(e) => { e.stopPropagation(); startRename(tabId); }}
                     className={cn(
@@ -246,7 +248,16 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                         className="w-[120px] shrink-0 rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground outline-none"
                       />
                     ) : (
-                      <span className="truncate max-w-[100px]">{tab.meta.title}</span>
+                      <button
+                        type="button"
+                        className="typodocs-tab-label min-w-0 max-w-[112px] truncate text-left"
+                        aria-current={isActive ? "page" : undefined}
+                        title={tab.meta.title}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setActiveTab(activeGroupId, tabId);
+                        }}
+                      >{tab.meta.title}</button>
                     )}
                     {isTabLocked(tabId) && (
                       <span
@@ -259,6 +270,8 @@ export function EditorTabs({ focusMode = false }: { focusMode?: boolean }) {
                     )}
                     {tab.meta.isDirty && (
                       <span
+                        aria-label={t("common.unsaved")}
+                        title={t("common.unsaved")}
                         className={cn(
                           "h-1.5 w-1.5 shrink-0 rounded-full",
                           isActive ? "bg-primary shadow-glow-sm" : "bg-warning"
