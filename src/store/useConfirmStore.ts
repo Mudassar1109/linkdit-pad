@@ -9,13 +9,14 @@ interface ConfirmState {
   close: () => void;
 }
 
-export const useConfirmStore = create<ConfirmState>((set) => ({
+export const useConfirmStore = create<ConfirmState>((set, get) => ({
   isOpen: false,
   message: "",
   tabId: null,
   resolve: null,
 
   show: (message: string, tabId?: string) => {
+    if (get().isOpen) return Promise.resolve("cancel");
     return new Promise<"save" | "discard" | "cancel">((resolve) => {
       set({ isOpen: true, message, tabId: tabId ?? null, resolve });
     });

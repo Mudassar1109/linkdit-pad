@@ -37,22 +37,8 @@ export function saveSession(
     };
     localStorage.setItem(SESSION_KEY, JSON.stringify(data));
   } catch {
-    try {
-      const slim: SessionData = {
-        tabs: Object.fromEntries(
-          Object.entries(tabs).map(([id, tab]) => [
-            id,
-            tab.meta.filePath ? { ...tab, content: "" } : tab,
-          ]),
-        ),
-        groups,
-        activeGroupId,
-        sidebarVisible,
-        ...split,
-        timestamp: Date.now(),
-      };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(slim));
-    } catch {}
+    // Keep the previous complete session on quota/storage failure; never
+    // replace real document contents with fabricated empty buffers.
   }
 }
 
@@ -82,7 +68,7 @@ export function saveCrashRecovery(
   try {
     const dirtyTabs = Object.fromEntries(
       Object.entries(tabs)
-        .filter(([, t]) => t.meta.isDirty && t.content.length > 0)
+        .filter(([, t]) => t.meta.isDirty)
         .map(([id, t]) => [
           id,
           { title: t.meta.title, content: t.content, mode: t.mode, filePath: t.meta.filePath },

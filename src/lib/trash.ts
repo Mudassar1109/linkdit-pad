@@ -12,8 +12,21 @@ import type { EditorTab } from "@/types/editor";
  * later (all metadata, mode, content and bookmarks) is snapshotted into the
  * trash store before the tab is closed and removed from the recent list.
  */
+const purging = new Set<string>();
+const notifyFailure = (title: string) => useToastStore.getState().show("error", useI18nStore.getState().t("toast.couldNotDelete", { title }));
+
 export function moveTabToTrash(tab: EditorTab): void {
   const store = useEditorStore.getState();
+  if (purging.has(tab.meta.id)) return;
+  const latest = store.tabs[tab.meta.id];
+  if (!latest) return;
+  const edits = [store.splitPaneContent.primary[tab.meta.id], store.splitPaneContent.secondary[tab.meta.id]]
+    .filter((content): content is string => content !== undefined && content !== latest.content);
+  if (new Set(edits).size > 1) {
+    notifyFailure(latest.meta.title);
+    return;
+  }
+  tab = { ...latest, content: edits[0] ?? latest.content };
   const bookmarkStore = useBookmarksStore.getState();
 
   const entry: TrashEntry = {
@@ -33,7 +46,10 @@ export function moveTabToTrash(tab: EditorTab): void {
     bookmarks: bookmarkStore.bookmarks[tab.meta.id] ?? [],
   };
 
-  useTrashStore.getState().add(entry);
+  if (!useTrashStore.getState().add(entry)) {
+    notifyFailure(tab.meta.title);
+    return;
+  }
   bookmarkStore.removeFileBookmarks(tab.meta.id);
   store.closeTab(tab.meta.id);
   useRecentFilesStore.getState().remove(tab.meta.id);
@@ -48,9 +64,11 @@ export function moveTabToTrash(tab: EditorTab): void {
 export function restoreTrashEntry(entryId: string): void {
   const trashStore = useTrashStore.getState();
   const entry = trashStore.entries.find((e) => e.id === entryId);
-  if (!entry) return;
-
-  trashStore.remove([entryId]);
+  if (!entry || purging.has(entryId)) return;
+  if (useEditorStore.getState().tabs[entry.id]) {
+    useToastStore.getState().show("warning", "Close the existing document before restoring this copy.");
+    return;
+  }
 
   const now = new Date().toISOString();
   const tabId = useEditorStore.getState().openTab({
@@ -64,7 +82,7 @@ export function restoreTrashEntry(entryId: string): void {
       updatedAt: now,
       isPinned: entry.isPinned,
       isBookmarked: entry.isBookmarked,
-      isDirty: false,
+      isDirty: true,
     },
     mode: entry.mode,
     content: entry.content,
@@ -83,42 +101,43 @@ export function restoreTrashEntry(entryId: string): void {
     isBookmarked: entry.isBookmarked,
   });
 
+  if (!trashStore.remove([entryId])) {
+    useToastStore.getState().show("warning", "Document restored, but the trash snapshot could not be removed.");
+    return;
+  }
   useToastStore.getState().show("success", useI18nStore.getState().t("toast.restored", { title: entry.title }));
 }
 
-/** Removes a file from disk if it exists (best-effort, Tauri-only). */
-async function removeFileIfExists(filePath: string): Promise<void> {
-  try {
-    const { remove, exists } = await import("@tauri-apps/plugin-fs");
-    if (await exists(filePath)) {
-      await remove(filePath);
-    }
-  } catch {}
-}
-
-/** Permanently deletes trash entries from disk and the trash store. */
+/** Keep the snapshot until deletion has actually succeeded. */
 export async function purgeTrashEntries(entries: TrashEntry[]): Promise<void> {
-  const titles = entries.map((e) => e.title);
-  useTrashStore.getState().remove(entries.map((e) => e.id));
-  await Promise.all(
-    entries
-      .filter((e) => e.filePath)
-      .map((e) => removeFileIfExists(e.filePath as string))
-  );
-  if (titles.length > 0) {
-    useToastStore.getState().show("success", useI18nStore.getState().t("toast.trashed", { count: titles.length }));
+  let deleted = 0;
+  for (const entry of entries) {
+    if (purging.has(entry.id) || !useTrashStore.getState().entries.some((e) => e === entry)) continue;
+    purging.add(entry.id);
+    try {
+      if (entry.filePath) {
+        const path = entry.filePath;
+        const normalize = (value: string) => value.replace(/\\/g, "/").toLowerCase();
+        if (Object.values(useEditorStore.getState().tabs).some((tab) =>
+          tab.meta.filePath && normalize(tab.meta.filePath) === normalize(path))) {
+          throw new Error("File is open");
+        }
+        const { remove, exists } = await import("@tauri-apps/plugin-fs");
+        if (await exists(path)) await remove(path);
+      }
+      if (!useTrashStore.getState().remove([entry.id])) throw new Error("Trash storage unavailable");
+      deleted++;
+    } catch {
+      notifyFailure(entry.title);
+    } finally {
+      purging.delete(entry.id);
+    }
+  }
+  if (deleted > 0) {
+    useToastStore.getState().show("success", useI18nStore.getState().t("toast.trashed", { count: deleted }));
   }
 }
 
-/** Empties the trash, permanently deleting every discarded document. */
 export async function emptyTrash(): Promise<void> {
-  const { entries } = useTrashStore.getState();
-  if (entries.length === 0) return;
-  useTrashStore.getState().clear();
-  await Promise.all(
-    entries
-      .filter((e) => e.filePath)
-      .map((e) => removeFileIfExists(e.filePath as string))
-  );
-  useToastStore.getState().show("success", useI18nStore.getState().t("toast.trashEmptied"));
+  await purgeTrashEntries([...useTrashStore.getState().entries]);
 }

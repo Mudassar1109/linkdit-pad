@@ -11,10 +11,7 @@ import { useI18n } from "@/store/useI18nStore";
 import type { EditorTab, EditorPane } from "@/types/editor";
 
 function isRichEditorFor(tab: EditorTab): boolean {
-  return (
-    (tab.mode !== "plain" && tab.mode !== "code") ||
-    /<[a-z][\s\S]*>/i.test(tab.content)
-  );
+  return tab.mode !== "plain" && tab.mode !== "code";
 }
 
 function EditorPaneView({

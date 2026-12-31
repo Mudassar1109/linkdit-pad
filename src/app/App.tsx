@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AnimatePresence } from "framer-motion";
 import { TitleBar } from "@/components/layout/TitleBar";
-import { Toolbar, openFile, saveFile, saveFileAs } from "@/components/layout/Toolbar";
+import { Toolbar, openFile, saveFile, saveFileAs, closeTabSafely } from "@/components/layout/Toolbar";
 import { FileOpenBridge } from "@/components/FileOpenBridge";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
@@ -27,12 +27,10 @@ import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RecoveryDialog } from "@/components/ui/recovery-dialog";
 import { useThemeStore } from "@/store/useThemeStore";
-import { useI18nStore } from "@/store/useI18nStore";
-import { useEditorStore } from "@/store/useEditorStore";
+import { getFocusedPaneTabId, useEditorStore } from "@/store/useEditorStore";
 import { useCommandPaletteStore } from "@/store/useCommandPaletteStore";
 import { useSearchStore } from "@/store/useSearchStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
-import { useConfirmStore } from "@/store/useConfirmStore";
 import { useFontStore } from "@/store/useFontStore";
 import { useOutlineStore } from "@/store/useOutlineStore";
 import { useAutoSave } from "@/hooks/useAutoSave";
@@ -75,6 +73,7 @@ export default function App() {
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
   const [recoveryDocumentCount, setRecoveryDocumentCount] = useState(0);
   const initRef = useRef(false);
+  const processedOAuthCodes = useRef(new Set<string>());
 
   useAutoSave();
   useSyncRecentFiles();
@@ -86,18 +85,17 @@ export default function App() {
     let active = true;
     let unlistenDeepLink: (() => void) | undefined;
     let unlistenOAuthEvent: (() => void) | undefined;
-    const processedCodes = new Set<string>();
+    const processedCodes = processedOAuthCodes.current;
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) useAuthStore.getState().setSession(data.session);
-    });
+    // INITIAL_SESSION is emitted by the listener; a second independent
+    // getSession() may race with a newer auth event.
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      useAuthStore.getState().setSession(session);
+      if (active) useAuthStore.getState().setSession(session);
     });
 
     const handleDeepLink = async (rawUrl: string) => {
       const code = getOAuthCallbackUrl(rawUrl);
-      if (!code || !supabase || processedCodes.has(code)) return;
+      if (!active || !code || !supabase || processedCodes.has(code)) return;
       processedCodes.add(code);
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) {
@@ -112,7 +110,7 @@ export default function App() {
       // Listen to the explicit single-instance handoff first. On Windows the
       // OS starts a second process for custom schemes; Rust forwards its URL
       // to this running process using this event and a pending-value command.
-      unlistenOAuthEvent = await listen<string>("typodocs://oauth-callback", (event) => {
+      const stopOAuthEvent = await listen<string>("typodocs://oauth-callback", (event) => {
         void handleDeepLink(event.payload).catch((error: unknown) => {
           useAuthStore.getState().setError(
             error instanceof Error ? error.message : "Google sign-in callback failed."
@@ -120,8 +118,11 @@ export default function App() {
         });
       });
 
+      if (!active) { stopOAuthEvent(); return; }
+      unlistenOAuthEvent = stopOAuthEvent;
       const deepLinkPlugin = await import("@tauri-apps/plugin-deep-link");
-      unlistenDeepLink = await deepLinkPlugin.onOpenUrl((urls) => {
+      if (!active) return;
+      const stopDeepLink = await deepLinkPlugin.onOpenUrl((urls) => {
         for (const url of urls) {
           void handleDeepLink(url).catch((error: unknown) => {
             useAuthStore.getState().setError(
@@ -131,6 +132,8 @@ export default function App() {
         }
       });
 
+      if (!active) { stopDeepLink(); return; }
+      unlistenDeepLink = stopDeepLink;
       const pendingUrl = await invoke<string | null>("take_pending_auth_callback");
       if (pendingUrl) await handleDeepLink(pendingUrl);
 
@@ -141,6 +144,7 @@ export default function App() {
     };
 
     void initializeDeepLinks().catch((error: unknown) => {
+      if (!active) return;
       useAuthStore.getState().setError(
         error instanceof Error ? error.message : "Could not initialize the desktop sign-in callback."
       );
@@ -168,10 +172,12 @@ export default function App() {
     window.addEventListener("focus", refreshAccess);
     document.addEventListener("visibilitychange", refreshAccess);
     window.addEventListener("online", refreshAccess);
+    const interval = window.setInterval(refreshAccess, 60_000);
     return () => {
       window.removeEventListener("focus", refreshAccess);
       document.removeEventListener("visibilitychange", refreshAccess);
       window.removeEventListener("online", refreshAccess);
+      window.clearInterval(interval);
     };
   }, []);
 
@@ -359,26 +365,8 @@ export default function App() {
       if (ctrl && !e.shiftKey && e.key === "p") { e.preventDefault(); openPrintDialog(); return; }
       if (ctrl && e.key === "w") {
         e.preventDefault();
-        const { tabs, groups, activeGroupId, closeTab } = useEditorStore.getState();
-        const activeTabId = groups[activeGroupId]?.activeTabId;
-        if (activeTabId) {
-          const tab = tabs[activeTabId];
-          if (!tab?.meta.isDirty) {
-            closeTab(activeTabId);
-          } else {
-            useConfirmStore.getState().show(
-              useI18nStore.getState().t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title })
-            ).then((action) => {
-              if (action === "save") {
-                saveFile().then(() => {
-                  useEditorStore.getState().closeTab(activeTabId);
-                });
-              } else if (action === "discard") {
-                closeTab(activeTabId);
-              }
-            });
-          }
-        }
+        const tabId = getFocusedPaneTabId(useEditorStore.getState());
+        if (tabId) void closeTabSafely(tabId);
         return;
       }
 

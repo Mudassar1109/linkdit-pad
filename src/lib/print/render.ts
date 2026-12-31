@@ -15,6 +15,7 @@
  *  - the "Background graphics" toggle uses a class that strips backgrounds in
  *    the preview AND on paper (text colors, links, borders and images stay).
  */
+import { sanitizeDocumentHtml } from "@/lib/sanitizeDocumentHtml";
 import { MARGIN_PRESETS, paperOrientedMm } from "./papers";
 import { URDU_FONT_STACK } from "@/lib/urduFont";
 import { bundledFontFaceCss } from "./fonts";
@@ -299,9 +300,9 @@ export function buildPrintBodyHtml(
   const mode = rangeModeOverride ?? settings.rangeMode;
   const isPlain = source.mode !== "rich";
   const useSelection = isPlain ? false : mode === "selection" && !!source.selectionHtml && source.hasSelection;
-  const content = useSelection
-    ? (source.selectionHtml ?? "")
-    : (source.html ?? escapeHtml(source.text ?? ""));
+  const content = isPlain
+    ? escapeHtml(source.text ?? "")
+    : sanitizeDocumentHtml(useSelection ? (source.selectionHtml ?? "") : (source.html ?? escapeHtml(source.text ?? "")));
 
   const bodyClass = `lp-print-body ${isPlain ? "lp-print-plain" : "lp-print-prose"}`;
   const docClass = settings.backgroundGraphics ? "lp-print-doc" : `lp-print-doc ${BG_OFF_CLASS}`;

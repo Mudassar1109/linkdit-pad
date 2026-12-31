@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useLockStore } from "@/store/useLockStore";
 import { useConfirmStore } from "@/store/useConfirmStore";
-import { saveFile } from "@/components/layout/Toolbar";
+import { closeTabSafely } from "@/components/layout/Toolbar";
+import { hasUnsavedChanges } from "@/lib/saveDocument";
 import { moveTabToTrash } from "@/lib/trash";
 import { useI18n } from "@/store/useI18nStore";
 import {
@@ -53,18 +54,8 @@ export function EditorTabs() {
 
   const handleClose = useCallback(async (e: React.MouseEvent, tabId: string) => {
     e.stopPropagation();
-    const tab = tabs[tabId];
-    if (tab?.meta.isDirty) {
-      const action = await useConfirmStore.getState().show(
-        t("dialogs.confirm.unsavedChangesBody", { title: tab.meta.title })
-      );
-      if (action === "cancel") return;
-      if (action === "save") {
-        await saveFile();
-      }
-    }
-    closeTab(tabId);
-  }, [closeTab, tabs, t]);
+    await closeTabSafely(tabId);
+  }, []);
 
   const handleDuplicate = useCallback((tabId: string) => {
     const tab = tabs[tabId];
@@ -73,7 +64,7 @@ export function EditorTabs() {
 
   const handleCloseOthers = useCallback(async (tabId: string) => {
     const tabIds = group?.tabIds || [];
-    const hasDirty = tabIds.some((id) => id !== tabId && tabs[id]?.meta.isDirty);
+    const hasDirty = tabIds.some((id) => id !== tabId && hasUnsavedChanges(id));
     if (hasDirty) {
       const action = await useConfirmStore.getState().show(
         t("dialogs.confirm.closeOthers")
@@ -87,7 +78,7 @@ export function EditorTabs() {
 
   const handleCloseAll = useCallback(async () => {
     const tabIds = group?.tabIds || [];
-    const hasDirty = tabIds.some((id) => tabs[id]?.meta.isDirty);
+    const hasDirty = tabIds.some(hasUnsavedChanges);
     if (hasDirty) {
       const action = await useConfirmStore.getState().show(
         t("dialogs.confirm.closeAll")
@@ -266,7 +257,7 @@ export function EditorTabs() {
                   </motion.div>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
-                  <ContextMenuItem onClick={() => closeTab(tabId)}>{t("tabs.closeTab")}</ContextMenuItem>
+                  <ContextMenuItem onClick={() => { void closeTabSafely(tabId); }}>{t("tabs.closeTab")}</ContextMenuItem>
                   <ContextMenuItem onClick={() => handleCloseOthers(tabId)}>{t("tabs.closeOthers")}</ContextMenuItem>
                   <ContextMenuItem onClick={handleCloseAll}>{t("tabs.closeAll")}</ContextMenuItem>
                   <ContextMenuSeparator />

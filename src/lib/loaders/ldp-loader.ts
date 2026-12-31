@@ -12,7 +12,7 @@ export function loadLdp(raw: string): LoadResult | null {
 
   return {
     content: parsed.content,
-    mode: "rich",
+    mode: parsed.mode === "plain" || parsed.mode === "code" ? parsed.mode : "rich",
     title: parsed.title,
   };
 }

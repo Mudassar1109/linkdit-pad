@@ -4,7 +4,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useAutosaveStore } from "@/store/useAutosaveStore";
 import { useI18nStore } from "@/store/useI18nStore";
-import { saveFocusedDocument } from "@/lib/saveDocument";
+import { hasUnsavedChanges, saveFocusedDocument } from "@/lib/saveDocument";
 
 /**
  * Auto Save: after the configured idle delay, saves the CURRENT (focused) document
@@ -20,6 +20,7 @@ import { saveFocusedDocument } from "@/lib/saveDocument";
 export function useAutoSave() {
   const tabs = useEditorStore((s) => s.tabs);
   const splitMode = useEditorStore((s) => s.splitMode);
+  const splitPaneContent = useEditorStore((s) => s.splitPaneContent);
   const activePane = useEditorStore((s) => s.activePane);
   const secondaryTabId = useEditorStore((s) => s.secondaryTabId);
   const autoSaveEnabled = useSettingsStore((s) => s.editor.autoSave);
@@ -76,7 +77,7 @@ export function useAutoSave() {
     }
 
     // No unsaved changes (e.g. just manually saved or auto-saved).
-    if (!tab.meta.isDirty) {
+    if (!hasUnsavedChanges(tabId)) {
       clearPending();
       useAutosaveStore.getState().setStatus("saved", tabId, null);
       return clearPending;
@@ -98,7 +99,7 @@ export function useAutoSave() {
         const outcome = await saveFocusedDocument({ requireDirty: true });
         if (outcome.status === "saved" || outcome.status === "not-dirty") {
           lastErrorTabRef.current = null;
-          useAutosaveStore.getState().setStatus("saved", outcome.tabId, null);
+          useAutosaveStore.getState().setStatus(outcome.status === "saved" && !outcome.clean ? "idle" : "saved", outcome.tabId, null);
         } else if (outcome.status === "no-tab") {
           useAutosaveStore.getState().setStatus("idle", null, null);
         } else if (outcome.status === "no-path") {
@@ -120,5 +121,5 @@ export function useAutoSave() {
 
     timerRef.current = setTimeout(fire, autoSaveDelay);
     return clearPending;
-  }, [tabs, splitMode, activePane, secondaryTabId, autoSaveEnabled, autoSaveDelay]);
+  }, [tabs, splitMode, splitPaneContent, activePane, secondaryTabId, autoSaveEnabled, autoSaveDelay]);
 }
