@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { isTauri } from "@tauri-apps/api/core";
 import { useActiveTab, useEditorStore } from "@/store/useEditorStore";
 import { useEditorBridge } from "@/store/useEditorBridge";
 import { useSettingsStore } from "@/store/useSettingsStore";
@@ -20,8 +21,19 @@ export function StatusBar() {
   const setMode = useEditorStore((s) => s.setMode);
   const showStatusBar = useSettingsStore((s) => s.appearance.showStatusBar);
   const autoSaveEnabled = useSettingsStore((s) => s.editor.autoSave);
-  const autosaveStatus = useAutosaveStore((s) => s.status);
+  const reportedStatus = useAutosaveStore((s) => s.status);
+  const autosaveTabId = useAutosaveStore((s) => s.tabId);
   const autosaveError = useAutosaveStore((s) => s.error);
+  const browserPreview = !isTauri();
+  const canAutoSave = autoSaveEnabled && !browserPreview;
+  const needsLocation = canAutoSave && !!activeTab?.meta.isDirty && !activeTab.meta.filePath;
+  const autosaveStatus = !canAutoSave ? "off" : needsLocation ? "unsaved" :
+    autosaveTabId === activeTab?.meta.id ? reportedStatus : "idle";
+  const statusLabel = autosaveStatus === "off" ? t("status.autoSaveOff") :
+    autosaveStatus === "unsaved" ? t("common.unsaved") :
+    autosaveStatus === "saving" ? t("status.saving") :
+    autosaveStatus === "saved" ? t("status.saved") :
+    autosaveStatus === "error" ? t("status.autoSaveFailed") : t("status.autoSave");
   const editor = useEditorBridge((s) => s.editor);
   useEditorBridge((s) => s.version);
 
@@ -105,7 +117,7 @@ export function StatusBar() {
       transition={{ duration: 0.2 }}
       className="flex h-8 min-w-0 shrink-0 items-center justify-between gap-3 overflow-x-auto border-t border-border/80 bg-toolbar px-3 text-[11px] text-muted-foreground typodocs-status-scroll"
     >
-      <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+      <div className="typodocs-status-stats flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto whitespace-nowrap">
         <span className="tabular-nums hover:text-foreground cursor-default transition-colors">
           {t("status.lnCol", { line: currentLine, col: Math.max(0, currentCol) })}
         </span>
@@ -123,59 +135,37 @@ export function StatusBar() {
 
       <div className="typodocs-status-meta flex shrink-0 items-center gap-2.5 whitespace-nowrap">
         <span
+          role="status"
           className={cn(
             "typodocs-autosave-pill flex items-center gap-1.5 rounded-full border px-2 py-0.5 transition-colors duration-150",
-            !autoSaveEnabled
-              ? "border-border/60 bg-muted/40 text-muted-foreground"
-              : autosaveStatus === "saving"
-                ? "border-warning/40 bg-warning/10 text-warning"
-                : autosaveStatus === "error"
-                  ? "border-danger/40 bg-danger/10 text-danger"
-                  : "border-success/40 bg-success/10 text-success"
+            autosaveStatus === "error" ? "border-danger/40 bg-danger/10 text-danger" :
+            autosaveStatus === "unsaved" || autosaveStatus === "saving" ? "border-warning/40 bg-warning/10 text-warning" :
+            autosaveStatus === "saved" ? "border-success/40 bg-success/10 text-success" :
+            "border-border/60 bg-muted/40 text-muted-foreground"
           )}
           data-status={autosaveStatus}
-          title={
-            autosaveStatus === "error" && autosaveError
-              ? t("status.autoSaveFailedHelp", { error: autosaveError })
-              : autoSaveEnabled
-                ? t("status.autoSaveHelp")
-                : t("status.autoSaveDisabledHelp")
-          }
+          title={browserPreview
+            ? "Browser preview: use Save to download a copy. Automatic disk saves require the desktop app."
+            : needsLocation
+              ? t("menu.saveAs")
+              : autosaveStatus === "error" && autosaveError
+                ? t("status.autoSaveFailedHelp", { error: autosaveError })
+                : canAutoSave ? t("status.autoSaveHelp") : t("status.autoSaveDisabledHelp")}
         >
-          {autoSaveEnabled ? (
-            <>
-              <span
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  autosaveStatus === "saving"
-                    ? "bg-warning animate-autosave-pulse shadow-glow-sm"
-                    : autosaveStatus === "error"
-                      ? "bg-danger"
-                      : "bg-success shadow-glow-sm"
-                )}
-              />
-              {autosaveStatus === "saving"
-                ? t("status.saving")
-                : autosaveStatus === "saved"
-                  ? t("status.saved")
-                  : autosaveStatus === "error"
-                    ? t("status.autoSaveFailed")
-                    : t("status.autoSave")}
-            </>
-          ) : (
-            <>
-              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />
-              {t("status.autoSaveOff")}
-            </>
-          )}
+          <span className={cn("h-1.5 w-1.5 rounded-full",
+            autosaveStatus === "error" ? "bg-danger" :
+            autosaveStatus === "saving" ? "bg-warning animate-autosave-pulse" :
+            autosaveStatus === "unsaved" ? "bg-warning" :
+            autosaveStatus === "saved" ? "bg-success" : "bg-muted-foreground/60")} aria-hidden="true" />
+          {statusLabel}
         </span>
-        {activeTab?.meta.isDirty && !autoSaveEnabled && (
+        {activeTab?.meta.isDirty && !canAutoSave && (
           <span className="flex items-center gap-1 text-warning">
             <span className="h-1.5 w-1.5 rounded-full bg-warning animate-autosave-pulse" />
             {t("common.unsaved")}
           </span>
         )}
-        {activeTab?.meta.filePath && !activeTab.meta.isDirty && (
+        {!browserPreview && activeTab?.meta.filePath && !activeTab.meta.isDirty && autosaveStatus !== "saved" && (
           <span className="flex items-center gap-1 text-success">
             <span className="h-1.5 w-1.5 rounded-full bg-success" />
             {t("common.saved")}
@@ -188,6 +178,7 @@ export function StatusBar() {
         <span className="w-px h-3.5 bg-border/60" />
         {activeTab && (
           <select
+            aria-label={t("status.modes." + activeTab.mode)}
             value={activeTab.mode}
             onChange={(e) => setMode(activeTab.meta.id, e.target.value as EditorMode)}
             className="typodocs-status-mode rounded-md bg-transparent px-1.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"

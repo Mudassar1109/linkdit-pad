@@ -97,6 +97,7 @@ function NavItemButton({
         <TooltipTrigger asChild>
           <button
             aria-label={label}
+            aria-current={isActive ? "page" : undefined}
             onClick={onSelect}
             data-active={isActive}
             className={cn(
@@ -254,7 +255,7 @@ export function Sidebar({ onOpenProfile, onOpenCodeWorkspace, onCloseCodeWorkspa
       className="typodocs-glass-sidebar flex h-full min-h-0 shrink-0 overflow-hidden border-r border-border bg-sidebar"
     >
       {!leftCollapsed ? (
-        <nav className="typodocs-glass-nav flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
+        <nav aria-label={t("sidebar.navigation")} className="typodocs-glass-nav flex w-44 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar">
           <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-border px-3">
             <div className="min-w-0 flex-1">
               <p className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">WORKSPACE</p>
@@ -283,7 +284,7 @@ export function Sidebar({ onOpenProfile, onOpenCodeWorkspace, onCloseCodeWorkspa
           {navRender(false)}
         </nav>
       ) : (
-        <nav className="typodocs-glass-nav flex w-14 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
+        <nav aria-label={t("sidebar.navigation")} className="typodocs-glass-nav typodocs-compact-nav flex w-14 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-border bg-sidebar py-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

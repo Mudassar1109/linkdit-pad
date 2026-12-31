@@ -13,6 +13,7 @@ import {
   DatabaseBackup, LockKeyhole, LockKeyholeOpen, Camera, CalendarDays, Upload, Maximize2,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { isTauri } from "@tauri-apps/api/core";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -75,6 +76,7 @@ function ToolbarButton({ icon: Icon, label, onClick, shortcut, isActive }: Toolb
             onClick();
           }}
           data-state={isActive ? "on" : "off"}
+          aria-pressed={isActive}
           aria-label={label}
           title={shortcut ? `${label} (${shortcut})` : label}
           className="h-[34px] w-[34px] shrink-0 rounded-lg text-foreground transition-all duration-150 hover:bg-primary/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=on]:bg-primary/15 data-[state=on]:text-primary data-[state=on]:shadow-glow-sm"
@@ -772,6 +774,7 @@ export async function openFileAtPath(filePath: string) {
 }
 
 export async function saveFile(): Promise<boolean> {
+  if (!isTauri()) return saveFileAs();
   const outcome = await saveFocusedDocument();
   if (outcome.status === "no-tab") return false;
   if (outcome.status === "no-path") {
@@ -809,6 +812,14 @@ export async function saveFileAs(): Promise<boolean> {
   }
   if (activeTab.mode === "rich" && !editor) return false;
   const content = activeTab.mode === "rich" ? editor!.getHTML() : activeTab.content;
+
+  if (!isTauri()) {
+    const format = getFormatFromPath(activeTab.meta.filePath ?? `${activeTab.meta.title}.ldp`);
+    downloadFile(prepareContentForSave(content, activeTab.mode, activeTab.meta.title, format), activeTab.meta.title, format);
+    useToastStore.getState().show("info", i18n()("toast.savedAsDownload"));
+    // A download request is not confirmation that a durable copy reached disk.
+    return false;
+  }
 
   try {
     const { save: showSave } = await import("@tauri-apps/plugin-dialog");
@@ -1531,14 +1542,17 @@ function ToolbarActions() {
 
   return (
     <>
-      <div className="typodocs-toolbar-scroll flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden whitespace-nowrap px-2 py-1 [&>*]:shrink-0" role="toolbar" aria-label="Formatting toolbar">
+      <div className="typodocs-toolbar-scroll flex min-w-0 items-center gap-1 px-2 py-1" role="toolbar" aria-label="Formatting toolbar">
+      <div className="typodocs-toolbar-group">
       <ToolbarButton icon={FilePlus} label={t("menu.new")} shortcut="Ctrl+N" onClick={() => openTab()} />
       <ToolbarButton icon={File} label={t("menu.openFile")} shortcut="Ctrl+O" onClick={openFile} />
       <ToolbarButton icon={Save} label={t("menu.save")} shortcut="Ctrl+S" onClick={saveFile} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
-      <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" isActive={false} onClick={withEditor((e) => e.chain().focus().undo().run())} />
-      <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" isActive={false} onClick={withEditor((e) => e.chain().focus().redo().run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
+      </div>
+      <div className="typodocs-toolbar-group">
+      <ToolbarButton icon={Undo2} label={t("menu.undo")} shortcut="Ctrl+Z" onClick={withEditor((e) => e.chain().focus().undo().run())} />
+      <ToolbarButton icon={Redo2} label={t("menu.redo")} shortcut="Ctrl+Y" onClick={withEditor((e) => e.chain().focus().redo().run())} />
+      </div>
+      <div className="typodocs-toolbar-group">
       <ToolbarButton icon={Scissors} label={t("menu.cut")} shortcut="Ctrl+X" onClick={() => {
         const ed = useEditorBridge.getState().editor;
         if (ed) {
@@ -1555,31 +1569,38 @@ function ToolbarActions() {
         }
       }} />
       <ToolbarButton icon={Clipboard} label={t("menu.paste")} shortcut="Ctrl+V" onClick={() => navigator.clipboard.readText().then(text => { const ed = useEditorBridge.getState().editor; if (ed) ed.chain().focus().insertContent(text).run(); })} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
+      </div>
+      <div className="typodocs-toolbar-group">
       <ToolbarButton icon={Bold} label={t("menu.bold")} shortcut="Ctrl+B" isActive={b("bold")} onClick={withEditor((e) => e.chain().focus().toggleBold().run())} />
       <ToolbarButton icon={Italic} label={t("menu.italic")} shortcut="Ctrl+I" isActive={b("italic")} onClick={withEditor((e) => e.chain().focus().toggleItalic().run())} />
       <ToolbarButton icon={Underline} label={t("menu.underline")} shortcut="Ctrl+U" isActive={b("underline")} onClick={withEditor((e) => e.chain().focus().toggleUnderline().run())} />
       <ToolbarButton icon={Strikethrough} label={t("menu.strikethrough")} isActive={b("strike")} onClick={withEditor((e) => e.chain().focus().toggleStrike().run())} />
       <ToolbarButton icon={Highlighter} label={t("toolbar.highlight")} isActive={b("highlight")} onClick={withEditor((e) => e.chain().focus().toggleHighlight().run())} />
       <TextColorButton />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
+      </div>
+      <div className="typodocs-toolbar-group">
       <FontSelector />
       <FontSizeSelector />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
+      </div>
+      <div className="typodocs-toolbar-group">
       <ToolbarButton icon={AlignLeft} label={t("toolbar.alignLeft")} isActive={b("textAlign", { textAlign: "left" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "left"))} />
       <ToolbarButton icon={AlignCenter} label={t("toolbar.alignCenter")} isActive={b("textAlign", { textAlign: "center" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "center"))} />
       <ToolbarButton icon={AlignRight} label={t("toolbar.alignRight")} isActive={b("textAlign", { textAlign: "right" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "right"))} />
       <ToolbarButton icon={AlignJustify} label={t("toolbar.alignJustify")} isActive={b("textAlign", { textAlign: "justify" })} onClick={withEditor((e) => applyAlignmentToCurrentBlock(e, "justify"))} />
       <ToolbarButton icon={Indent} label={t("toolbar.indent")} onClick={withEditor((e) => e.chain().focus().sinkListItem("listItem").run())} />
       <ToolbarButton icon={Outdent} label={t("toolbar.outdent")} onClick={withEditor((e) => e.chain().focus().liftListItem("listItem").run())} />
-      <Separator orientation="vertical" className="mx-1.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700/60" />
+      </div>
+      <div className="typodocs-toolbar-group">
       <ToolbarButton icon={List} label={t("toolbar.bulletList")} isActive={b("bulletList")} onClick={withEditor((e) => toggleIsolatedListItem(e, "bulletList"))} />
       <ToolbarButton icon={ListOrdered} label={t("toolbar.numberList")} isActive={b("orderedList")} onClick={withEditor((e) => toggleIsolatedListItem(e, "orderedList"))} />
       <ToolbarButton icon={ListChecks} label={t("toolbar.taskList")} isActive={b("taskList")} onClick={withEditor((e) => e.chain().focus().toggleTaskList().run())} />
+      </div>
+      <div className="typodocs-toolbar-group">
       <TableMenu />
       <EmojiPicker />
       <VoiceTypingButton />
       <ToolbarButton icon={Camera} label={t("toolbar.captureScreenshot")} onClick={() => setScreenshotOpen(true)} />
+      </div>
       </div>
       <ScreenshotDialog open={screenshotOpen} onOpenChange={setScreenshotOpen} />
     </>

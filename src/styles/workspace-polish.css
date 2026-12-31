@@ -1,0 +1,300 @@
+/*
+ * TypoDocs — approved glass workspace refinement.
+ * Keep the existing command layout, editor canvas and theme settings. The
+ * default Creative Pro shell receives a calmer glass treatment; functional
+ * layout/accessibility rules (responsive ribbon, status controls) work in all
+ * themes. No editor content styling or persistence rules are changed here.
+ */
+.typodocs-toolbar .typodocs-toolbar-scroll {
+  --td-ribbon-size: 35px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 5px 5px;
+  min-width: 0;
+  padding: 6px 10px;
+  overflow: visible;
+}
+.typodocs-toolbar-scroll .typodocs-toolbar-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding-inline: 3px 5px;
+  min-width: 0;
+}
+.typodocs-toolbar-group + .typodocs-toolbar-group {
+  border-inline-start: 1px solid hsl(var(--foreground) / .10);
+}
+.typodocs-toolbar .typodocs-formatting-ribbon .typodocs-toolbar-scroll .typodocs-toolbar-group > button:not(.typodocs-toolbar-dropdown),
+.typodocs-toolbar .typodocs-formatting-ribbon .typodocs-toolbar-scroll .typodocs-toolbar-group > span > button:not(.typodocs-toolbar-dropdown) {
+  width: var(--td-ribbon-size);
+  height: var(--td-ribbon-size);
+  min-width: var(--td-ribbon-size);
+  min-height: var(--td-ribbon-size);
+  flex: 0 0 auto;
+}
+.typodocs-toolbar .typodocs-formatting-ribbon .typodocs-toolbar-scroll button.typodocs-toolbar-dropdown {
+  height: var(--td-ribbon-size) !important;
+  min-height: var(--td-ribbon-size) !important;
+}
+.typodocs-toolbar-scroll button:focus-visible,
+.typodocs-tab-label:focus-visible {
+  outline: 2px solid hsl(var(--primary)) !important;
+  outline-offset: 1px;
+}
+.typodocs-tab-strip [data-document-tab] {
+  min-height: 34px;
+}
+.typodocs-tab-label {
+  border-radius: 4px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font-weight: inherit;
+}
+.typodocs-tab-label:focus-visible {
+  outline-offset: 2px;
+}
+.typodocs-tab-strip [data-document-tab][data-active="true"] .typodocs-tab-label {
+  font-weight: 600;
+}
+
+/* Keep document mode and save status visible even when word statistics overflow. */
+.typodocs-status-scroll {
+  min-height: 34px;
+  gap: 8px;
+  font-size: 11px;
+}
+.typodocs-status-stats {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / .32) transparent;
+  padding-block: 4px;
+}
+.typodocs-status-stats::-webkit-scrollbar {
+  height: 3px;
+}
+.typodocs-status-stats::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--muted-foreground) / .32);
+  border-radius: 4px;
+}
+.typodocs-status-meta {
+  flex-shrink: 0;
+}
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="idle"],
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="off"] {
+  color: #475569 !important;
+  border-color: #d5dae5 !important;
+  background: #f0f3f9 !important;
+}
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="idle"] > span:first-child,
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="off"] > span:first-child {
+  background: #64748b !important;
+}
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="unsaved"],
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="saving"] {
+  color: #92400e !important;
+  border-color: #f1d4a3 !important;
+  background: #fff5df !important;
+}
+html:not(.dark) .typodocs-status-scroll .typodocs-autosave-pill[data-status="error"] {
+  color: #a61b29 !important;
+  border-color: #f2c6cb !important;
+  background: #fff1f2 !important;
+}
+
+/* The real light-glass interface: cool whites, violet emphasis, clean canvas. */
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell {
+  background: linear-gradient(142deg, #ece9f8 0%, #f8f7fc 47%, #eae7f5 100%);
+  --td-light-chrome: #f8f9fc;
+  --td-light-sidebar: #f0f2f8;
+  --td-light-tab-strip: #eeedf6;
+  --td-light-border: #dce0ea;
+  --td-light-active: #5944d6;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-titlebar {
+  background: linear-gradient(180deg, #ffffff, #f7f8fb) !important;
+  border-color: #dce0ea !important;
+  min-height: 44px;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-menu-bar {
+  background: #f8f9fc !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-menu-bar button {
+  color: #374151 !important;
+  font-weight: 500;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-menu-bar button:hover,
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-menu-bar button[data-state="open"] {
+  background: #ebe8f9 !important;
+  color: #4f36c2 !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-formatting-ribbon {
+  background: linear-gradient(180deg, #fbfcfe, #f2f4f9) !important;
+  border-color: #e1e4ed !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-formatting-ribbon .typodocs-toolbar-scroll button {
+  color: #354155 !important;
+  background: linear-gradient(145deg, #ffffffed, #edf0f7d9) !important;
+  border-color: #e4e7f0 !important;
+  box-shadow: 0 2px 6px #3440600d, inset 0 1px 0 #fff !important;
+  transform: none;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-formatting-ribbon .typodocs-toolbar-scroll button:hover {
+  color: #3e2ca4 !important;
+  background: linear-gradient(145deg, #fdfcff, #e5e0fa) !important;
+  border-color: #cfc5f2 !important;
+  box-shadow: 0 2px 7px #6454b91c !important;
+  transform: none;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-formatting-ribbon .typodocs-toolbar-scroll button[aria-pressed="true"],
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-formatting-ribbon .typodocs-toolbar-scroll button[data-state="on"] {
+  color: #4f34bf !important;
+  background: linear-gradient(145deg, #eee9ff, #e1daf9) !important;
+  border-color: #c2b4ef !important;
+  box-shadow: inset 0 1px 3px #6954ba12 !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-workspace > aside {
+  margin: 10px 0 10px 10px;
+  border: 1px solid #d9dced !important;
+  border-radius: 18px;
+  background: #f3f3faeb !important;
+  box-shadow: 0 6px 18px #5445770c !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-workspace > aside nav {
+  background: linear-gradient(180deg, #f7f7fc, #eeedf7) !important;
+  border-color: #e0e1ed !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-glass-rail-button {
+  color: #526078 !important;
+  background: linear-gradient(150deg, #ffffffec, #e9edf7ca) !important;
+  border-color: #e1e4ef !important;
+  box-shadow: 0 2px 7px #3440600e, inset 0 1px 0 #fff !important;
+  transform: none;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-glass-nav button svg {
+  color: #526078;
+  stroke-width: 1.9;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-glass-rail-button:hover {
+  border-color: #cec5ef !important;
+  background: linear-gradient(145deg, #fff, #e9e4fa) !important;
+  box-shadow: 0 3px 10px #5445b314 !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-glass-rail-button[data-active="true"],
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-glass-nav-button[data-active="true"] {
+  color: #5138c9 !important;
+  background: linear-gradient(145deg, #eee9ff, #e0dafa) !important;
+  border-color: #c6b8f0 !important;
+  box-shadow: inset 3px 0 0 #7961e0, 0 3px 9px #6454b91a !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-glass-nav button[data-active="true"] svg {
+  color: #5138c9 !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-workspace > main {
+  margin: 10px;
+  border-radius: 18px;
+  border: 1px solid #cfd2df !important;
+  background: #fff !important;
+  box-shadow: 0 7px 22px #37305f12 !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-tab-strip {
+  background: #eeedf6 !important;
+  border-color: #dddfea !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-tab-strip [data-document-tab][data-active="true"] {
+  background: #ffffff !important;
+  border-color: #d9d9e6 !important;
+  color: #20263a !important;
+  box-shadow: none !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-pane-subbar {
+  background: #f9fafc !important;
+  border-color: #e4e6ed !important;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-pane-subbar select {
+  border-color: #dce0ea !important;
+  background: #fff !important;
+  border-radius: 8px;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-editor-empty-content {
+  color: #667085;
+}
+html[data-layout-theme="creative-pro"]:not(.dark) .typodocs-app-shell .typodocs-status-scroll {
+  border-color: #dce0ea !important;
+}
+
+/* Dark mode is the same glass design, not a flattened secondary layout. */
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-formatting-ribbon .typodocs-toolbar-scroll button {
+  color: #e3e0f2 !important;
+  background: linear-gradient(145deg, #302c48, #242237) !important;
+  border-color: #48415d !important;
+  box-shadow: inset 0 1px 0 #ffffff0c, 0 2px 6px #0003 !important;
+  transform: none;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-glass-rail-button {
+  color: #c9c4e1 !important;
+  background: linear-gradient(150deg, #302b45, #242133) !important;
+  border-color: #48415c !important;
+  box-shadow: inset 0 1px 0 #ffffff0c, 0 2px 6px #0003 !important;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-glass-rail-button[data-active="true"],
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-glass-nav-button[data-active="true"],
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-formatting-ribbon button[data-state="on"],
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-formatting-ribbon button[aria-pressed="true"] {
+  color: #ebe3ff !important;
+  background: linear-gradient(145deg, #4b386a, #33294d) !important;
+  border-color: #8067ae !important;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-glass-nav button[data-active="true"] svg {
+  color: #e3d7ff !important;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-workspace > main {
+  margin: 10px;
+  border-radius: 18px;
+  border-color: #4a425b !important;
+  box-shadow: 0 7px 22px #0003 !important;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-workspace > aside {
+  margin: 10px 0 10px 10px;
+  border-radius: 18px;
+}
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-formatting-ribbon button:hover,
+html[data-layout-theme="creative-pro"].dark .typodocs-app-shell .typodocs-glass-rail-button:hover {
+  border-color: #8774b2 !important;
+  background: #443858 !important;
+  color: #fff !important;
+}
+
+@media (min-width: 1500px) {
+  .typodocs-toolbar .typodocs-toolbar-scroll {
+    --td-ribbon-size: 39px;
+    gap: 5px 6px;
+  }
+  .typodocs-toolbar-scroll .typodocs-toolbar-group { gap: 4px; }
+}
+@media (max-width: 1310px) {
+  .typodocs-toolbar .typodocs-toolbar-scroll {
+    --td-ribbon-size: 32px;
+    gap: 4px 3px;
+    padding: 5px 7px;
+  }
+  .typodocs-toolbar-scroll .typodocs-toolbar-group { gap: 2px; padding-inline: 2px 3px; }
+}
+@media (max-width: 850px) {
+  .typodocs-app-shell .typodocs-workspace > main { margin-inline: 5px !important; }
+  .typodocs-app-shell .typodocs-workspace > aside { margin-inline-start: 5px !important; }
+  .typodocs-status-scroll { padding-inline: 7px; gap: 6px; }
+  .typodocs-status-meta { gap: 5px; }
+}
+.typodocs-app-shell[data-focus-mode="true"] .typodocs-toolbar .typodocs-toolbar-scroll {
+  --td-ribbon-size: 30px;
+  padding-block: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .typodocs-toolbar-scroll button,
+  .typodocs-glass-nav button,
+  .typodocs-tab-strip [data-document-tab] {
+    transition: none !important;
+  }
+}
